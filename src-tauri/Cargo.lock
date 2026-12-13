@@ -3596,6 +3596,10 @@ dependencies = [
 [[package]]
 name = "murmel-logic"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "native-tls"

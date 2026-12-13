@@ -1,6 +1,7 @@
 //! Reine Logik von Murmel, ohne Tauri und ohne Android: auf dem Host testbar.
 
 mod commands;
+mod selftest;
 mod silence;
 
 pub use commands::{
@@ -8,3 +9,4 @@ pub use commands::{
     SettingsPage, Switch,
 };
 pub use silence::{frames_for_secs, SilenceTimer};
+pub use selftest::{parse_request, Request as SelftestRequest, TranscribeRequest};

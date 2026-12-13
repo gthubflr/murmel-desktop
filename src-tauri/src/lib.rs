@@ -1,6 +1,9 @@
 mod actions;
 mod android_bridge;
 mod android_selftest;
+mod selftest_log;
+#[cfg(windows)]
+mod win_selftest;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
 mod audio_feedback;
@@ -1176,6 +1179,9 @@ pub fn run(cli_args: CliArgs) {
 
             #[cfg(target_os = "android")]
             android_selftest::spawn_if_requested(&app_handle);
+
+            #[cfg(windows)]
+            win_selftest::spawn_if_requested(&app_handle);
 
             // Secure Input monitor (macOS): detects stuck secure input that
             // silently blocks keyed shortcuts, warns the user, and activates

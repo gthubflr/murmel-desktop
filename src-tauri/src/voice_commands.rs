@@ -60,6 +60,7 @@ fn handle_with(app: &AppHandle, text: &str, forced: bool, settings: MurmelSettin
 }
 
 fn send_feedback(app: &AppHandle, s: &MurmelSettings, kind: &str, text: &str) {
+    crate::selftest_log::line(&format!("Rückmeldung {kind}: {text}"));
     bridge::feedback(
         app,
         kind,

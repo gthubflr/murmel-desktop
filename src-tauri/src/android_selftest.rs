@@ -127,7 +127,7 @@ pub fn spawn_if_requested(app: &AppHandle) {
     });
 }
 
-fn transcribe_wav(
+pub(crate) fn transcribe_wav(
     app: &AppHandle,
     wav_path: &str,
     model_id: &str,

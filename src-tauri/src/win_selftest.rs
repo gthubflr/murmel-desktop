@@ -1,0 +1,75 @@
+//! Selbsttest unter Windows: liegt `%TEMP%\murmel-selftest.json` beim Start vor, wird sie
+//! einmal gelesen und gelöscht. Ergebnisse stehen in `%TEMP%\murmel-selftest.log`.
+//! So lassen sich Befehle und die Erkennung ohne Mikrofon und ohne Oberfläche prüfen.
+
+use crate::selftest_log;
+use murmel_logic::{parse_request, SelftestRequest};
+use std::path::PathBuf;
+use std::time::Duration;
+use tauri::AppHandle;
+
+fn temp_dir() -> PathBuf {
+    std::env::temp_dir()
+}
+
+pub fn spawn_if_requested(app: &AppHandle) {
+    let request_path = temp_dir().join("murmel-selftest.json");
+    let Ok(raw) = std::fs::read_to_string(&request_path) else {
+        return;
+    };
+    let _ = std::fs::remove_file(&request_path);
+    selftest_log::enable(temp_dir().join("murmel-selftest.log"));
+    selftest_log::line(&format!("Anfrage gefunden: {}", raw.trim()));
+
+    let request = match parse_request(&raw) {
+        Ok(request) => request,
+        Err(e) => {
+            selftest_log::line(&format!("Fehler: {e}"));
+            return;
+        }
+    };
+    let app = app.clone();
+    std::thread::spawn(move || run(&app, request));
+}
+
+fn run(app: &AppHandle, request: SelftestRequest) {
+    std::thread::sleep(Duration::from_millis(request.delay_ms));
+    if let Some(text) = &request.command {
+        let handled = crate::voice_commands::handle_text_selftest(app, text, request.forced);
+        selftest_log::line(&format!("Befehl behandelt: {handled}"));
+    }
+    if let Some(job) = &request.transcribe {
+        transcribe(app, job);
+    }
+    selftest_log::line("fertig");
+}
+
+fn transcribe(app: &AppHandle, job: &murmel_logic::TranscribeRequest) {
+    use crate::settings::{get_settings, write_settings, TranscribeAcceleratorSetting};
+    use tauri::Manager;
+
+    let previous = get_settings(app);
+    if job.device.as_deref() == Some("cpu") {
+        let mut forced = previous.clone();
+        forced.transcribe_accelerator = TranscribeAcceleratorSetting::Cpu;
+        write_settings(app, forced);
+    }
+
+    let manager = app.state::<std::sync::Arc<crate::managers::model::ModelManager>>();
+    let downloaded = manager
+        .get_model_info(&job.model_id)
+        .map(|info| info.is_downloaded);
+    let result = match downloaded {
+        None => Err(format!("Modell unbekannt: {}", job.model_id)),
+        Some(false) => tauri::async_runtime::block_on(manager.download_model(&job.model_id))
+            .map_err(|e| format!("Download fehlgeschlagen: {e}"))
+            .and_then(|_| crate::android_selftest::transcribe_wav(app, &job.wav, &job.model_id)),
+        Some(true) => crate::android_selftest::transcribe_wav(app, &job.wav, &job.model_id),
+    };
+    let json = match result {
+        Ok(r) => serde_json::to_string(&r).unwrap_or_default(),
+        Err(e) => serde_json::json!({ "error": e }).to_string(),
+    };
+    selftest_log::line(&format!("Ergebnis: {json}"));
+    write_settings(app, previous);
+}
