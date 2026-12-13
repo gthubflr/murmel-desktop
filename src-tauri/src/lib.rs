@@ -1185,7 +1185,10 @@ pub fn run(cli_args: CliArgs) {
             android_selftest::spawn_if_requested(&app_handle);
 
             #[cfg(windows)]
-            win_selftest::spawn_if_requested(&app_handle);
+            {
+                win::launch::warm_up();
+                win_selftest::spawn_if_requested(&app_handle);
+            }
 
             // Secure Input monitor (macOS): detects stuck secure input that
             // silently blocks keyed shortcuts, warns the user, and activates

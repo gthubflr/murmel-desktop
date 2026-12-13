@@ -26,6 +26,15 @@ pub struct Request {
     pub delay_ms: u64,
     #[serde(default)]
     pub transcribe: Option<TranscribeRequest>,
+    /// Eigene Verknüpfungen nur für diesen Test (werden nicht gespeichert).
+    #[serde(default)]
+    pub links: Vec<LinkSpec>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct LinkSpec {
+    pub name: String,
+    pub target: String,
 }
 
 /// Liest die Anfrage. Fehler bei ungültigem JSON oder wenn nichts zu tun ist.
@@ -66,6 +75,18 @@ mod tests {
         assert_eq!(t.model_id, "a/b.gguf");
         assert_eq!(t.wav, "C:\\x.wav");
         assert_eq!(t.device.as_deref(), Some("cpu"));
+    }
+
+    #[test]
+    fn links_can_be_given_for_the_test() {
+        let r = parse_request(
+            r#"{"command":"öffne Arbeit","links":[{"name":"Arbeit","target":"C:\\a.lnk"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(r.links.len(), 1);
+        assert_eq!(r.links[0].name, "Arbeit");
+        assert_eq!(r.links[0].target, "C:\\a.lnk");
+        assert!(parse_request(r#"{"command":"x"}"#).unwrap().links.is_empty());
     }
 
     #[test]

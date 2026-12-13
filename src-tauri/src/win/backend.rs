@@ -1,10 +1,11 @@
 //! Befehlsausführung unter Windows 11.
 
-use super::{fenster, keys};
+use super::{fenster, keys, launch};
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
 use murmel_logic::{
-    close_target, pick_window, supported_on_windows, CloseDecision, Command,
+    browser_command, close_target, pick_launch, pick_window, settings_uri, supported_on_windows,
+    CloseDecision, Command, LaunchEntry,
 };
 use std::time::Duration;
 use tauri::AppHandle;
@@ -39,7 +40,7 @@ fn power_dialog() -> Result<(), String> {
     keys::alt_f4()
 }
 
-fn execute_command(command: &Command) -> Result<String, String> {
+fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<String, String> {
     let done = |label: String| -> Result<String, String> { Ok(label) };
     match command {
         Command::Home => {
@@ -123,6 +124,32 @@ fn execute_command(command: &Command) -> Result<String, String> {
                 }
             }
         }
+        Command::OpenApp(name) => {
+            let links: Vec<LaunchEntry> = settings
+                .links
+                .iter()
+                .map(|l| LaunchEntry { label: l.name.clone(), target: l.target.clone() })
+                .collect();
+            let entry = pick_launch(name, &links, &launch::installed_apps())
+                .ok_or_else(|| format!("App „{name}“ nicht gefunden"))?;
+            launch::open(&entry.target, None)?;
+            done(command.describe(Some(&entry.label)))
+        }
+        Command::OpenSettings(page) => {
+            launch::open(settings_uri(*page), None)?;
+            done(command.describe(None))
+        }
+        Command::OpenUrl { url, app } => {
+            match app {
+                None => launch::open(url, None)?,
+                Some(name) => {
+                    let program = browser_command(name)
+                        .ok_or_else(|| format!("Browser „{name}“ nicht bekannt"))?;
+                    launch::open(program, Some(url))?;
+                }
+            }
+            done(command.describe(None))
+        }
         _ => Err("Noch nicht umgesetzt".to_string()),
     }
 }
@@ -131,13 +158,13 @@ impl CommandBackend for WindowsBackend {
     fn execute(
         &self,
         _app: &AppHandle,
-        _settings: &MurmelSettings,
+        settings: &MurmelSettings,
         command: &Command,
     ) -> Result<String, String> {
         if !supported_on_windows(command) {
             return Err("Das gibt es auf diesem Gerät nicht".to_string());
         }
-        execute_command(command)
+        execute_command(settings, command)
     }
 
     fn take_command_flag(&self, _app: &AppHandle) -> bool {

@@ -28,6 +28,19 @@ pub fn spawn_if_requested(app: &AppHandle) {
             return;
         }
     };
+    // Eigene Verknüpfungen für den Test (nur im Speicher).
+    if !request.links.is_empty() {
+        let mut settings = crate::murmel_settings::current();
+        settings.links = request
+            .links
+            .iter()
+            .map(|l| crate::murmel_settings::LinkEntry {
+                name: l.name.clone(),
+                target: l.target.clone(),
+            })
+            .collect();
+        crate::murmel_settings::override_current(settings);
+    }
     let app = app.clone();
     std::thread::spawn(move || run(&app, request));
 }

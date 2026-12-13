@@ -1,6 +1,7 @@
 //! Reine Logik von Murmel, ohne Tauri und ohne Android: auf dem Host testbar.
 
 mod commands;
+mod launch;
 mod selftest;
 mod silence;
 mod windows;
@@ -10,5 +11,6 @@ pub use commands::{
     SettingsPage, Switch,
 };
 pub use silence::{frames_for_secs, SilenceTimer};
-pub use selftest::{parse_request, Request as SelftestRequest, TranscribeRequest};
+pub use selftest::{parse_request, LinkSpec, Request as SelftestRequest, TranscribeRequest};
 pub use windows::{close_target, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
+pub use launch::{browser_command, parse_start_apps, pick_launch, settings_uri, LaunchEntry};

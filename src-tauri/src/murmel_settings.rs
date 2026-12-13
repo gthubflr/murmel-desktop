@@ -45,6 +45,15 @@ impl Default for ShellyDevice {
     }
 }
 
+/// Eine eigene Verknüpfung für „öffne …“: Sprechname und Ziel (.lnk, .exe, Ordner, Adresse).
+/// Android ignoriert dieses Feld.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct LinkEntry {
+    pub name: String,
+    pub target: String,
+}
+
 /// Anfangs keine Lichter; sie werden in den Einstellungen eingetragen.
 fn default_shellys() -> Vec<ShellyDevice> {
     Vec::new()
@@ -53,6 +62,8 @@ fn default_shellys() -> Vec<ShellyDevice> {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(default)]
 pub struct MurmelSettings {
+    /// Eigene Verknüpfungen (Windows): „öffne Arbeit“ startet das Ziel.
+    pub links: Vec<LinkEntry>,
     /// Uhr-App für Timer und Wecker (Paketname); leer = Android entscheidet bzw. fragt.
     pub clock_app: String,
     /// Lichter, die per Sprachbefehl geschaltet werden.
@@ -82,6 +93,7 @@ pub struct MurmelSettings {
 impl Default for MurmelSettings {
     fn default() -> Self {
         Self {
+            links: Vec::new(),
             clock_app: String::new(),
             shellys: default_shellys(),
             auto_stop: false,
@@ -117,6 +129,12 @@ impl MurmelSettings {
         }
         self.shellys.retain(|d| !d.id.is_empty() && !d.name.is_empty());
         self.shellys.truncate(40);
+        for link in &mut self.links {
+            link.name = link.name.trim().to_string();
+            link.target = link.target.trim().to_string();
+        }
+        self.links.retain(|l| !l.name.is_empty() && !l.target.is_empty());
+        self.links.truncate(100);
         let keyword: String = self.keyword.trim().chars().take(30).collect();
         self.keyword = if keyword.is_empty() {
             DEFAULT_KEYWORD.to_string()
@@ -137,6 +155,13 @@ impl MurmelSettings {
 }
 
 static CURRENT: Lazy<RwLock<MurmelSettings>> = Lazy::new(|| RwLock::new(MurmelSettings::default()));
+
+/// Ersetzt die aktuellen Einstellungen nur im Speicher (Selbsttest), ohne zu speichern.
+pub fn override_current(settings: MurmelSettings) {
+    if let Ok(mut current) = CURRENT.write() {
+        *current = settings;
+    }
+}
 
 /// Aktuelle Einstellungen (für die Aufnahme).
 pub fn current() -> MurmelSettings {
