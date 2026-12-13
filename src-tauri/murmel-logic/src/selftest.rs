@@ -38,6 +38,20 @@ pub struct Request {
     /// Nach dem Befehl so lange weiterlaufen (z. B. bis ein Timer abgelaufen ist).
     #[serde(default)]
     pub wait_ms: u64,
+    /// Sicherung auslösen (ohne Dateidialog; der Pfad kommt aus `MURMEL_TEST_FILE`).
+    #[serde(default)]
+    pub backup: Option<BackupSpec>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct BackupSpec {
+    /// `export`, `import`, `export_model` oder `import_model`.
+    pub op: String,
+    #[serde(default)]
+    pub password: String,
+    /// Für `export_model`: die Modell-Kennung.
+    #[serde(default)]
+    pub model_id: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -68,9 +82,14 @@ pub struct LinkSpec {
 pub fn parse_request(raw: &str) -> Result<Request, String> {
     let request: Request =
         serde_json::from_str(raw).map_err(|e| format!("Selbsttest-Datei ungültig: {e}"))?;
-    if request.command.is_none() && request.transcribe.is_none() && request.feedback.is_none() {
+    if request.command.is_none()
+        && request.transcribe.is_none()
+        && request.feedback.is_none()
+        && request.backup.is_none()
+    {
         return Err(
-            "Selbsttest-Datei ohne \"command\", \"transcribe\" oder \"feedback\"".to_string()
+            "Selbsttest-Datei ohne \"command\", \"transcribe\", \"feedback\" oder \"backup\""
+                .to_string(),
         );
     }
     Ok(request)
@@ -139,6 +158,16 @@ mod tests {
         assert_eq!(r.shellys[0].name, "EG Flur");
         assert_eq!(r.shellys[0].password, "geheim");
         assert_eq!(r.shellys[1].password, "");
+    }
+
+    #[test]
+    fn backup_requests() {
+        let r = parse_request(r#"{"backup":{"op":"export","password":"passwort1"}}"#).unwrap();
+        let b = r.backup.unwrap();
+        assert_eq!(b.op, "export");
+        assert_eq!(b.password, "passwort1");
+        let r = parse_request(r#"{"backup":{"op":"import_model"}}"#).unwrap();
+        assert_eq!(r.backup.unwrap().password, "");
     }
 
     #[test]

@@ -66,6 +66,10 @@ fn run(app: &AppHandle, request: SelftestRequest) {
         selftest_log::line(&format!("Befehl behandelt: {handled}"));
         std::thread::sleep(Duration::from_millis(request.wait_ms));
     }
+    if let Some(spec) = &request.backup {
+        let result = crate::backup::selftest_run(app, spec);
+        selftest_log::line(&format!("Sicherung {}: {result:?}", spec.op));
+    }
     if let Some(spec) = &request.feedback {
         let mut settings = crate::murmel_settings::current();
         settings.feedback = match spec.mode.as_str() {

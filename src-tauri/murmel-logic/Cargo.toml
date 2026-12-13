@@ -8,3 +8,9 @@ description = "Reine Logik von Murmel ohne Tauri/Android-Abhängigkeiten, auf de
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
+aes-gcm = "0.10"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+getrandom = "0.2"
+
+[profile.test]
+opt-level = 3
