@@ -168,7 +168,7 @@ impl CommandBackend for WindowsBackend {
     }
 
     fn take_command_flag(&self, _app: &AppHandle) -> bool {
-        false
+        crate::voice_commands::take_command_mode()
     }
 
     fn send_feedback(&self, _app: &AppHandle, _settings: &MurmelSettings, _kind: &str, _text: &str) {

@@ -93,6 +93,24 @@ $after = Get-ForegroundProcessName
 $before = "explorer"
 Report ($after -eq "powershell") "wechsle zu MurmelTest (vorher: $before, nachher: $after)" $out
 
+# 3b. Mit Schlüsselwort (ohne Befehlsmodus): „Computer, wechsle zu MurmelTest“ wechselt ebenfalls.
+Stop-TestWindow
+Close-TestExplorer
+$out = Run-Command "Computer, wechsle zu MurmelTest" 14000 $false { Start-TestWindow; Start-Process explorer.exe "C:\Windows"; Start-Sleep -Seconds 3 }
+Start-Sleep -Seconds 1
+$after = Get-ForegroundProcessName
+Report ($after -eq "powershell") "Schlüsselwort Computer wechselt das Fenster (nachher: $after)" $out
+Stop-TestWindow
+Close-TestExplorer
+
+# 3c. Normaler Satz ohne Schlüsselwort wird nicht als Befehl behandelt (landet im Diktat).
+$out = Run-Command "Heute ist ein schoener Tag" 500 $false
+Report ([bool]($out | Select-String "behandelt: false" -Quiet)) "normaler Satz bleibt Diktat" $out
+
+# 3d. Schlüsselwort mit unbekanntem Rest bleibt Diktat (Review-Focus 1).
+$out = Run-Command "Computer sind nuetzlich" 500 $false
+Report ([bool]($out | Select-String "behandelt: false" -Quiet)) "Computer ohne Befehl bleibt Diktat" $out
+
 # 4. Sperren und Herunterfahren-Dialog nur im Trockenlauf.
 $out = Run-Command "Bildschirm sperren" 500
 Report ([bool]($out | Select-String "Trockenlauf: Bildschirm sperren" -Quiet)) "Sperren (Trockenlauf)"

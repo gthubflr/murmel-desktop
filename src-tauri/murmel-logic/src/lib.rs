@@ -2,6 +2,7 @@
 
 mod commands;
 mod launch;
+mod mode;
 mod selftest;
 mod silence;
 mod windows;
@@ -14,3 +15,4 @@ pub use silence::{frames_for_secs, SilenceTimer};
 pub use selftest::{parse_request, LinkSpec, Request as SelftestRequest, TranscribeRequest};
 pub use windows::{close_target, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
 pub use launch::{browser_command, parse_start_apps, pick_launch, settings_uri, LaunchEntry};
+pub use mode::CommandMode;

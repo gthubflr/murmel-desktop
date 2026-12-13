@@ -4,9 +4,28 @@
 //! System bewirkt, steht im [`CommandBackend`] (Android: Kotlin-Brücke, Windows: Win32).
 
 use crate::murmel_settings::{self, FeedbackMode, MurmelSettings};
-use murmel_logic::{route, Command, Route, RouteConfig};
+use murmel_logic::{route, Command, CommandMode, Route, RouteConfig};
 use std::time::Duration;
 use tauri::AppHandle;
+
+/// Merker „die laufende Aufnahme ist ein Befehl“ (Tastenkürzel Befehlsmodus).
+static COMMAND_MODE: CommandMode = CommandMode::new();
+
+/// Setzt den Merker beim Start einer Aufnahme (`false` für normales Diktat).
+pub fn set_command_mode(on: bool) {
+    COMMAND_MODE.set(on);
+}
+
+/// Liest den Merker und setzt ihn zurück.
+pub fn take_command_mode() -> bool {
+    COMMAND_MODE.take()
+}
+
+/// Das Befehls-Tastenkürzel wurde gedrückt, die Befehle sind aber aus: kurze rote Meldung.
+pub fn notify_commands_disabled(app: &AppHandle) {
+    let settings = murmel_settings::current();
+    send_feedback(app, &settings, "fail", "Sprachbefehle sind ausgeschaltet");
+}
 
 /// Wartezeit nach „App öffnen“, bevor der nächste Befehl kommt (die App muss erst da sein).
 const AFTER_OPEN_APP: Duration = Duration::from_millis(2200);

@@ -998,6 +998,16 @@ pub fn get_default_settings() -> AppSettings {
         },
     );
     bindings.insert(
+        "transcribe_command".to_string(),
+        ShortcutBinding {
+            id: "transcribe_command".to_string(),
+            name: "Voice command".to_string(),
+            description: "Speak a command; it is executed instead of typed.".to_string(),
+            default_binding: "ctrl+alt+m".to_string(),
+            current_binding: "ctrl+alt+m".to_string(),
+        },
+    );
+    bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {
             id: "cancel".to_string(),
