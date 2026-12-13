@@ -56,6 +56,20 @@ pub enum Command {
     OpenUrl { url: String, app: Option<String> },
     /// Licht schalten. `target`: gesprochene Bezeichnung, siehe [`match_devices`].
     Light { target: String, on: bool },
+    /// Zu einem offenen Fenster wechseln (nur Windows). Name wie gesprochen.
+    SwitchWindow(String),
+    /// Zum nächsten Fenster wechseln (nur Windows, wie Alt+Tab).
+    NextWindow,
+}
+
+/// Gibt es den Befehl unter Windows? (Taschenlampe nicht.)
+pub fn supported_on_windows(command: &Command) -> bool {
+    !matches!(command, Command::Torch(_))
+}
+
+/// Gibt es den Befehl unter Android? (Fensterwechsel nicht.)
+pub fn supported_on_android(command: &Command) -> bool {
+    !matches!(command, Command::SwitchWindow(_) | Command::NextWindow)
 }
 
 impl Command {
@@ -79,6 +93,8 @@ impl Command {
             Command::Timer { seconds } => format!("Timer {}", duration_text(*seconds)),
             Command::Alarm { hour, minute } => format!("Wecker {hour:02}:{minute:02}"),
             Command::PowerMenu => "Ausschaltmenü".into(),
+            Command::SwitchWindow(name) => format!("Wechsle zu {name}"),
+            Command::NextWindow => "Nächstes Fenster".into(),
             Command::TimerResume => "Timer läuft weiter".into(),
             Command::TimerDeleteAll => "Alle Timer gelöscht".into(),
             Command::Light { on: true, .. } => "Licht an".into(),
@@ -555,6 +571,15 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     {
         return Some(Command::VolumeDown);
     }
+    if has(tokens, &["fenster"]) && tokens.len() <= 3 {
+        let wants_next = has(tokens, &["naechstes", "naechste", "naechsten", "wechseln", "wechsle"]);
+        if wants_next && !has(tokens, &["zu", "zum", "auf"]) {
+            return Some(Command::NextWindow);
+        }
+    }
+    if let Some(name) = switch_window_name(tokens) {
+        return Some(Command::SwitchWindow(name));
+    }
     let media_word = has(tokens, &["musik", "lied", "titel", "song", "wiedergabe"]);
     if has(tokens, &["naechstes", "naechster", "naechste", "ueberspringen", "skip"]) {
         return Some(Command::MusicNext);
@@ -607,6 +632,23 @@ fn light_command(tokens: &[&str]) -> Option<Command> {
 
 const OPEN_VERBS: &[&str] = &["oeffne", "oeffnen", "oeffnet", "starte", "starten", "start", "launch", "open"];
 const FILLERS: &[&str] = &["die", "den", "das", "dem", "app", "anwendung", "applikation", "programm", "bitte", "mal"];
+
+/// „wechsle zu Firefox“ -> `Some("firefox")`. Verb (wechsle, gehe) plus zu/auf/zum und ein Name.
+fn switch_window_name(tokens: &[&str]) -> Option<String> {
+    const VERBS: &[&str] = &["wechsle", "wechseln", "gehe", "geh", "springe", "wechsel"];
+    const PREPOSITIONS: &[&str] = &["zu", "zum", "zur", "auf"];
+    let first = tokens.first()?;
+    if !VERBS.contains(first) {
+        return None;
+    }
+    let preposition = tokens.iter().position(|t| PREPOSITIONS.contains(t))?;
+    let name: Vec<&str> = tokens[preposition + 1..]
+        .iter()
+        .copied()
+        .filter(|t| !FILLERS.contains(t) && !matches!(*t, "fenster" | "programm"))
+        .collect();
+    (!name.is_empty()).then(|| name.join(" "))
+}
 
 /// „App schließen“ -> `Some(None)`, „Aimp schließen“ -> `Some(Some("aimp"))`, sonst `None`.
 fn close_app_name(tokens: &[&str]) -> Option<Option<String>> {
@@ -913,6 +955,34 @@ mod tests {
         assert_eq!(cmds("Wecker aus"), vec![AlarmStop { delete: false }]);
         assert_eq!(cmds("Wecker löschen"), vec![AlarmStop { delete: true }]);
         assert_eq!(cmds("Wecker auf 6 Uhr"), vec![Alarm { hour: 6, minute: 0 }]);
+    }
+
+    #[test]
+    fn switch_window_commands() {
+        assert_eq!(cmds("wechsle zu Firefox"), vec![SwitchWindow("firefox".into())]);
+        assert_eq!(cmds("gehe zu Blue Mail"), vec![SwitchWindow("blue mail".into())]);
+        assert_eq!(cmds("wechsle auf den Editor"), vec![SwitchWindow("editor".into())]);
+        assert_eq!(cmds("wechsle zum Fenster Explorer"), vec![SwitchWindow("explorer".into())]);
+        assert_eq!(cmds("nächstes Fenster"), vec![NextWindow]);
+        assert_eq!(cmds("Fenster wechseln"), vec![NextWindow]);
+        assert_eq!(cmds("nächstes Lied"), vec![MusicNext]);
+        assert_eq!(cmds("öffne Aimp"), vec![OpenApp("aimp".into())]);
+    }
+
+    #[test]
+    fn describe_window_commands() {
+        assert_eq!(SwitchWindow("firefox".into()).describe(None), "Wechsle zu firefox");
+        assert_eq!(NextWindow.describe(None), "Nächstes Fenster");
+    }
+
+    #[test]
+    fn platform_support() {
+        assert!(!supported_on_windows(&Torch(Switch::On)));
+        assert!(supported_on_windows(&Home));
+        assert!(supported_on_windows(&SwitchWindow("x".into())));
+        assert!(supported_on_android(&Torch(Switch::On)));
+        assert!(!supported_on_android(&NextWindow));
+        assert!(!supported_on_android(&SwitchWindow("x".into())));
     }
 
     #[test]

@@ -197,6 +197,9 @@ fn execute(
                 format!("{} Lichter {state}", matched.len())
             })
         }
+        Command::SwitchWindow(_) | Command::NextWindow => {
+            Err("Das gibt es auf diesem Gerät nicht".to_string())
+        }
         Command::NextAlarm => bridge::act_message(app, "nextAlarm", json!({})),
         Command::ShowAlarms => {
             bridge::act(app, "showAlarms", json!({}))?;
