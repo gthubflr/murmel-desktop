@@ -1,6 +1,7 @@
 //! Reine Logik von Murmel, ohne Tauri und ohne Android: auf dem Host testbar.
 
 mod commands;
+mod feedback;
 mod launch;
 mod mode;
 mod selftest;
@@ -16,3 +17,4 @@ pub use selftest::{parse_request, LinkSpec, Request as SelftestRequest, Transcri
 pub use windows::{close_target, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
 pub use launch::{browser_command, parse_start_apps, pick_launch, settings_uri, LaunchEntry};
 pub use mode::CommandMode;
+pub use feedback::{bubble_kind, chirp_samples, pick_phrase, spoken_text, wav_bytes, CHIRP_RATE};
