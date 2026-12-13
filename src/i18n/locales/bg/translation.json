@@ -989,6 +989,13 @@
         "importDescription": "Reads a saved model file (.gguf). For known models the checksum is verified.",
         "importButton": "Choose file..."
       }
+    },
+    "autoStop": {
+      "title": "Recording",
+      "label": "Stop automatically after a pause",
+      "description": "Recording ends by itself when you stop speaking for a while. Pressing the shortcut still ends it at once.",
+      "silence": "Pause until the end",
+      "silenceDescription": "Short values are fast but cut off thinking pauses. 2 to 3 seconds usually work well."
     }
   },
   "footer": {

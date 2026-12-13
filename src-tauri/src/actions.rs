@@ -131,6 +131,19 @@ pub trait ShortcutAction: Send + Sync {
     fn stop(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
 }
 
+/// Das Kürzel der laufenden Aufnahme (für den Auto-Stopp nach Stille).
+static ACTIVE_BINDING: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+/// Kürzel der zuletzt gestarteten Aufnahme; ohne Aufnahme „transcribe“.
+pub fn active_binding() -> String {
+    ACTIVE_BINDING
+        .lock()
+        .map(|b| b.clone())
+        .ok()
+        .filter(|b| !b.is_empty())
+        .unwrap_or_else(|| "transcribe".to_string())
+}
+
 // Transcribe Action
 struct TranscribeAction {
     post_process: bool,
@@ -521,6 +534,9 @@ impl ShortcutAction for TranscribeAction {
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
         crate::selftest_log::line(&format!("Aufnahme-Aktion gestartet: {binding_id}"));
+        if let Ok(mut active) = ACTIVE_BINDING.lock() {
+            *active = binding_id.to_string();
+        }
 
         // Befehlsmodus: nur mit eingeschalteten Sprachbefehlen, sonst kurze Meldung und keine Aufnahme.
         if self.command_mode && !crate::murmel_settings::current().commands_enabled {

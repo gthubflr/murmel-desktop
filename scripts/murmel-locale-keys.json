@@ -1,6 +1,9 @@
 {
   "en": {
-    "sidebar": { "commands": "Voice commands", "backup": "Backup" },
+    "sidebar": {
+      "commands": "Voice commands",
+      "backup": "Backup"
+    },
     "settings": {
       "general": {
         "shortcut": {
@@ -96,11 +99,21 @@
           "filter": "Search commands...",
           "empty": "No command found."
         }
+      },
+      "autoStop": {
+        "title": "Recording",
+        "label": "Stop automatically after a pause",
+        "description": "Recording ends by itself when you stop speaking for a while. Pressing the shortcut still ends it at once.",
+        "silence": "Pause until the end",
+        "silenceDescription": "Short values are fast but cut off thinking pauses. 2 to 3 seconds usually work well."
       }
     }
   },
   "de": {
-    "sidebar": { "commands": "Sprachbefehle", "backup": "Sicherung" },
+    "sidebar": {
+      "commands": "Sprachbefehle",
+      "backup": "Sicherung"
+    },
     "settings": {
       "general": {
         "shortcut": {
@@ -196,6 +209,13 @@
           "filter": "Befehle durchsuchen …",
           "empty": "Kein Befehl gefunden."
         }
+      },
+      "autoStop": {
+        "title": "Aufnahme",
+        "label": "Nach einer Pause automatisch beenden",
+        "description": "Die Aufnahme endet von selbst, wenn du eine Weile nichts mehr sagst. Das Tastenkürzel beendet weiterhin sofort.",
+        "silence": "Pause bis zum Ende",
+        "silenceDescription": "Kurze Werte sind schnell, schneiden aber Denkpausen ab. Mit 2 bis 3 Sekunden fährt man meist gut."
       }
     }
   }

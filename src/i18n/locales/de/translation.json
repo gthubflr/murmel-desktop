@@ -989,6 +989,13 @@
         "importDescription": "Liest eine gesicherte Modelldatei (.gguf) ein. Bei bekannten Modellen wird die Prüfsumme kontrolliert.",
         "importButton": "Datei wählen …"
       }
+    },
+    "autoStop": {
+      "title": "Aufnahme",
+      "label": "Nach einer Pause automatisch beenden",
+      "description": "Die Aufnahme endet von selbst, wenn du eine Weile nichts mehr sagst. Das Tastenkürzel beendet weiterhin sofort.",
+      "silence": "Pause bis zum Ende",
+      "silenceDescription": "Kurze Werte sind schnell, schneiden aber Denkpausen ab. Mit 2 bis 3 Sekunden fährt man meist gut."
     }
   },
   "footer": {

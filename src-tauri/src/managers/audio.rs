@@ -852,11 +852,8 @@ impl AudioRecordingManager {
         }
     }
 
-    /// Lends the detector to a recording.
-    /// Lends the detector to a new recording. Called only while idle.
-    /// Murmel (Android): Aufnahme endet automatisch nach Stille, wenn so eingestellt.
-    /// Löst denselben Weg aus wie ein zweiter Tipp auf den Knopf.
-    #[cfg(target_os = "android")]
+    /// Murmel: Die Aufnahme endet automatisch nach Stille, wenn so eingestellt. Löst denselben Weg
+    /// aus wie ein zweiter Tastendruck bzw. Tipp, mit dem Kürzel, das die Aufnahme gestartet hat.
     fn auto_stop_for_recording(
         &self,
         frame_samples: usize,
@@ -880,20 +877,14 @@ impl AudioRecordingManager {
         Some(crate::audio_toolkit::AutoStop::new(
             timer,
             Arc::new(move || {
-                crate::signal_handle::send_transcription_input(&app, "transcribe", "auto-stop")
+                let binding = crate::actions::active_binding();
+                crate::selftest_log::line(&format!("Auto-Stopp nach Stille ({binding})"));
+                crate::signal_handle::send_transcription_input(&app, &binding, "auto-stop")
             }),
         ))
     }
 
-    #[cfg(not(target_os = "android"))]
-    fn auto_stop_for_recording(
-        &self,
-        _frame_samples: usize,
-        _policy: VadPolicy,
-    ) -> Option<crate::audio_toolkit::AutoStop> {
-        None
-    }
-
+    /// Lends the detector to a new recording. Called only while idle.
     fn lend_vad(&self) -> Result<CaptureVad, anyhow::Error> {
         {
             let mut slot = self.vad.lock().unwrap();

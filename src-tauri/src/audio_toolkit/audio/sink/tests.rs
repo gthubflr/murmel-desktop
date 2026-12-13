@@ -147,6 +147,46 @@ fn sound_counts_even_when_vad_drops_it() {
 }
 
 #[test]
+fn auto_stop_fires_once_when_silence_follows_speech() {
+    use super::AutoStop;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    let mut h = harness(VadPolicy::Offline);
+    let fired = Arc::new(AtomicUsize::new(0));
+    let counter = Arc::clone(&fired);
+    // Zwei stille Frames nach Sprache beenden die Aufnahme, ohne Sprache erst nach fünf.
+    h.sink = h.sink.with_auto_stop(AutoStop::new(
+        murmel_logic::SilenceTimer::new(2, 5),
+        Arc::new(move || {
+            counter.fetch_add(1, Ordering::SeqCst);
+        }),
+    ));
+
+    // Stille vor der ersten Sprache zählt nicht als Ende (Grenze: fünf).
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert_eq!(fired.load(Ordering::SeqCst), 0);
+    // Sprache, dann ein stiller Frame: noch nicht.
+    h.sink.process_chunk(chunk(&[1.0; FRAME], FRAME));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert_eq!(fired.load(Ordering::SeqCst), 0);
+    // Der zweite stille Frame löst genau einmal aus, weitere nicht.
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert_eq!(fired.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn without_auto_stop_nothing_fires() {
+    let mut h = harness(VadPolicy::Offline);
+    for _ in 0..30 {
+        h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    }
+    // kein Absturz, nichts zu prüfen außer dass die Aufnahme normal endet
+    assert!(h.sink.finish().samples.is_empty());
+}
+
+#[test]
 fn vad_keeps_speech_frames_only() {
     let mut h = harness(VadPolicy::Offline);
     h.sink.process_chunk(chunk(&[1.0; FRAME], FRAME));
