@@ -1,10 +1,10 @@
-﻿# Baut das portable Paket: dist\Murmel-Desktop\ (Murmel.exe, DLLs, resources, VC-Laufzeit) und die ZIP-Datei.
+﻿# Baut das portable Paket: paket\Murmel-Desktop\ (Murmel.exe, DLLs, resources, VC-Laufzeit) und die ZIP-Datei.
 # Voraussetzung: scripts\build-windows.ps1 ist gelaufen. Ohne Installer, ohne Registry.
 param([string]$Version = "0.1.0")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $release = Join-Path $root "src-tauri\target\release"
-$out = Join-Path $root "dist\Murmel-Desktop"
+$out = Join-Path $root "paket\Murmel-Desktop"
 if (-not (Test-Path (Join-Path $release "handy.exe"))) { throw "Erst scripts\build-windows.ps1 ausführen" }
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
@@ -35,7 +35,7 @@ Sprachbefehle: Einstellungen -> Sprachbefehle einschalten. Die Befehlsliste steh
 Daten und Einstellungen: %APPDATA%\app.murmel.desktop
 "@ | Set-Content (Join-Path $out "LIESMICH.txt") -Encoding UTF8
 
-$zip = Join-Path $root "dist\Murmel-Desktop-$Version.zip"
+$zip = Join-Path $root "paket\Murmel-Desktop-$Version.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $out -DestinationPath $zip
 $files = (Get-ChildItem $out -Recurse -File | Measure-Object)

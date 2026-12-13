@@ -39,8 +39,9 @@ Grenzen, die sich aus Windows ergeben:
 Voraussetzungen unter Windows: Rust (MSVC), Visual Studio Build Tools mit „Desktopentwicklung mit C++“, CMake, Bun, das Vulkan-SDK.
 
 ```powershell
-scripts\build-windows.ps1        # baut src-tauri\target\release\handy.exe
-scripts\package-windows.ps1      # portables Paket und ZIP in dist\
+scripts\build-windows.ps1        # baut die Auslieferung (src-tauri\target\release\handy.exe), ohne Test-Haken
+scripts\build-windows.ps1 -Test  # Test-Build mit Selbsttest-Haken, nötig für scripts\test-all.sh
+scripts\package-windows.ps1      # portables Paket und ZIP in paket\
 ```
 
 Aus WSL lassen sich beide Skripte mit `powershell.exe -ExecutionPolicy Bypass -File …` starten.
@@ -48,7 +49,7 @@ Aus WSL lassen sich beide Skripte mit `powershell.exe -ExecutionPolicy Bypass -F
 ## Prüfen
 
 ```bash
-bash scripts/test-all.sh                       # alle Windows-Prüfungen (Desktop muss entsperrt sein)
+bash scripts/test-all.sh                       # alle Windows-Prüfungen (Test-Build nötig, Desktop entsperrt)
 cd src-tauri/murmel-logic && cargo test        # reine Logik, läuft auch unter Linux (122 Tests)
 powershell scripts\test-rust-windows.ps1       # Rust-Tests des Hauptcrates unter Windows
 ```

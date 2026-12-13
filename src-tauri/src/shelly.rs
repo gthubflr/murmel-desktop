@@ -19,7 +19,7 @@ static IPS: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 
 /// Für Tests: `MURMEL_SHELLY_HOST=127.0.0.1:18080` schickt alle Anfragen dorthin.
 fn host_override() -> Option<(String, u16)> {
-    let value = std::env::var("MURMEL_SHELLY_HOST").ok()?;
+    let value = crate::selftest_log::test_env("MURMEL_SHELLY_HOST")?;
     let (host, port) = value.rsplit_once(':')?;
     Some((host.to_string(), port.parse().ok()?))
 }

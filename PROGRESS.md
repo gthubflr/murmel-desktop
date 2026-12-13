@@ -17,11 +17,12 @@ Version 0.1.0, Windows 11. Alle Aufgaben des Plans sind umgesetzt und geprüft (
 | Android-Quelltext kompiliert weiter (`cargo check aarch64-linux-android`) | ja |
 | Übersetzungen (`check:translations`), Lint, Typen/Vite-Build | grün |
 
-Gesamtlauf: `bash scripts/test-all.sh` → 53 bestanden, 0 fehlgeschlagen.
+Gesamtlauf (Test-Build `build-windows.ps1 -Test`): `bash scripts/test-all.sh` → 53 bestanden, 0 fehlgeschlagen.
+Das ausgelieferte Paket wird ohne Test-Haken gebaut (kein Selbsttest, keine `MURMEL_*`-Variablen). Logiktests: 131.
 
 ## Paket
 
-`scripts\package-windows.ps1` baut `dist\Murmel-Desktop\` (36 Dateien, 89 MB) und `dist\Murmel-Desktop-0.1.0.zip` (31 MB).
+`scripts\package-windows.ps1` baut `paket\Murmel-Desktop\` (36 Dateien, 89 MB) und `paket\Murmel-Desktop-0.1.0.zip` (31 MB).
 Abhängigkeiten (`scripts\check-dependencies.ps1`): nur Windows-Systembibliotheken und die mitgelieferte VC-Laufzeit
 (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`). WebView2 wird vorausgesetzt (in Windows 11 enthalten).
 Kein PowerShell-Aufruf zur Laufzeit. Start aus einem frisch kopierten Ordner geprüft.

@@ -19,7 +19,8 @@ pub fn spawn_if_requested(app: &AppHandle) {
     };
     let _ = std::fs::remove_file(&request_path);
     selftest_log::enable(temp_dir().join("murmel-selftest.log"));
-    selftest_log::line(&format!("Anfrage gefunden: {}", raw.trim()));
+    // Die Rohanfrage kann Passwörter enthalten und wird deshalb nie protokolliert.
+    selftest_log::line(&format!("Anfrage gefunden ({} Zeichen)", raw.trim().len()));
 
     let request = match parse_request(&raw) {
         Ok(request) => request,

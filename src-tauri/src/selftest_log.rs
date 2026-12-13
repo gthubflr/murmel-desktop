@@ -7,6 +7,16 @@ use std::sync::Mutex;
 
 static TARGET: Mutex<Option<PathBuf>> = Mutex::new(None);
 
+/// Testhaken über Umgebungsvariablen (`MURMEL_*`): nur in Test-Builds (`--features selftest`)
+/// wirksam, im fertigen Paket immer `None`.
+pub fn test_env(name: &str) -> Option<String> {
+    if cfg!(feature = "selftest") {
+        std::env::var(name).ok()
+    } else {
+        None
+    }
+}
+
 /// Schaltet das Protokoll ein und legt die Datei neu an.
 pub fn enable(path: PathBuf) {
     let _ = std::fs::write(&path, b"");

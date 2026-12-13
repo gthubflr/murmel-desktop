@@ -261,6 +261,29 @@ impl Schedule {
         fired
     }
 
+    /// Nach dem Programmstart: Was in der Zwischenzeit hätte klingeln müssen, klingelt nicht mehr.
+    /// Abgelaufene Timer und einmalige Wecker werden verworfen, wöchentliche Wecker auf den nächsten
+    /// Zeitpunkt gesetzt. Pausierte Timer bleiben. Liefert die Zahl der verworfenen Einträge.
+    pub fn drop_missed(&mut self, now: i64) -> usize {
+        let before = self.items.len();
+        let mut kept = Vec::with_capacity(before);
+        for item in self.items.drain(..) {
+            match item {
+                Item::Timer { end, paused: None, .. } if end <= now => {}
+                Item::Alarm { weekday: None, next, .. } if next <= now => {}
+                Item::Alarm { id, hour, minute, weekday: Some(day), mut next } => {
+                    while next <= now {
+                        next += 7 * 86_400;
+                    }
+                    kept.push(Item::Alarm { id, hour, minute, weekday: Some(day), next });
+                }
+                other => kept.push(other),
+            }
+        }
+        self.items = kept;
+        before - self.items.len()
+    }
+
     /// Kurzer Text für „Weckerliste“: Wecker und Timer.
     pub fn summary(&self, now: i64, local: LocalTime) -> String {
         let mut alarms: Vec<(i64, String)> = Vec::new();
@@ -441,6 +464,32 @@ mod tests {
         let mut loaded = Schedule::load(&s.to_json());
         let b = loaded.add_timer(0, 10);
         assert_ne!(a, b);
+    }
+
+    #[test]
+    fn restart_drops_missed_timers_and_one_shot_alarms() {
+        let mut s = Schedule::default();
+        s.add_timer(0, 60); // endet bei 60
+        s.add_timer(0, 600); // endet bei 600
+        s.add_alarm(0, at(WED, 6, 0, 0), 7, 0, None); // klingelt bei 3600
+        assert_eq!(s.drop_missed(1000), 2, "Timer 60 und der Wecker sind verpasst");
+        assert_eq!(s.items().len(), 1);
+        assert!(s.due(1000).is_empty(), "nach dem Start klingelt nichts sofort");
+    }
+
+    #[test]
+    fn restart_moves_weekly_alarms_forward_and_keeps_paused_timers() {
+        let mut s = Schedule::default();
+        s.add_alarm(0, at(WED, 6, 0, 0), 7, 0, Some(WED)); // erster Termin bei 3600
+        s.add_timer(0, 100);
+        s.pause_next_timer(10); // pausiert mit 90 s Rest
+        let week = 7 * 86_400;
+        assert_eq!(s.drop_missed(3 * week), 0, "nichts wird gelöscht");
+        let (_, _, _, next) = s.next_alarm().unwrap();
+        assert!(next > 3 * week, "nächster Termin liegt in der Zukunft: {next}");
+        assert!(next <= 3 * week + week, "und höchstens eine Woche entfernt: {next}");
+        assert!(s.due(3 * week).is_empty());
+        assert!(s.resume_timer(3 * week), "der pausierte Timer ist noch da");
     }
 
     #[test]

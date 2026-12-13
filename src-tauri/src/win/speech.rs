@@ -8,7 +8,12 @@ use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
 
 /// Erzeugt die Sprache für `text`. Bevorzugt eine deutsche Stimme. `rate` und `pitch` wie in den
 /// Einstellungen (0,5 bis 2, 1 = normal). Läuft blockierend und gehört auf einen eigenen Thread.
-pub fn synthesize(text: &str, rate: f32, pitch: f32) -> Result<(Vec<u8>, String), String> {
+pub fn synthesize(
+    text: &str,
+    rate: f32,
+    pitch: f32,
+    wanted_voice: &str,
+) -> Result<(Vec<u8>, String), String> {
     unsafe {
         // Schon initialisiert ist kein Fehler (S_FALSE bzw. anderer Modus).
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
@@ -18,13 +23,11 @@ pub fn synthesize(text: &str, rate: f32, pitch: f32) -> Result<(Vec<u8>, String)
     let synthesizer = SpeechSynthesizer::new().map_err(|e| fail("anlegen", e))?;
     let mut voice_name = String::from("Standardstimme");
     if let Ok(voices) = SpeechSynthesizer::AllVoices() {
-        for voice in voices {
-            let language = voice.Language().map(|l| l.to_string()).unwrap_or_default();
-            if language.to_lowercase().starts_with("de") {
-                if synthesizer.SetVoice(&voice).is_ok() {
-                    voice_name = voice.DisplayName().map(|n| n.to_string()).unwrap_or(language);
-                }
-                break;
+        let voices: Vec<_> = voices.into_iter().collect();
+        let candidates = candidates(&voices);
+        if let Some(i) = murmel_logic::pick_voice(&candidates, wanted_voice) {
+            if synthesizer.SetVoice(&voices[i]).is_ok() {
+                voice_name = candidates[i].name.clone();
             }
         }
     }
@@ -52,4 +55,28 @@ pub fn synthesize(text: &str, rate: f32, pitch: f32) -> Result<(Vec<u8>, String)
     let mut bytes = vec![0u8; size as usize];
     reader.ReadBytes(&mut bytes).map_err(|e| fail("Bytes", e))?;
     Ok((bytes, voice_name))
+}
+
+fn candidates(voices: &[windows::Media::SpeechSynthesis::VoiceInformation]) -> Vec<murmel_logic::VoiceCandidate> {
+    use windows::Media::SpeechSynthesis::VoiceGender;
+    voices
+        .iter()
+        .map(|v| murmel_logic::VoiceCandidate {
+            name: v.DisplayName().map(|n| n.to_string()).unwrap_or_default(),
+            language: v.Language().map(|l| l.to_string()).unwrap_or_default(),
+            female: v.Gender().is_ok_and(|g| g == VoiceGender::Female),
+        })
+        .collect()
+}
+
+/// Anzeigenamen aller installierten Stimmen, deutsche zuerst.
+pub fn voice_names() -> Vec<String> {
+    unsafe {
+        let _ = RoInitialize(RO_INIT_MULTITHREADED);
+    }
+    let Ok(voices) = SpeechSynthesizer::AllVoices() else { return Vec::new() };
+    let voices: Vec<_> = voices.into_iter().collect();
+    let mut list = candidates(&voices);
+    list.sort_by_key(|v| !v.language.to_lowercase().starts_with("de"));
+    list.into_iter().map(|v| v.name).filter(|n| !n.is_empty()).collect()
 }

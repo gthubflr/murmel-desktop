@@ -18,7 +18,7 @@ fn seed() -> u64 {
 
 /// Bei `MURMEL_MUTE=1` (Tests) wird nichts abgespielt, aber alles erzeugt und protokolliert.
 fn muted() -> bool {
-    std::env::var("MURMEL_MUTE").is_ok_and(|v| v == "1")
+    crate::selftest_log::test_env("MURMEL_MUTE").is_some_and(|v| v == "1")
 }
 
 fn play(app: &AppHandle, wav: Vec<u8>, what: &str) {
@@ -38,7 +38,8 @@ fn play_tone(app: &AppHandle, kind: &str) {
     play(app, wav_bytes(&chirp_samples(kind), CHIRP_RATE), &format!("Ton {kind}"));
 }
 
-fn speak(app: &AppHandle, kind: &str, text: &str, rate: f32, pitch: f32) {
+fn speak(app: &AppHandle, kind: &str, text: &str, settings: &MurmelSettings) {
+    let (rate, pitch, voice) = (settings.speech_rate, settings.speech_pitch, settings.speech_voice.clone());
     let last = LAST_PHRASE.lock().map(|l| l.clone()).unwrap_or_default();
     let phrase = spoken_text(kind, text, &last, seed());
     if let Ok(mut l) = LAST_PHRASE.lock() {
@@ -46,7 +47,7 @@ fn speak(app: &AppHandle, kind: &str, text: &str, rate: f32, pitch: f32) {
     }
     let app = app.clone();
     let kind = kind.to_string();
-    std::thread::spawn(move || match speech::synthesize(&phrase, rate, pitch) {
+    std::thread::spawn(move || match speech::synthesize(&phrase, rate, pitch, &voice) {
         Ok((wav, voice)) => play(&app, wav, &format!("Stimme {voice} sagt „{phrase}“")),
         Err(e) => {
             // Keine Stimme: wenigstens der Ton.
@@ -65,6 +66,6 @@ pub fn show(app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str) 
     match settings.feedback {
         FeedbackMode::Off => {}
         FeedbackMode::Tones => play_tone(app, color),
-        FeedbackMode::Voice => speak(app, kind, text, settings.speech_rate, settings.speech_pitch),
+        FeedbackMode::Voice => speak(app, kind, text, settings),
     }
 }

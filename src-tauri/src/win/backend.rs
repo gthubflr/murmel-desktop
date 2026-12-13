@@ -15,7 +15,7 @@ pub struct WindowsBackend;
 
 /// Trockenlauf: bei `MURMEL_DRY_RUN=1` werden Sperren und Herunterfahren-Dialog nur gemeldet.
 fn dry_run() -> bool {
-    std::env::var("MURMEL_DRY_RUN").is_ok_and(|v| v == "1")
+    crate::selftest_log::test_env("MURMEL_DRY_RUN").is_some_and(|v| v == "1")
 }
 
 fn lock_screen() -> Result<(), String> {
@@ -36,8 +36,15 @@ fn power_dialog() -> Result<(), String> {
         crate::selftest_log::line("Trockenlauf: Herunterfahren-Dialog");
         return Ok(());
     }
-    keys::win_d()?;
-    std::thread::sleep(Duration::from_millis(450));
+    // Win+D schaltet um: war der Desktop schon sichtbar, kämen die Fenster zurück und Alt+F4
+    // würde eine App schließen. Deshalb nur senden, wenn danach wirklich der Desktop vorn ist.
+    if !murmel_logic::ready_for_power_dialog(fenster::foreground().as_ref()) {
+        keys::win_d()?;
+        std::thread::sleep(Duration::from_millis(450));
+    }
+    if !murmel_logic::ready_for_power_dialog(fenster::foreground().as_ref()) {
+        return Err("Der Desktop ist nicht vorn, Herunterfahren nicht geöffnet".into());
+    }
     keys::alt_f4()
 }
 
@@ -92,7 +99,7 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
         Command::SwitchWindow(name) => {
             let list = fenster::list_windows();
             // Titel können Privates enthalten (Postfach, Dokumentname): nur auf Wunsch loggen.
-            let with_titles = std::env::var("MURMEL_LOG_TITLES").is_ok_and(|v| v == "1");
+            let with_titles = crate::selftest_log::test_env("MURMEL_LOG_TITLES").is_some_and(|v| v == "1");
             let entries: Vec<String> = list
                 .iter()
                 .map(|w| {

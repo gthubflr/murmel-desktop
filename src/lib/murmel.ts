@@ -31,6 +31,7 @@ export interface MurmelSettings {
   vibrate: boolean;
   speech_rate: number;
   speech_pitch: number;
+  speech_voice: string;
 }
 
 export interface UseMurmelSettings {

@@ -48,12 +48,40 @@ pub fn decrypt(data: &[u8], password: &str) -> Option<Vec<u8>> {
         .ok()
 }
 
+/// Welche der `keys` fehlen im Abschnitt `section` der Sicherung (JSON)? Fehlt ein Feld, stammt die
+/// Sicherung von einem System, das es nicht kennt (z. B. Android ohne Verknüpfungen): beim
+/// Import bleibt dann der bisherige Wert erhalten, statt durch den Standard ersetzt zu werden.
+pub fn missing_keys(json: &str, section: &str, keys: &[&str]) -> Vec<String> {
+    let value: serde_json::Value = serde_json::from_str(json).unwrap_or(serde_json::Value::Null);
+    let object = value.get(section).and_then(|v| v.as_object());
+    keys.iter()
+        .filter(|key| object.is_none_or(|o| !o.contains_key(**key)))
+        .map(|key| key.to_string())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const ANDROID_SAMPLE: &[u8] = include_bytes!("../tests/fixtures/android_backup_sample.bin");
     const ANDROID_UMLAUT: &[u8] = include_bytes!("../tests/fixtures/android_backup_umlaut.bin");
+
+    #[test]
+    fn missing_keys_are_reported() {
+        let json = r#"{"format":1,"murmel":{"keyword":"Computer","shellys":[]},"model":""}"#;
+        assert_eq!(
+            missing_keys(json, "murmel", &["links", "keyword", "clock_app"]),
+            vec!["links".to_string(), "clock_app".to_string()]
+        );
+        assert!(missing_keys(json, "murmel", &["keyword", "shellys"]).is_empty());
+    }
+
+    #[test]
+    fn missing_keys_with_a_broken_section_or_json_reports_everything() {
+        assert_eq!(missing_keys("{kaputt", "murmel", &["links"]), vec!["links".to_string()]);
+        assert_eq!(missing_keys(r#"{"model":""}"#, "murmel", &["links"]), vec!["links".to_string()]);
+    }
 
     #[test]
     fn round_trip() {

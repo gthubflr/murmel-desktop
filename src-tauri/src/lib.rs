@@ -811,6 +811,7 @@ pub fn run(cli_args: CliArgs) {
             secure_input::get_secure_input_status,
             secure_input::run_keyboard_diagnostic,
             murmel_settings::get_murmel_settings,
+            murmel_settings::list_speech_voices,
             murmel_settings::set_murmel_settings,
             android_bridge::android_status,
             android_bridge::android_request,
@@ -1194,6 +1195,7 @@ pub fn run(cli_args: CliArgs) {
                 win::bubble::create(&app_handle);
                 timers::start(&app_handle);
                 win::launch::warm_up();
+                #[cfg(feature = "selftest")]
                 win_selftest::spawn_if_requested(&app_handle);
             }
 

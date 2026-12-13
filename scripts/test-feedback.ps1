@@ -33,6 +33,7 @@ $out = Run-Feedback "info" "Nächster Wecker Mittwoch" "voice"
 $line = ($out | Select-String "Stimme .+ sagt" | Select-Object -First 1)
 $bytes = if ($line -and $line.Line -match "(\d+) Bytes") { [int]$Matches[1] } else { 0 }
 Report ($bytes -gt 2000) "Stimme erzeugt Sprache ($bytes Bytes)" $out
+Report ($line.Line -match "Katja|Hedda") "Standardstimme ist weiblich (Katja oder Hedda)" $out
 if ($line) { "  " + ($line.Line -replace "sagt .*", "sagt ...") }
 
 # Blase: Ausschnitt unten mittig, während sie sichtbar ist.

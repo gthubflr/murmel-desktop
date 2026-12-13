@@ -88,6 +88,8 @@ pub struct MurmelSettings {
     pub speech_rate: f32,
     /// Tonhöhe der Sprachausgabe (0,5 bis 2).
     pub speech_pitch: f32,
+    /// Gewählte Stimme der Sprachausgabe (Windows, Anzeigename); leer = deutsche weibliche Stimme.
+    pub speech_voice: String,
 }
 
 impl Default for MurmelSettings {
@@ -106,6 +108,7 @@ impl Default for MurmelSettings {
             vibrate: false,
             speech_rate: 1.0,
             speech_pitch: 1.0,
+            speech_voice: String::new(),
         }
     }
 }
@@ -122,6 +125,7 @@ impl MurmelSettings {
         };
         self.silence_secs = fix(self.silence_secs, MIN_SILENCE_SECS, MAX_SILENCE_SECS, defaults.silence_secs);
         self.speech_rate = fix(self.speech_rate, MIN_SPEECH, MAX_SPEECH, defaults.speech_rate);
+        self.speech_voice = self.speech_voice.trim().chars().take(100).collect();
         self.speech_pitch = fix(self.speech_pitch, MIN_SPEECH, MAX_SPEECH, defaults.speech_pitch);
         for device in &mut self.shellys {
             device.id = device.id.trim().to_string();
@@ -188,6 +192,20 @@ pub fn load(app: &AppHandle) {
 pub fn push_to_android(app: &AppHandle) {
     let s = current();
     crate::android_bridge::configure(app, s.commands_enabled && s.cmd_longpress, &s.clock_app);
+}
+
+/// Die installierten Stimmen der Sprachausgabe (Anzeigenamen, deutsche zuerst). Nur Windows.
+#[tauri::command]
+#[specta::specta]
+pub fn list_speech_voices() -> Vec<String> {
+    #[cfg(windows)]
+    {
+        crate::win::speech::voice_names()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
 }
 
 #[tauri::command]

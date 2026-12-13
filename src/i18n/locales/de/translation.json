@@ -946,7 +946,10 @@
         "testDescription": "Spielt die Rückmeldung mit den aktuellen Einstellungen ab.",
         "testOk": "Verstanden",
         "testRepeat": "Wiederholen",
-        "testFail": "Geht nicht"
+        "testFail": "Geht nicht",
+        "voice": "Stimme",
+        "voiceDescription": "Welche installierte Windows-Stimme spricht. Weitere Stimmen lassen sich in Windows unter Einstellungen, Zeit und Sprache, Sprachausgabe hinzufügen.",
+        "voiceDefault": "Automatisch (Deutsch, weiblich)"
       },
       "links": {
         "title": "Verknüpfungen",

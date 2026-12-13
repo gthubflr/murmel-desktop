@@ -55,7 +55,14 @@ fn apply(app: &AppHandle, json: &str) -> Result<ImportResult, String> {
     if backup.format == 0 || backup.format > FORMAT {
         return Err("Die Sicherung stammt von einer neueren Version".into());
     }
-    let settings = murmel_settings::set_murmel_settings(app.clone(), backup.murmel)?;
+    // Fehlt ein Feld in der Sicherung (z. B. Verknüpfungen aus einer Android-Sicherung), bleibt der
+    // bisherige Wert erhalten, statt vom Standard überschrieben zu werden.
+    let missing = murmel_logic::missing_keys(json, "murmel", &["links"]);
+    let mut incoming = backup.murmel;
+    if missing.iter().any(|k| k == "links") {
+        incoming.links = murmel_settings::current().links;
+    }
+    let settings = murmel_settings::set_murmel_settings(app.clone(), incoming)?;
     let note = if backup.model.is_empty() {
         None
     } else {
@@ -202,7 +209,7 @@ mod desktop {
 
     /// Nur für Tests: `MURMEL_TEST_FILE` ersetzt den Dateidialog.
     fn test_file() -> Option<std::path::PathBuf> {
-        std::env::var("MURMEL_TEST_FILE").ok().filter(|p| !p.is_empty()).map(Into::into)
+        crate::selftest_log::test_env("MURMEL_TEST_FILE").filter(|p| !p.is_empty()).map(Into::into)
     }
 
     pub fn export_backup(app: &AppHandle, password: &str) -> Result<(), String> {

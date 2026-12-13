@@ -43,6 +43,13 @@ const Field: React.FC<{
 export const CommandsSettings: React.FC = () => {
   const { t } = useTranslation();
   const { settings, error, change, edit, save } = useMurmelSettings();
+  const [voices, setVoices] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    invoke<string[]>("list_speech_voices")
+      .then(setVoices)
+      .catch(() => setVoices([]));
+  }, []);
 
   if (!settings) {
     return (
@@ -51,6 +58,8 @@ export const CommandsSettings: React.FC = () => {
       </div>
     );
   }
+
+  const voiceOptions = voices.map((name) => ({ value: name, label: name }));
 
   const feedbackOptions: { value: FeedbackMode; label: string }[] = [
     { value: "off", label: t("settings.commands.feedback.modeOff") },
@@ -146,6 +155,21 @@ export const CommandsSettings: React.FC = () => {
             </SettingContainer>
             {settings.feedback === "voice" && (
               <>
+                <SettingContainer
+                  title={t("settings.commands.feedback.voice")}
+                  description={t("settings.commands.feedback.voiceDescription")}
+                  descriptionMode="tooltip"
+                  grouped={true}
+                >
+                  <Select
+                    className="w-64"
+                    value={settings.speech_voice || null}
+                    options={voiceOptions}
+                    isClearable={true}
+                    placeholder={t("settings.commands.feedback.voiceDefault")}
+                    onChange={(value) => void change({ speech_voice: value ?? "" })}
+                  />
+                </SettingContainer>
                 <Slider
                   value={settings.speech_rate}
                   onChange={(speech_rate) => edit({ speech_rate })}

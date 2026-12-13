@@ -946,7 +946,10 @@
         "testDescription": "Plays the feedback with the current settings.",
         "testOk": "Understood",
         "testRepeat": "Repeat",
-        "testFail": "Not possible"
+        "testFail": "Not possible",
+        "voice": "Voice",
+        "voiceDescription": "Which installed Windows voice speaks. More voices can be added in Windows under Settings, Time & language, Speech.",
+        "voiceDefault": "Automatic (German, female)"
       },
       "links": {
         "title": "Shortcuts",

@@ -82,7 +82,7 @@ pub fn warm_up() {
 }
 
 fn dry_run() -> bool {
-    std::env::var("MURMEL_DRY_RUN").is_ok_and(|v| v == "1")
+    crate::selftest_log::test_env("MURMEL_DRY_RUN").is_some_and(|v| v == "1")
 }
 
 /// Startet ein Ziel wie ein Doppelklick: `.lnk`, `.exe`, Ordner, `shell:AppsFolder\…`,

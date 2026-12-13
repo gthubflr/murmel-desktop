@@ -1,6 +1,6 @@
 ﻿# Baut Murmel Desktop unter Windows (ohne Installer): src-tauri\target\release\handy.exe
-# Aufruf: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-windows.ps1 [-Debug]
-param([switch]$Debug)
+# Aufruf: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-windows.ps1 [-Debug] [-Test]   (-Test: mit Selbsttest-Haken fuer scripts\test-*.ps1; ohne -Test = Auslieferung)
+param([switch]$Debug, [switch]$Test)
 $ErrorActionPreference = "Stop"
 
 # Frisch installierte Werkzeuge stehen nicht in der geerbten Umgebung (z. B. aus WSL): neu laden.
@@ -17,7 +17,8 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 bun install
 if ($LASTEXITCODE -ne 0) { throw "bun install fehlgeschlagen" }
 $mode = if ($Debug) { "--debug" } else { "" }
-bun run tauri build --no-bundle $mode
+$features = if ($Test) { @("--features", "selftest") } else { @() }
+bun run tauri build --no-bundle $mode @features
 if ($LASTEXITCODE -ne 0) { throw "tauri build fehlgeschlagen" }
 
 # Ohne Installer liegen die Ressourcen (Tray-Symbole, Töne, VAD-Modell) neben der Exe.

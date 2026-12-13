@@ -54,3 +54,5 @@ src-tauri/gen/android/app/src/main/jniLibs/
 .github/workflows/
 .github/ISSUE_TEMPLATE/
 .github/PULL_REQUEST_TEMPLATE.md
+paket
+web-build

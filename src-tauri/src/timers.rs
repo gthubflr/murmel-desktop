@@ -47,6 +47,9 @@ pub fn start(app: &AppHandle) {
         .and_then(|p| std::fs::read_to_string(p).ok())
         .map(|json| Schedule::load(&json))
         .unwrap_or_default();
+    // Was während der Pause von Murmel hätte klingeln müssen, klingelt nicht nachträglich.
+    let mut schedule = schedule;
+    schedule.drop_missed(now_unix());
     if let Ok(mut file) = FILE.lock() {
         *file = path;
     }
@@ -67,12 +70,16 @@ pub fn start(app: &AppHandle) {
 fn with<R>(f: impl FnOnce(&mut Schedule) -> R) -> R {
     let mut guard = SCHEDULE.lock().unwrap_or_else(|e| e.into_inner());
     let schedule = guard.get_or_insert_with(Schedule::default);
+    let before = schedule.to_json();
     let result = f(schedule);
     let json = schedule.to_json();
     drop(guard);
-    if let Some(path) = FILE.lock().ok().and_then(|f| f.clone()) {
-        if let Err(e) = std::fs::write(&path, json) {
-            log::warn!("Timer-Datei nicht gespeichert: {e}");
+    // Nur schreiben, wenn sich etwas geändert hat (der Sekundentakt ändert meist nichts).
+    if json != before {
+        if let Some(path) = FILE.lock().ok().and_then(|f| f.clone()) {
+            if let Err(e) = std::fs::write(&path, json) {
+                log::warn!("Timer-Datei nicht gespeichert: {e}");
+            }
         }
     }
     result

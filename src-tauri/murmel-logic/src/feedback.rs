@@ -133,8 +133,75 @@ pub fn bubble_kind(kind: &str) -> &'static str {
     }
 }
 
+/// Eine installierte Stimme (aus Windows) zur Auswahl.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VoiceCandidate {
+    pub name: String,
+    pub language: String,
+    pub female: bool,
+}
+
+/// Welche Stimme soll sprechen? Eine gewählte Stimme (Name oder Teil davon) gewinnt. Sonst, oder
+/// wenn sie nicht (mehr) installiert ist, die erste deutsche weibliche, dann irgendeine deutsche.
+/// `None`, wenn keine deutsche Stimme da ist (dann bleibt die Windows-Standardstimme).
+pub fn pick_voice(voices: &[VoiceCandidate], wanted: &str) -> Option<usize> {
+    let wanted = wanted.trim().to_lowercase();
+    if !wanted.is_empty() {
+        if let Some(i) = voices.iter().position(|v| v.name.to_lowercase() == wanted) {
+            return Some(i);
+        }
+        if let Some(i) = voices.iter().position(|v| v.name.to_lowercase().contains(&wanted)) {
+            return Some(i);
+        }
+    }
+    let german = |v: &VoiceCandidate| v.language.to_lowercase().starts_with("de");
+    voices
+        .iter()
+        .position(|v| german(v) && v.female)
+        .or_else(|| voices.iter().position(german))
+}
+
 #[cfg(test)]
 mod tests {
+    use super::{pick_voice, VoiceCandidate};
+
+    fn voice(name: &str, language: &str, female: bool) -> VoiceCandidate {
+        VoiceCandidate { name: name.into(), language: language.into(), female }
+    }
+
+    fn voices() -> Vec<VoiceCandidate> {
+        vec![
+            voice("Microsoft Zira", "en-US", true),
+            voice("Microsoft Stefan", "de-DE", false),
+            voice("Microsoft Katja", "de-DE", true),
+            voice("Microsoft Hedda", "de-DE", true),
+        ]
+    }
+
+    #[test]
+    fn a_chosen_voice_wins_even_if_it_is_male() {
+        assert_eq!(pick_voice(&voices(), "Microsoft Stefan"), Some(1));
+        assert_eq!(pick_voice(&voices(), "hedda"), Some(3), "Groß-/Kleinschreibung und Teilname");
+    }
+
+    #[test]
+    fn without_a_choice_a_german_female_voice_is_preferred() {
+        assert_eq!(pick_voice(&voices(), ""), Some(2));
+    }
+
+    #[test]
+    fn an_unknown_choice_falls_back_to_the_default() {
+        assert_eq!(pick_voice(&voices(), "Microsoft Gibtsnicht"), Some(2));
+    }
+
+    #[test]
+    fn without_a_female_german_voice_any_german_one_is_used() {
+        let only = vec![voice("Microsoft Zira", "en-US", true), voice("Microsoft Stefan", "de-DE", false)];
+        assert_eq!(pick_voice(&only, ""), Some(1));
+        assert_eq!(pick_voice(&[voice("Microsoft Zira", "en-US", true)], ""), None);
+        assert_eq!(pick_voice(&[], ""), None);
+    }
+
     use super::*;
 
     fn n(ms: u32) -> usize {

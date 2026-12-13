@@ -55,6 +55,14 @@ pub fn pick_window(spoken: &str, windows: &[WindowInfo]) -> Option<usize> {
     best_app_match(spoken, &titles)
 }
 
+/// Darf `Alt+F4` den Herunterfahren-Dialog öffnen? Nur wenn der Desktop (die Shell) im Vordergrund
+/// ist, sonst würde Alt+F4 die gerade offene App schließen.
+pub fn ready_for_power_dialog(foreground: Option<&WindowInfo>) -> bool {
+    foreground.is_some_and(|w| {
+        w.process.eq_ignore_ascii_case("explorer.exe") && matches!(w.class.as_str(), "Progman" | "WorkerW")
+    })
+}
+
 /// Entscheidet für „App schließen“. `spoken`: gesprochener Name oder `None` (aktives Fenster).
 /// Es wird nur das Vordergrundfenster angefasst, nie Desktop, Taskleiste oder Murmel selbst.
 pub fn close_target(
@@ -141,6 +149,17 @@ mod tests {
             win(2, "Seite zwei - Mozilla Firefox", "firefox.exe", "MozillaWindowClass"),
         ];
         assert_eq!(pick_window("firefox", &w), Some(0));
+    }
+
+    #[test]
+    fn power_dialog_only_opens_from_the_desktop() {
+        let desktop = win(2, "Program Manager", "explorer.exe", "Progman");
+        let notepad = win(1, "Unbenannt - Notepad", "notepad.exe", "Notepad");
+        let folder = win(3, "Dokumente", "explorer.exe", "CabinetWClass");
+        assert!(ready_for_power_dialog(Some(&desktop)));
+        assert!(!ready_for_power_dialog(Some(&notepad)));
+        assert!(!ready_for_power_dialog(Some(&folder)), "ein Ordnerfenster ist nicht der Desktop");
+        assert!(!ready_for_power_dialog(None));
     }
 
     #[test]

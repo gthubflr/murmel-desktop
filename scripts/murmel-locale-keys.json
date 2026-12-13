@@ -48,7 +48,10 @@
           "testDescription": "Plays the feedback with the current settings.",
           "testOk": "Understood",
           "testRepeat": "Repeat",
-          "testFail": "Not possible"
+          "testFail": "Not possible",
+          "voice": "Voice",
+          "voiceDescription": "Which installed Windows voice speaks. More voices can be added in Windows under Settings, Time & language, Speech.",
+          "voiceDefault": "Automatic (German, female)"
         },
         "links": {
           "title": "Shortcuts",
@@ -158,7 +161,10 @@
           "testDescription": "Spielt die Rückmeldung mit den aktuellen Einstellungen ab.",
           "testOk": "Verstanden",
           "testRepeat": "Wiederholen",
-          "testFail": "Geht nicht"
+          "testFail": "Geht nicht",
+          "voice": "Stimme",
+          "voiceDescription": "Welche installierte Windows-Stimme spricht. Weitere Stimmen lassen sich in Windows unter Einstellungen, Zeit und Sprache, Sprachausgabe hinzufügen.",
+          "voiceDefault": "Automatisch (Deutsch, weiblich)"
         },
         "links": {
           "title": "Verknüpfungen",
