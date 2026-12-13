@@ -12,7 +12,7 @@ $log = Join-Path $env:TEMP "murmel-selftest.log"
 Remove-Item $log -ErrorAction SilentlyContinue
 [IO.File]::WriteAllText($request, $Json, (New-Object Text.UTF8Encoding($false)))
 
-$p = Start-Process -FilePath $Exe -PassThru -WorkingDirectory (Split-Path -Parent $Exe)
+$p = Start-Process -FilePath $Exe -ArgumentList "--start-hidden" -PassThru -WorkingDirectory (Split-Path -Parent $Exe)
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
 $done = $false
 while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
