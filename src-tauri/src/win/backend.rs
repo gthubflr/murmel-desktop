@@ -89,6 +89,19 @@ fn execute_command(command: &Command) -> Result<String, String> {
         }
         Command::SwitchWindow(name) => {
             let list = fenster::list_windows();
+            // Titel können Privates enthalten (Postfach, Dokumentname): nur auf Wunsch loggen.
+            let with_titles = std::env::var("MURMEL_LOG_TITLES").is_ok_and(|v| v == "1");
+            let entries: Vec<String> = list
+                .iter()
+                .map(|w| {
+                    if with_titles {
+                        format!("{}|{}|{}", w.process, w.class, w.title)
+                    } else {
+                        format!("{}|{}", w.process, w.class)
+                    }
+                })
+                .collect();
+            crate::selftest_log::line(&format!("Fenster: {entries:?}"));
             let index = pick_window(name, &list)
                 .ok_or_else(|| format!("Kein Fenster „{name}“ gefunden"))?;
             fenster::bring_to_front(list[index].hwnd)?;
@@ -96,7 +109,9 @@ fn execute_command(command: &Command) -> Result<String, String> {
         }
         Command::CloseApp(name) => {
             let foreground = fenster::foreground();
-            match close_target(name.as_deref(), foreground.as_ref(), std::process::id()) {
+            let decision = close_target(name.as_deref(), foreground.as_ref(), std::process::id());
+            crate::selftest_log::line(&format!("Vordergrund: {foreground:?} -> {decision:?}"));
+            match decision {
                 CloseDecision::Nothing => done(String::new()),
                 CloseDecision::Close(hwnd) => {
                     fenster::close_window(hwnd)?;

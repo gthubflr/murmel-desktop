@@ -3,7 +3,9 @@
 param(
   [Parameter(Mandatory = $true)][string]$Json,
   [int]$TimeoutSec = 60,
-  [string]$Exe = ""
+  [string]$Exe = "",
+  [scriptblock]$AfterStart = $null,
+  [int]$AfterStartDelaySec = 6
 )
 $ErrorActionPreference = "Stop"
 if (-not $Exe) { $Exe = Join-Path (Split-Path -Parent $PSScriptRoot) "src-tauri\target\release\handy.exe" }
@@ -12,7 +14,10 @@ $log = Join-Path $env:TEMP "murmel-selftest.log"
 Remove-Item $log -ErrorAction SilentlyContinue
 [IO.File]::WriteAllText($request, $Json, (New-Object Text.UTF8Encoding($false)))
 
+Get-Process handy -ErrorAction SilentlyContinue | Stop-Process -Force
 $p = Start-Process -FilePath $Exe -ArgumentList "--start-hidden" -PassThru -WorkingDirectory (Split-Path -Parent $Exe)
+try {
+if ($AfterStart) { Start-Sleep -Seconds $AfterStartDelaySec; & $AfterStart }
 $deadline = (Get-Date).AddSeconds($TimeoutSec)
 $done = $false
 while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
@@ -21,4 +26,7 @@ while ((Get-Date) -lt $deadline -and -not $p.HasExited) {
 }
 if (Test-Path $log) { Get-Content $log -Encoding UTF8 }
 if (-not $done) { "selftest: TIMEOUT oder Prozess beendet (exit=" + $p.HasExited + ")" }
-if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+
+} finally {
+  if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+}

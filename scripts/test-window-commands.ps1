@@ -1,4 +1,4 @@
-# Prüft die Windows-Befehle gegen echte Fenster (Notepad, Explorer). Ausgabe: PASS/FAIL je Fall.
+# Prüft die Windows-Befehle gegen echte Fenster (eigenes Testfenster, Explorer). Ausgabe: PASS/FAIL je Fall.
 # Aufruf: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-window-commands.ps1
 $ErrorActionPreference = "Stop"
 $selftest = Join-Path $PSScriptRoot "selftest.ps1"
@@ -20,41 +20,78 @@ function Get-ForegroundProcessName {
   (Get-Process -Id $procId -ErrorAction SilentlyContinue).ProcessName
 }
 
-function Run-Command([string]$text, [int]$delayMs = 3000, [bool]$forced = $true) {
+# $prepare läuft, nachdem Murmel gestartet ist (Murmels eigenes Fenster liegt zunächst vorn).
+function Run-Command([string]$text, [int]$delayMs = 3000, [bool]$forced = $true, [scriptblock]$prepare = $null) {
   $json = (@{ command = $text; forced = $forced; delay_ms = $delayMs } | ConvertTo-Json -Compress)
-  & $selftest -Json $json -TimeoutSec 60
+  if ($prepare) { $result = & $selftest -Json $json -TimeoutSec 60 -AfterStart $prepare }
+  else { $result = & $selftest -Json $json -TimeoutSec 60 }
+  if ($env:MURMEL_TEST_VERBOSE -eq "1") {
+    $result | Select-String "Vordergrund|PostMessage|noch da|behandelt|ckmeldung" | ForEach-Object { Write-Host ("  > " + $_.Line.Substring(0, [Math]::Min(260, $_.Line.Length))) }
+  }
+  $result
 }
 
-function Report([bool]$ok, [string]$name) {
-  if ($ok) { "PASS: $name" } else { "FAIL: $name" }
+# Ein eigenes Fenster mit festem Titel (eigener Prozess), damit der Test nicht von Notepad abhängt.
+function Start-TestWindow {
+  $file = Join-Path $env:TEMP "murmel-testfenster.ps1"
+  @'
+Add-Type -AssemblyName System.Windows.Forms
+$f = New-Object System.Windows.Forms.Form
+$f.Text = "MurmelTest"
+$f.Width = 400
+$f.Height = 200
+$f.ShowInTaskbar = $true
+$f.Add_Shown({ $f.Activate() })
+[System.Windows.Forms.Application]::Run($f)
+'@ | Set-Content -Path $file -Encoding UTF8
+  Start-Process powershell -ArgumentList '-NoProfile', '-File', $file | Out-Null
+  Start-Sleep -Seconds 3
+  if (-not (Get-TestWindow)) { "FAIL: Testfenster wurde nicht gestartet" }
+}
+function Get-TestWindow {
+  Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+    Where-Object { $_.CommandLine -like '*murmel-testfenster.ps1*' -and $_.ProcessId -ne $PID }
+}
+function Stop-TestWindow { Get-TestWindow | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }
+
+# Schließt nur die vom Test geöffneten Explorer-Fenster (Ordner C:\Windows), nie andere.
+function Close-TestExplorer {
+  $shell = New-Object -ComObject Shell.Application
+  foreach ($w in @($shell.Windows())) {
+    try { if ($w.LocationURL -eq "file:///C:/Windows") { $w.Quit() } } catch { }
+  }
+}
+Close-TestExplorer
+
+function Report([bool]$ok, [string]$name, $log = $null) {
+  if ($ok) { "PASS: $name" } else {
+    "FAIL: $name"
+    # Bei Fehlern die Diagnosezeilen der App mit ausgeben.
+    $log | Select-String "Fenster:|Vordergrund|PostMessage|noch da|Rückmeldung" | ForEach-Object { "  " + $_.Line.Substring(0, [Math]::Min(3000, $_.Line.Length)) }
+  }
 }
 
-# 1. „schließe Editor“ schließt das Notepad im Vordergrund.
-Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Process notepad
-Start-Sleep -Seconds 3
-$out = Run-Command "schließe Editor" 3000
+# 1. „schliesse MurmelTest“ schließt das Testfenster im Vordergrund.
+Stop-TestWindow
+$out = Run-Command "schliesse MurmelTest" 12000 $true { Start-TestWindow }
 Start-Sleep -Seconds 2
-$still = Get-Process notepad -ErrorAction SilentlyContinue
-Report (-not $still) "schließe Editor beendet Notepad"
-if ($still) { $still | Stop-Process -Force }
+$still = Get-TestWindow
+Report (-not $still) "schliesse MurmelTest schließt das Fenster" $out
+Stop-TestWindow
 
-# 2. „schließe Firefox“ bei Notepad im Vordergrund tut nichts.
-Start-Process notepad
-Start-Sleep -Seconds 3
-$out = Run-Command "schließe Firefox" 3000
+# 2. „schliesse Firefox“ bei anderem Fenster im Vordergrund tut nichts.
+$out = Run-Command "schliesse Firefox" 12000 $true { Start-TestWindow }
 Start-Sleep -Seconds 1
-$still = Get-Process notepad -ErrorAction SilentlyContinue
-Report ([bool]$still) "schließe Firefox lässt Notepad offen"
+$still = Get-TestWindow
+Report ([bool]$still) "schliesse Firefox lässt das Fenster offen"
 
-# 3. „wechsle zu Editor“ holt Notepad nach vorn, obwohl der Explorer oben liegt.
-Start-Process explorer.exe "C:\Windows"
-Start-Sleep -Seconds 3
-$before = Get-ForegroundProcessName
-$out = Run-Command "wechsle zu Editor" 3000
+# 3. „wechsle zu MurmelTest“ holt das Testfenster nach vorn, obwohl der Explorer oben liegt.
+$out = Run-Command "wechsle zu MurmelTest" 14000 $true { Start-TestWindow; Start-Process explorer.exe "C:\Windows"; Start-Sleep -Seconds 3 }
+$after = (($out | Select-String "Fenster:") -ne $null)
 Start-Sleep -Seconds 1
 $after = Get-ForegroundProcessName
-Report ($after -like "*otepad*") "wechsle zu Editor (vorher: $before, nachher: $after)"
+$before = "explorer"
+Report ($after -eq "powershell") "wechsle zu MurmelTest (vorher: $before, nachher: $after)" $out
 
 # 4. Sperren und Herunterfahren-Dialog nur im Trockenlauf.
 $out = Run-Command "Bildschirm sperren" 500
@@ -72,5 +109,5 @@ Report ([bool]($out | Select-String "ckmeldung ok" -Quiet)) "lauter"
 $out = Run-Command "Taschenlampe an" 500
 Report ([bool]($out | Select-String "ckmeldung fail" -Quiet)) "Taschenlampe nicht verfügbar"
 
-Get-Process notepad -ErrorAction SilentlyContinue | Stop-Process -Force
-Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq "Windows" } | Out-Null
+Stop-TestWindow
+Close-TestExplorer

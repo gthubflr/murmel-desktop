@@ -12,7 +12,7 @@ use windows::Win32::System::Threading::{
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetClassNameW, GetForegroundWindow, GetWindow, GetWindowLongPtrW,
     GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindowVisible, PostMessageW, ShowWindow,
-    SetForegroundWindow, GWL_EXSTYLE, GW_OWNER, SW_MINIMIZE, SW_RESTORE, WM_CLOSE,
+    SetForegroundWindow, GWL_EXSTYLE, GW_OWNER, SW_MINIMIZE, SW_RESTORE, SC_CLOSE, WM_SYSCOMMAND,
     WS_EX_TOOLWINDOW,
 };
 
@@ -133,10 +133,18 @@ pub fn bring_to_front(hwnd: isize) -> Result<(), String> {
     }
 }
 
-/// Schickt dem Fenster eine Schließen-Anfrage (die App fragt selbst nach ungespeicherten Daten).
+/// Schickt dem Fenster eine Schließen-Anfrage, als hätte man auf das X geklickt (die App fragt
+/// selbst nach ungespeicherten Daten). `WM_SYSCOMMAND`/`SC_CLOSE` statt nacktem `WM_CLOSE`,
+/// weil z. B. das Windows-11-Notepad ein reines `WM_CLOSE` ignoriert.
 pub fn close_window(hwnd: isize) -> Result<(), String> {
-    unsafe { PostMessageW(Some(to_hwnd(hwnd)), WM_CLOSE, WPARAM(0), LPARAM(0)) }
-        .map_err(|e| format!("Schließen nicht möglich: {e}"))
+    let result = unsafe {
+        PostMessageW(Some(to_hwnd(hwnd)), WM_SYSCOMMAND, WPARAM(SC_CLOSE as usize), LPARAM(0))
+    };
+    crate::selftest_log::line(&format!("PostMessage SC_CLOSE an {hwnd}: {result:?}"));
+    std::thread::sleep(std::time::Duration::from_millis(1500));
+    let alive = unsafe { windows::Win32::UI::WindowsAndMessaging::IsWindow(Some(to_hwnd(hwnd))) };
+    crate::selftest_log::line(&format!("Fenster nach 1,5 s noch da: {}", alive.as_bool()));
+    result.map_err(|e| format!("Schließen nicht möglich: {e}"))
 }
 
 pub fn minimize_window(hwnd: isize) -> Result<(), String> {
