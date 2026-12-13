@@ -15,13 +15,14 @@ WHITE = (255, 255, 255)
 SCALE = 4  # Zeichnen in vierfacher Größe, dann verkleinern (glatte Kanten)
 
 
-def draw_logo(size, color=PURPLE, waves=True, badge=None):
+def draw_logo(size, color=PURPLE, waves=True, badge=None, circle=True):
     s = size * SCALE
     image = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
     cx = cy = s / 2
     r = s / 2 - s * 0.01
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color + (255,))
+    if circle:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color + (255,))
 
     w = h = s
     # Kapsel
