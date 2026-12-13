@@ -64,6 +64,7 @@ fn run(app: &AppHandle, request: SelftestRequest) {
     if let Some(text) = &request.command {
         let handled = crate::voice_commands::handle_text_selftest(app, text, request.forced);
         selftest_log::line(&format!("Befehl behandelt: {handled}"));
+        std::thread::sleep(Duration::from_millis(request.wait_ms));
     }
     if let Some(spec) = &request.feedback {
         let mut settings = crate::murmel_settings::current();

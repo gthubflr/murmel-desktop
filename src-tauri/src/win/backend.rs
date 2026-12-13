@@ -1,6 +1,7 @@
 //! Befehlsausführung unter Windows 11.
 
 use super::{fenster, feedback, keys, launch};
+use crate::timers;
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
 use murmel_logic::{
@@ -135,6 +136,48 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             launch::open(&entry.target, None)?;
             done(command.describe(Some(&entry.label)))
         }
+        Command::Timer { seconds } => {
+            timers::set_timer(*seconds);
+            done(command.describe(None))
+        }
+        Command::Alarm { hour, minute } => {
+            timers::set_alarm(*hour, *minute, None);
+            done(command.describe(None))
+        }
+        Command::AlarmDay { hour, minute, weekday } => {
+            timers::set_alarm(*hour, *minute, Some(*weekday));
+            done(command.describe(None))
+        }
+        Command::TimerStop { delete: false } => {
+            if timers::stop_ringing() {
+                return done("Klingeln gestoppt".to_string());
+            }
+            timers::pause_timer()?;
+            done("Timer pausiert".to_string())
+        }
+        Command::TimerStop { delete: true } => {
+            timers::stop_ringing();
+            timers::delete_timer()?;
+            done("Timer gelöscht".to_string())
+        }
+        Command::TimerResume => {
+            timers::resume_timer()?;
+            done(command.describe(None))
+        }
+        Command::TimerDeleteAll => {
+            timers::stop_ringing();
+            timers::delete_all_timers();
+            done(command.describe(None))
+        }
+        Command::AlarmStop { delete } => {
+            if timers::stop_ringing() {
+                return done("Klingeln gestoppt".to_string());
+            }
+            timers::delete_alarm()?;
+            done(if *delete { "Wecker gelöscht".to_string() } else { "Wecker aus".to_string() })
+        }
+        Command::NextAlarm => done(timers::next_alarm_text()),
+        Command::ShowAlarms => done(timers::summary_text()),
         Command::Light { target, on } => crate::shelly::run_light(settings, target, *on),
         Command::OpenSettings(page) => {
             launch::open(settings_uri(*page), None)?;

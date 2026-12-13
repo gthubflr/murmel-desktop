@@ -158,7 +158,7 @@ fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
     done.retain(|label| !label.is_empty());
     if !done.is_empty() {
         // Antworten wie „Nächster Wecker: …“ werden bei Sprachausgabe auch vorgelesen.
-        let kind = if commands.iter().any(|c| matches!(c, Command::NextAlarm)) {
+        let kind = if commands.iter().any(|c| matches!(c, Command::NextAlarm | Command::ShowAlarms)) {
             "info"
         } else {
             "ok"

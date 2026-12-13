@@ -511,6 +511,9 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
                 "anhalten", "halte", "aus", "ausschalten", "ausmachen", "abschalten",
             ],
         );
+    if has(tokens, &["weckerliste", "timerliste", "wecker-liste"]) {
+        return Some(Command::ShowAlarms);
+    }
     if has(tokens, &["timer"]) {
         if has(tokens, &["fortsetzen", "fortsetze", "weiter", "weiterlaufen", "fortfahren"]) {
             return Some(Command::TimerResume);
@@ -1004,6 +1007,13 @@ mod tests {
         assert_eq!(cmds("Wann ist der nächste Wecker"), vec![NextAlarm]);
         assert_eq!(cmds("Welche Wecker habe ich"), vec![ShowAlarms]);
         assert_eq!(cmds("zeige meine Wecker"), vec![ShowAlarms]);
+    }
+
+    #[test]
+    fn alarm_list_as_a_single_word() {
+        assert_eq!(cmds("Weckerliste"), vec![ShowAlarms]);
+        assert_eq!(cmds("Weckerliste öffnen"), vec![ShowAlarms]);
+        assert_eq!(cmds("zeige die Timerliste"), vec![ShowAlarms]);
     }
 
     #[test]

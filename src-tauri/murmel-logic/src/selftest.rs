@@ -35,6 +35,9 @@ pub struct Request {
     /// Lichter nur für diesen Test (werden nicht gespeichert).
     #[serde(default)]
     pub shellys: Vec<ShellySpec>,
+    /// Nach dem Befehl so lange weiterlaufen (z. B. bis ein Timer abgelaufen ist).
+    #[serde(default)]
+    pub wait_ms: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -136,6 +139,13 @@ mod tests {
         assert_eq!(r.shellys[0].name, "EG Flur");
         assert_eq!(r.shellys[0].password, "geheim");
         assert_eq!(r.shellys[1].password, "");
+    }
+
+    #[test]
+    fn wait_after_the_command_can_be_requested() {
+        let r = parse_request(r#"{"command":"Timer 3 Sekunden","wait_ms":5000}"#).unwrap();
+        assert_eq!(r.wait_ms, 5000);
+        assert_eq!(parse_request(r#"{"command":"x"}"#).unwrap().wait_ms, 0);
     }
 
     #[test]

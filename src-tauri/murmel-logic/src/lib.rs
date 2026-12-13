@@ -4,6 +4,7 @@ mod commands;
 mod feedback;
 mod launch;
 mod mode;
+mod schedule;
 mod shelly;
 mod selftest;
 mod silence;
@@ -20,3 +21,4 @@ pub use launch::{browser_command, parse_start_apps, pick_launch, settings_uri, L
 pub use mode::CommandMode;
 pub use feedback::{bubble_kind, chirp_samples, pick_phrase, spoken_text, wav_bytes, CHIRP_RATE};
 pub use shelly::{digest_field, digest_header, parse_status, switch_path};
+pub use schedule::{describe_alarm, seconds_until_alarm, Fired, Item, LocalTime, Schedule};
