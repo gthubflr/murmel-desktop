@@ -29,6 +29,19 @@ pub struct Request {
     /// Eigene Verknüpfungen nur für diesen Test (werden nicht gespeichert).
     #[serde(default)]
     pub links: Vec<LinkSpec>,
+    /// Rückmeldung (Blase, Ton, Stimme) direkt auslösen.
+    #[serde(default)]
+    pub feedback: Option<FeedbackSpec>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct FeedbackSpec {
+    /// `ok`, `info`, `repeat` oder `fail`.
+    pub kind: String,
+    pub text: String,
+    /// `off`, `tones` oder `voice`.
+    #[serde(default)]
+    pub mode: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -41,8 +54,10 @@ pub struct LinkSpec {
 pub fn parse_request(raw: &str) -> Result<Request, String> {
     let request: Request =
         serde_json::from_str(raw).map_err(|e| format!("Selbsttest-Datei ungültig: {e}"))?;
-    if request.command.is_none() && request.transcribe.is_none() {
-        return Err("Selbsttest-Datei ohne \"command\" oder \"transcribe\"".to_string());
+    if request.command.is_none() && request.transcribe.is_none() && request.feedback.is_none() {
+        return Err(
+            "Selbsttest-Datei ohne \"command\", \"transcribe\" oder \"feedback\"".to_string()
+        );
     }
     Ok(request)
 }
@@ -87,6 +102,16 @@ mod tests {
         assert_eq!(r.links[0].name, "Arbeit");
         assert_eq!(r.links[0].target, "C:\\a.lnk");
         assert!(parse_request(r#"{"command":"x"}"#).unwrap().links.is_empty());
+    }
+
+    #[test]
+    fn feedback_request_alone_is_valid() {
+        let r = parse_request(r#"{"feedback":{"kind":"ok","text":"Test","mode":"voice"}}"#).unwrap();
+        let f = r.feedback.unwrap();
+        assert_eq!(f.kind, "ok");
+        assert_eq!(f.text, "Test");
+        assert_eq!(f.mode, "voice");
+        assert!(parse_request(r#"{"command":"x"}"#).unwrap().feedback.is_none());
     }
 
     #[test]

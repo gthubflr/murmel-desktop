@@ -1,6 +1,6 @@
 //! Befehlsausführung unter Windows 11.
 
-use super::{fenster, keys, launch};
+use super::{fenster, feedback, keys, launch};
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
 use murmel_logic::{
@@ -171,7 +171,7 @@ impl CommandBackend for WindowsBackend {
         crate::voice_commands::take_command_mode()
     }
 
-    fn send_feedback(&self, _app: &AppHandle, _settings: &MurmelSettings, _kind: &str, _text: &str) {
-        // Blase, Töne und Stimme folgen in Aufgabe 8.
+    fn send_feedback(&self, app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str) {
+        feedback::show(app, settings, kind, text);
     }
 }

@@ -1186,6 +1186,7 @@ pub fn run(cli_args: CliArgs) {
 
             #[cfg(windows)]
             {
+                win::bubble::create(&app_handle);
                 win::launch::warm_up();
                 win_selftest::spawn_if_requested(&app_handle);
             }

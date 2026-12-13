@@ -1,0 +1,70 @@
+//! Rückmeldung auf Befehle unter Windows: Blase, dazu je nach Einstellung Quittungston oder
+//! Sprachausgabe. Die Töne und Sätze kommen aus `murmel-logic` (wie unter Android).
+
+use super::{bubble, speech};
+use crate::murmel_settings::{FeedbackMode, MurmelSettings};
+use murmel_logic::{bubble_kind, chirp_samples, spoken_text, wav_bytes, CHIRP_RATE};
+use std::sync::Mutex;
+use tauri::AppHandle;
+
+/// Der zuletzt gesprochene Satz, damit sich Antworten nicht direkt wiederholen.
+static LAST_PHRASE: Mutex<String> = Mutex::new(String::new());
+
+fn seed() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos() as u64)
+}
+
+/// Bei `MURMEL_MUTE=1` (Tests) wird nichts abgespielt, aber alles erzeugt und protokolliert.
+fn muted() -> bool {
+    std::env::var("MURMEL_MUTE").is_ok_and(|v| v == "1")
+}
+
+fn play(app: &AppHandle, wav: Vec<u8>, what: &str) {
+    crate::selftest_log::line(&format!("{what}: {} Bytes WAV", wav.len()));
+    if muted() {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if let Err(e) = crate::audio_feedback::play_wav_bytes(&app, wav) {
+            log::warn!("Rückmeldung nicht abspielbar: {e}");
+        }
+    });
+}
+
+fn play_tone(app: &AppHandle, kind: &str) {
+    play(app, wav_bytes(&chirp_samples(kind), CHIRP_RATE), &format!("Ton {kind}"));
+}
+
+fn speak(app: &AppHandle, kind: &str, text: &str, rate: f32, pitch: f32) {
+    let last = LAST_PHRASE.lock().map(|l| l.clone()).unwrap_or_default();
+    let phrase = spoken_text(kind, text, &last, seed());
+    if let Ok(mut l) = LAST_PHRASE.lock() {
+        *l = phrase.clone();
+    }
+    let app = app.clone();
+    let kind = kind.to_string();
+    std::thread::spawn(move || match speech::synthesize(&phrase, rate, pitch) {
+        Ok((wav, voice)) => play(&app, wav, &format!("Stimme {voice} sagt „{phrase}“")),
+        Err(e) => {
+            // Keine Stimme: wenigstens der Ton.
+            log::warn!("{e}");
+            crate::selftest_log::line(&format!("Stimme nicht verfügbar: {e}"));
+            play_tone(&app, &kind);
+        }
+    });
+}
+
+/// Zeigt die Blase und gibt je nach Einstellung Ton oder Stimme aus. `kind`: `ok`, `info`,
+/// `repeat`, `fail`.
+pub fn show(app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str) {
+    let color = bubble_kind(kind);
+    bubble::show(app, color, text);
+    match settings.feedback {
+        FeedbackMode::Off => {}
+        FeedbackMode::Tones => play_tone(app, color),
+        FeedbackMode::Voice => speak(app, kind, text, settings.speech_rate, settings.speech_pitch),
+    }
+}

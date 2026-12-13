@@ -51,6 +51,17 @@ fn run(app: &AppHandle, request: SelftestRequest) {
         let handled = crate::voice_commands::handle_text_selftest(app, text, request.forced);
         selftest_log::line(&format!("Befehl behandelt: {handled}"));
     }
+    if let Some(spec) = &request.feedback {
+        let mut settings = crate::murmel_settings::current();
+        settings.feedback = match spec.mode.as_str() {
+            "off" => crate::murmel_settings::FeedbackMode::Off,
+            "voice" => crate::murmel_settings::FeedbackMode::Voice,
+            _ => crate::murmel_settings::FeedbackMode::Tones,
+        };
+        crate::voice_commands::send_feedback(app, &settings, &spec.kind, &spec.text);
+        // Die Stimme läuft auf einem eigenen Thread: kurz warten, damit das Protokoll sie zeigt.
+        std::thread::sleep(Duration::from_millis(2500));
+    }
     if let Some(job) = &request.transcribe {
         transcribe(app, job);
     }

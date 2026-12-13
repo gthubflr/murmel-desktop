@@ -138,6 +138,12 @@ windows = { version = "0.61.3", features = [
   "Win32_UI_Shell",
   "Win32_System_Shutdown",
   "Win32_Graphics_Dwm",
+  "Media_SpeechSynthesis",
+  "Media_Core",
+  "Storage_Streams",
+  "Foundation",
+  "Foundation_Collections",
+  "Win32_System_WinRT",
 ] }
 winreg = "0.55"
 

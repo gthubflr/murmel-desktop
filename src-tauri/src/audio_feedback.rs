@@ -100,6 +100,28 @@ fn play_audio_file(
     selected_device: Option<String>,
     volume: f32,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let file = File::open(path)?;
+    play_reader(BufReader::new(file), selected_device, volume)
+}
+
+/// Spielt WAV-Daten aus dem Speicher auf dem gewählten Ausgabegerät (für Murmels Rückmeldung).
+pub fn play_wav_bytes(app: &AppHandle, wav: Vec<u8>) -> Result<(), Box<dyn std::error::Error>> {
+    let settings = settings::get_settings(app);
+    play_reader(
+        std::io::Cursor::new(wav),
+        settings.selected_output_device.clone(),
+        1.0,
+    )
+}
+
+fn play_reader<R>(
+    reader: R,
+    selected_device: Option<String>,
+    volume: f32,
+) -> Result<(), Box<dyn std::error::Error>>
+where
+    R: std::io::Read + std::io::Seek + Send + Sync + 'static,
+{
     let sink_builder = if let Some(device_name) = selected_device {
         if device_name == "Default" {
             debug!("Using default device");
@@ -130,10 +152,7 @@ fn play_audio_file(
         .open_stream()?;
     let mixer = device_sink.mixer();
 
-    let file = File::open(path)?;
-    let buf_reader = BufReader::new(file);
-
-    let player = rodio::play(mixer, buf_reader)?;
+    let player = rodio::play(mixer, reader)?;
     player.set_volume(volume);
     player.sleep_until_end();
 
