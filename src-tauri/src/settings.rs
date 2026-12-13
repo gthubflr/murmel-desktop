@@ -1472,8 +1472,11 @@ fn self_update_possible() -> bool {
 pub fn update_checks_forced_disabled() -> bool {
     use std::sync::OnceLock;
     static IS_UPDATER_DISABLED: OnceLock<bool> = OnceLock::new();
-    *IS_UPDATER_DISABLED
-        .get_or_init(|| utils::env_flag_enabled("HANDY_DISABLE_UPDATER") || !self_update_possible())
+    // Murmel Desktop hat keinen Auto-Update (kein Updater-Endpunkt, keine Signatur).
+    *IS_UPDATER_DISABLED.get_or_init(|| {
+        let _ = (utils::env_flag_enabled("HANDY_DISABLE_UPDATER"), self_update_possible());
+        true
+    })
 }
 
 /// Effective updater state: the user's stored preference, overridden to `false`
