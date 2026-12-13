@@ -1,4 +1,4 @@
-# Prüft die Windows-Befehle gegen echte Fenster (eigenes Testfenster, Explorer). Ausgabe: PASS/FAIL je Fall.
+﻿# Prüft die Windows-Befehle gegen echte Fenster (eigenes Testfenster, Explorer). Ausgabe: PASS/FAIL je Fall.
 # Aufruf: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-window-commands.ps1
 $ErrorActionPreference = "Stop"
 $selftest = Join-Path $PSScriptRoot "selftest.ps1"

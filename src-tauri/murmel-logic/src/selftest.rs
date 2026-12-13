@@ -32,6 +32,17 @@ pub struct Request {
     /// Rückmeldung (Blase, Ton, Stimme) direkt auslösen.
     #[serde(default)]
     pub feedback: Option<FeedbackSpec>,
+    /// Lichter nur für diesen Test (werden nicht gespeichert).
+    #[serde(default)]
+    pub shellys: Vec<ShellySpec>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct ShellySpec {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub password: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -112,6 +123,19 @@ mod tests {
         assert_eq!(f.text, "Test");
         assert_eq!(f.mode, "voice");
         assert!(parse_request(r#"{"command":"x"}"#).unwrap().feedback.is_none());
+    }
+
+    #[test]
+    fn shellys_can_be_given_for_the_test() {
+        let r = parse_request(
+            r#"{"command":"Flur an","shellys":[{"id":"shellyplus1-aabb","name":"EG Flur","password":"geheim"},{"id":"x","name":"Keller"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(r.shellys.len(), 2);
+        assert_eq!(r.shellys[0].id, "shellyplus1-aabb");
+        assert_eq!(r.shellys[0].name, "EG Flur");
+        assert_eq!(r.shellys[0].password, "geheim");
+        assert_eq!(r.shellys[1].password, "");
     }
 
     #[test]

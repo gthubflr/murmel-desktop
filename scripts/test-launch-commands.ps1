@@ -1,4 +1,4 @@
-# Prüft „öffne …“: Startmenü-App, eigene Verknüpfung, Einstellungsseite, Webadresse (Trockenlauf).
+﻿# Prüft „öffne …“: Startmenü-App, eigene Verknüpfung, Einstellungsseite, Webadresse (Trockenlauf).
 # Ausgabe: PASS/FAIL je Fall. Es werden nur harmlose Programme gestartet (Rechner, Einstellungen).
 $ErrorActionPreference = "Stop"
 $selftest = Join-Path $PSScriptRoot "selftest.ps1"

@@ -41,6 +41,20 @@ pub fn spawn_if_requested(app: &AppHandle) {
             .collect();
         crate::murmel_settings::override_current(settings);
     }
+    // Lichter für den Test (nur im Speicher).
+    if !request.shellys.is_empty() {
+        let mut settings = crate::murmel_settings::current();
+        settings.shellys = request
+            .shellys
+            .iter()
+            .map(|s| crate::murmel_settings::ShellyDevice {
+                id: s.id.clone(),
+                name: s.name.clone(),
+                password: s.password.clone(),
+            })
+            .collect();
+        crate::murmel_settings::override_current(settings);
+    }
     let app = app.clone();
     std::thread::spawn(move || run(&app, request));
 }

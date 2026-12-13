@@ -1,4 +1,4 @@
-# Selbsttest ohne Mikrofon: schreibt die Anfrage, startet die App, wartet auf "fertig" im Protokoll.
+﻿# Selbsttest ohne Mikrofon: schreibt die Anfrage, startet die App, wartet auf "fertig" im Protokoll.
 # Beispiel: selftest.ps1 -Json '{"command":"Taschenlampe an","forced":true}'
 param(
   [Parameter(Mandatory = $true)][string]$Json,

@@ -135,6 +135,7 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             launch::open(&entry.target, None)?;
             done(command.describe(Some(&entry.label)))
         }
+        Command::Light { target, on } => crate::shelly::run_light(settings, target, *on),
         Command::OpenSettings(page) => {
             launch::open(settings_uri(*page), None)?;
             done(command.describe(None))

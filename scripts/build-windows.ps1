@@ -1,4 +1,4 @@
-# Baut Murmel Desktop unter Windows (ohne Installer): src-tauri\target\release\handy.exe
+﻿# Baut Murmel Desktop unter Windows (ohne Installer): src-tauri\target\release\handy.exe
 # Aufruf: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-windows.ps1 [-Debug]
 param([switch]$Debug)
 $ErrorActionPreference = "Stop"

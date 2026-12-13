@@ -1,4 +1,4 @@
-# Prüft die Rückmeldung ohne etwas abzuspielen (MURMEL_MUTE=1): Töne und Stimme werden erzeugt und
+﻿# Prüft die Rückmeldung ohne etwas abzuspielen (MURMEL_MUTE=1): Töne und Stimme werden erzeugt und
 # protokolliert. Dazu ein Bildschirmausschnitt der Blase (nur unten mittig) nach $env:TEMP.
 $ErrorActionPreference = "Stop"
 $selftest = Join-Path $PSScriptRoot "selftest.ps1"
@@ -51,7 +51,7 @@ $capture = {
   $bmp.Save($using:shot)
 }
 $shotPath = $shot
-$out = Run-Feedback "ok" "Taschenlampe an" "off" ({
+$out = Run-Feedback "ok" "Größe: Nächster Wecker – Übung äöüß" "off" ({
   Start-Sleep -Seconds 3.5
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $w = 700; $h = 150

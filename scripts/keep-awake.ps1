@@ -1,4 +1,4 @@
-# Hält Anzeige und Sitzung wach (kein Bildschirmschoner, kein Ausschalten der Anzeige), solange das
+﻿# Hält Anzeige und Sitzung wach (kein Bildschirmschoner, kein Ausschalten der Anzeige), solange das
 # Skript läuft. Für Oberflächentests, damit sich Windows nicht wegen Leerlauf sperrt.
 # Beenden: Prozess beenden oder Strg+C. Es ändert keine Einstellungen von Windows.
 param([int]$Minutes = 120)

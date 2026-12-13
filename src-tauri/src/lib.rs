@@ -3,6 +3,8 @@ mod android_bridge;
 mod android_selftest;
 mod selftest_log;
 #[cfg(windows)]
+mod shelly;
+#[cfg(windows)]
 mod win_selftest;
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 mod apple_intelligence;
