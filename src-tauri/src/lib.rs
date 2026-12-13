@@ -48,7 +48,11 @@ mod tray;
 mod tray_i18n;
 mod utils;
 mod backup;
+#[cfg(target_os = "android")]
+mod backend_android;
 mod voice_commands;
+#[cfg(windows)]
+mod win;
 pub mod webkit_renderer;
 
 pub use cli::CliArgs;

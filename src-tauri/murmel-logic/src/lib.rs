@@ -3,6 +3,7 @@
 mod commands;
 mod selftest;
 mod silence;
+mod windows;
 
 pub use commands::{
     best_app_match, match_devices, parse_commands, supported_on_android, supported_on_windows, route, strip_keyword, Command, Parsed, Route, RouteConfig,
@@ -10,3 +11,4 @@ pub use commands::{
 };
 pub use silence::{frames_for_secs, SilenceTimer};
 pub use selftest::{parse_request, Request as SelftestRequest, TranscribeRequest};
+pub use windows::{close_target, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
