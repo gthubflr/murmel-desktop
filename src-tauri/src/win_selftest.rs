@@ -109,10 +109,17 @@ fn transcribe(app: &AppHandle, job: &murmel_logic::TranscribeRequest) {
             .and_then(|_| crate::android_selftest::transcribe_wav(app, &job.wav, &job.model_id)),
         Some(true) => crate::android_selftest::transcribe_wav(app, &job.wav, &job.model_id),
     };
-    let json = match result {
-        Ok(r) => serde_json::to_string(&r).unwrap_or_default(),
-        Err(e) => serde_json::json!({ "error": e }).to_string(),
-    };
-    selftest_log::line(&format!("Ergebnis: {json}"));
+    let mut result = result;
+    let runs = job.repeat.clamp(1, 10);
+    for run in 1..=runs {
+        let json = match &result {
+            Ok(r) => serde_json::to_string(r).unwrap_or_default(),
+            Err(e) => serde_json::json!({ "error": e }).to_string(),
+        };
+        selftest_log::line(&format!("Ergebnis {run}/{runs}: {json}"));
+        if run < runs {
+            result = crate::android_selftest::transcribe_wav(app, &job.wav, &job.model_id);
+        }
+    }
     write_settings(app, previous);
 }

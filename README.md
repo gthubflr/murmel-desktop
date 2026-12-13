@@ -1,97 +1,68 @@
-# Murmel
+# Murmel Desktop
 
-Murmel ist eine Android-Version von [Handy](https://github.com/cjpais/Handy) (Sprache zu Text, MIT-Lizenz) mit einem schwebenden Knopf: Knopf antippen, sprechen, der erkannte Text erscheint im gerade offenen Eingabefeld einer beliebigen App. Dazu kommen Sprachbefehle, mit denen sich das Handy bedienen lässt.
+Murmel Desktop ist die Windows-11-Version von Murmel, einem Fork von [Handy](https://github.com/cjpais/Handy) (Sprache zu Text, MIT-Lizenz). Alles, was das Desktop-Handy kann, bleibt erhalten. Dazu kommen die Funktionen der Android-App von Murmel: Sprachbefehle, Rückmeldung, Shelly-Lichter, verschlüsselte Sicherung und das Murmel-Design.
 
-Alles läuft auf dem Handy. Es gibt keine Cloud und keinen externen KI-Dienst. Das Netzwerk wird nur zum Herunterladen der Sprachmodelle benutzt (und, wenn du es einrichtest, für Shelly-Lichter im eigenen WLAN).
+Alles läuft auf dem Rechner. Es gibt keine Cloud und keinen externen KI-Dienst. Netzwerk wird nur für den Download der Sprachmodelle benutzt (und für Shelly-Lichter im eigenen WLAN, wenn du sie einrichtest).
 
-*English, short: Murmel is an Android fork of Handy. A floating button records speech, transcribes it fully on-device (GGUF models via transcribe-cpp) and inserts the text into the focused field of any app via an accessibility service. Optional German voice commands control the phone. The UI is German.*
+*Dies ist ein privates Hobbyprojekt ohne Garantie. Der Quelltext ist noch nicht veröffentlicht.*
 
-Dies ist ein privates Hobbyprojekt, ohne Garantie. Es wird nicht über den Play Store verteilt, sondern selbst gebaut und installiert.
+## Was neu ist gegenüber Handy
 
-## Funktionen
-
-**Diktieren**
-- Schwebender Knopf über allen Apps (Vordergrunddienst mit Mikrofon). Er lässt sich verschieben.
-- Aufnahme per Antippen beenden oder automatisch nach einer einstellbaren Pause.
-- Erkennung vollständig lokal. Die Modelle stammen aus dem Katalog von Handy und lassen sich in der App herunterladen, wählen, löschen und mit einem Geschwindigkeitstest vergleichen.
-- Einfügen in andere Apps über eine Bedienungshilfe, mit Rückfällen (Text setzen, Eingabemethode, Zwischenablage). Passwortfelder werden übersprungen.
-
-**Sprachbefehle** (Hauptschalter in den Einstellungen, standardmäßig aus)
-- Auslösen per langem Druck auf den Knopf (er wird blau) oder durch ein Schlüsselwort am Satzanfang (Standard „Computer“, änderbar).
-- Bis zu drei Befehle in einem Satz, verbunden mit „und“ oder „dann“.
-- Apps öffnen und schließen, Startseite, Zurück, Bildschirm sperren, Screenshot, Taschenlampe, Musik und Lautstärke, Timer und Wecker, Webseiten öffnen, Einstellungsseiten öffnen und Shelly-Lichter schalten.
-- Die vollständige Liste steht in [BEFEHLE.md](BEFEHLE.md) und in der App unter „Info“ (mit Filter).
-- Rückmeldung als Blase am Knopf, wahlweise mit Quittungstönen (selbst erzeugt), Sprachausgabe der Android-Systemstimme und Vibration.
-
-**Sicherung**
-- Alle Einstellungen von Murmel (auch Lichter mit Passwörtern) und das gewählte Modell lassen sich in einer mit Passwort verschlüsselten Datei speichern und wieder laden (AES-256-GCM, Schlüssel per PBKDF2). Es gibt keine Wiederherstellung bei vergessenem Passwort. Die Modelldateien sind nicht enthalten.
+- **Sprachbefehle** (Einstellungen → Sprachbefehle, standardmäßig aus):
+  Programme und eigene Verknüpfungen öffnen (auch `.lnk`-Dateien, z. B. PowerToys Workspaces), zwischen offenen Fenstern wechseln, Fenster schließen, Desktop zeigen, Sperren, Screenshot, Medien und Lautstärke, eigene Timer und Wecker, Webseiten öffnen, Windows-Einstellungsseiten öffnen, Shelly-Lichter schalten.
+  Auslöser: das Schlüsselwort „Computer“ am Satzanfang (einstellbar) oder das Befehls-Tastenkürzel (Standard Strg+Alt+M). Bis zu drei Befehle in einem Satz mit „und“ oder „dann“. Die Befehlsliste steht in der App unter **Info** (mit Filter) und in [BEFEHLE-WINDOWS.md](BEFEHLE-WINDOWS.md).
+- **Rückmeldung**: Blase unten mittig (grün = verstanden, gelb = bitte wiederholen, rot = nicht möglich), dazu wahlweise Quittungstöne oder Sprachausgabe mit den Windows-Stimmen.
+- **Aufnahme endet nach einer Pause** (Einstellungen → Allgemein → Aufnahme).
+- **Sicherung** (Einstellungen → Sicherung): alle Murmel-Einstellungen und das gewählte Modell in einer mit Passwort verschlüsselten Datei. Das Dateiformat ist dasselbe wie in der Android-App, die Dateien lassen sich also austauschen. Außerdem Modelldateien sichern und wieder einlesen (mit Prüfsumme).
+- **Murmel-Design und Logo**, Auto-Update ist aus.
 
 ## Voraussetzungen
 
-- Android 15 oder neuer, 64-Bit-ARM (arm64-v8a).
-- Sprachmodelle brauchen je nach Größe 100 MB bis über 1 GB Speicher und etwas Arbeitsspeicher.
-- Berechtigungen: Mikrofon, Anzeige über anderen Apps, Bedienungshilfe, Benachrichtigungen. Für Sprachbefehle zusätzlich Vibration und Timer/Wecker stellen.
+- Windows 11 (64 Bit). WebView2 ist enthalten.
+- Keine Installation, keine Administratorrechte. Es gibt keine PowerShell-Abhängigkeit.
+- Spracherkennung: Ein Modell wird beim ersten Start heruntergeladen. Mit einer passenden Grafikkarte kann die Erkennung über Vulkan laufen (Einstellungen → Modelle), sonst läuft sie auf dem Prozessor.
 
-## Installation und Hinweise
+## Benutzen
 
-Die APK wird nicht über den Play Store verteilt:
+1. `Murmel.exe` aus dem Ordner `Murmel-Desktop` starten. Alle Dateien im Ordner gehören zusammen.
+2. Ein Modell wählen und herunterladen (der Assistent führt durch den ersten Start).
+3. Diktieren wie bei Handy (Standard: Strg+Leertaste).
+4. Sprachbefehle: Einstellungen → Sprachbefehle einschalten. Dann „Computer, öffne Rechner“ sagen oder Strg+Alt+M halten und „öffne Rechner“ sagen.
 
-1. APK selbst bauen (siehe unten) und signieren.
-2. Auf dem Handy installieren. Play Protect kann warnen, weil die App Bedienungshilfe, Überlagerung und Mikrofon kombiniert.
-3. Bei selbst installierten Apps die „Eingeschränkten Einstellungen“ zulassen (App-Info → Menü ⋮), sonst lässt sich die Bedienungshilfe nicht einschalten.
-4. In der App unter „Start“ die Schritte der Einrichtung durchgehen.
-
-Die Bedienungshilfe kann den Inhalt anderer Apps lesen und Eingaben ausführen. Wer sie einschaltet, vertraut der App. Prüfe den Quelltext selbst, bevor du sie benutzt. Android kann die Bedienungshilfe nach einem App-Update wieder ausschalten.
+Grenzen, die sich aus Windows ergeben:
+- Fenster, die als Administrator laufen (z. B. der Taskmanager), kann Murmel nicht schließen oder nach vorn holen. Der Taskmanager wird nur minimiert.
+- Timer und Wecker laufen nur, solange Murmel läuft. Sie überstehen einen Neustart von Murmel, klingeln aber nicht, wenn Murmel nicht läuft.
+- Die Windows-Uhr hat keine Schnittstelle, deshalb verwaltet Murmel Timer und Wecker selbst.
 
 ## Bauen
 
-Grundlage ist der Tauri-2-Quelltext von Handy (siehe [README.handy.md](README.handy.md) und [BUILD.md](BUILD.md)). Für Android braucht man:
+Voraussetzungen unter Windows: Rust (MSVC), Visual Studio Build Tools mit „Desktopentwicklung mit C++“, CMake, Bun, das Vulkan-SDK.
 
-- Rust mit dem Ziel `aarch64-linux-android`, Bun, JDK 17 oder neuer
-- Android SDK 35 und NDK 27, CMake und Ninja
-- Umgebungsvariablen `ANDROID_HOME`, `ANDROID_NDK_HOME`, `JAVA_HOME`
-
-Ablauf, wie ich ihn benutze:
-
-```bash
-bun install
-# Embedded Voice-Activity-Modell, siehe AGENTS.md
-mkdir -p src-tauri/resources/models
-curl -L -o src-tauri/resources/models/silero-vad-v6.2-F32.gguf \
-  https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf
-
-# Erkennungs-Worker als Bibliothek
-export TRANSCRIBE_CMAKE_ARGS="-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod"
-(cd src-tauri && cargo build --release --target aarch64-linux-android --bin murmel_worker)
-# Ergebnis nach src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a/libmurmel_worker.so kopieren
-
-bun run tauri android build --apk --target aarch64
+```powershell
+scripts\build-windows.ps1        # baut src-tauri\target\release\handy.exe
+scripts\package-windows.ps1      # portables Paket und ZIP in dist\
 ```
 
-- Der Build mit `armv8.2-a+dotprod` ist schneller auf neueren Prozessoren. Für ältere lässt man den Zusatz `+dotprod` weg.
-- Danach die APK mit `zipalign` und `apksigner` und einem eigenen Schlüssel signieren. Schlüssel und Passwörter gehören nicht ins Repository.
-- Der Build ist anspruchsvoll (große C++-Bibliotheken, viel Arbeitsspeicher, rund 10 Minuten oder mehr). Nicht jeder Schritt ist hier vollständig beschrieben, weil ich ihn mit eigenen Hilfsskripten ausführe.
+Aus WSL lassen sich beide Skripte mit `powershell.exe -ExecutionPolicy Bypass -File …` starten.
 
-## Tests
-
-Die Logik der Sprachbefehle (Schlüsselwort, Satzzerlegung, App- und Gerätenamen, Zeiten) liegt in `src-tauri/murmel-logic` und läuft ohne Android:
+## Prüfen
 
 ```bash
-cd src-tauri/murmel-logic
-cargo test
+bash scripts/test-all.sh                       # alle Windows-Prüfungen (Desktop muss entsperrt sein)
+cd src-tauri/murmel-logic && cargo test        # reine Logik, läuft auch unter Linux (122 Tests)
+powershell scripts\test-rust-windows.ps1       # Rust-Tests des Hauptcrates unter Windows
 ```
+
+Die Prüfungen nutzen einen Selbsttest-Haken (`scripts/selftest.ps1`), der Befehle und Erkennung ohne Mikrofon auslöst. Ton, Stimme und echte Sprache über das Mikrofon prüft man von Hand.
 
 ## Aufbau
 
-- `src/mobile/`: Oberfläche für Android (Start, Modelle, Einstellungen, Info)
-- `src-tauri/src/voice_commands.rs`, `murmel_settings.rs`, `android_bridge.rs`: Ablauf der Befehle, Einstellungen, Verbindung zu Android
-- `src-tauri/murmel-logic/`: reine, getestete Logik
-- `src-tauri/gen/android/app/src/main/java/app/murmel/`: Kotlin-Teil (Knopf, Bedienungshilfe, Befehlsbausteine, Rückmeldung, Shelly)
-
-## Shelly-Lichter
-
-Unter Einstellungen → Sprachbefehle → „Lichter (Shelly)“ trägst du für jedes Licht eine Bezeichnung und die Kennung des Shelly ein (z. B. `shelly1minig3-aabbccddeeff`). Murmel findet die IP im WLAN selbst (mDNS) und schaltet über die lokale Schnittstelle. Das gilt für Shellys der neuen Generation (Gen2 und neuer). Ein Passwort ist optional und wird im Klartext im privaten Datenordner der App gespeichert. Das funktioniert nur im selben WLAN.
+- `src-tauri/murmel-logic/`: reine, getestete Logik (Befehlsleser, Fenster- und Programmauswahl, Timer, Verschlüsselung, Satzauswahl)
+- `src-tauri/src/win/`: Windows-Bausteine (Tasten, Fenster, Programme, Rückmeldung, Stimme)
+- `src-tauri/src/voice_commands.rs`, `timers.rs`, `shelly.rs`, `backup.rs`: Ablauf der Befehle, Timer, Lichter, Sicherung
+- `src/components/settings/commands`, `backup`: neue Einstellungsseiten
+- Die Android-Teile des Forks (`src-tauri/gen/android`, `android_bridge.rs`) bleiben im Quelltext und kompilieren weiter.
 
 ## Lizenz und Dank
 
-MIT-Lizenz, siehe [LICENSE](LICENSE). Murmel baut auf [Handy](https://github.com/cjpais/Handy) von CJ Pais auf und nutzt dessen Erkennungs-Bibliotheken und Modellkatalog. Danke dafür.
+MIT-Lizenz, siehe [LICENSE](LICENSE). Murmel Desktop baut auf [Handy](https://github.com/cjpais/Handy) von CJ Pais auf. Die Handy-README steht in [README.handy.md](README.handy.md).

@@ -11,6 +11,13 @@ pub struct TranscribeRequest {
     /// `None` = automatisch, sonst z. B. `"cpu"`.
     #[serde(default)]
     pub device: Option<String>,
+    /// So oft erkennen (der erste Lauf lädt das Modell und kompiliert ggf. Shader, spätere sind „warm“).
+    #[serde(default = "one")]
+    pub repeat: u32,
+}
+
+fn one() -> u32 {
+    1
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -113,6 +120,15 @@ mod tests {
         let r = parse_request(r#"{"command":"lauter","forced":true,"delay_ms":1500}"#).unwrap();
         assert!(r.forced);
         assert_eq!(r.delay_ms, 1500);
+    }
+
+    #[test]
+    fn transcribe_can_be_repeated_for_warm_timings() {
+        let r = parse_request(r#"{"transcribe":{"model_id":"a/b.gguf","wav":"x.wav","repeat":3}}"#)
+            .unwrap();
+        assert_eq!(r.transcribe.unwrap().repeat, 3);
+        let r = parse_request(r#"{"transcribe":{"model_id":"a/b.gguf","wav":"x.wav"}}"#).unwrap();
+        assert_eq!(r.transcribe.unwrap().repeat, 1);
     }
 
     #[test]
