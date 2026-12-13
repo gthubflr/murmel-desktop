@@ -816,6 +816,7 @@ pub fn run(cli_args: CliArgs) {
             android_bridge::android_request,
             android_bridge::android_overlay,
             android_bridge::android_feedback_test,
+            voice_commands::feedback_test,
             android_bridge::android_clock_apps,
             backup::export_backup,
             backup::import_backup,

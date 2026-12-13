@@ -3,6 +3,11 @@ import tsParser from "@typescript-eslint/parser";
 
 export default [
   {
+    // Die Android-Oberfläche hat ihr eigenes deutsches Textsystem (src/mobile/strings.ts) und
+    // läuft in der Desktop-App nicht.
+    ignores: ["src/mobile/**"],
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     languageOptions: {
       parser: tsParser,

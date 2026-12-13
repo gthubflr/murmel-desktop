@@ -166,3 +166,22 @@ fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
         send_feedback(app, settings, kind, &done.join(", "));
     }
 }
+
+/// Test-Knopf in den Einstellungen: spielt die Rückmeldung `kind` (`ok`, `repeat`, `fail`) mit den
+/// aktuellen Einstellungen ab.
+#[tauri::command]
+#[specta::specta]
+pub async fn feedback_test(app: AppHandle, kind: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let settings = murmel_settings::current();
+        let text = match kind.as_str() {
+            "ok" => "Verstanden",
+            "repeat" => "Bitte wiederholen",
+            _ => "Das geht nicht",
+        };
+        send_feedback(&app, &settings, &kind, text);
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

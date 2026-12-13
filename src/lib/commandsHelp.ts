@@ -1,0 +1,103 @@
+// Befehlsliste für „Über“ (Windows). Gleicher Inhalt wie BEFEHLE-WINDOWS.md. Die Sätze sind
+// deutsch, weil man sie so spricht.
+
+export interface CommandHelp {
+  group: string;
+  say: string[];
+  what: string;
+}
+
+export const COMMANDS: CommandHelp[] = [
+  {
+    group: "Programme",
+    say: ["öffne Rechner", "öffne Firefox", "starte Notepad"],
+    what: "Startet ein Programm aus dem Startmenü. Der Name darf ungefähr stimmen.",
+  },
+  {
+    group: "Programme",
+    say: ["öffne Arbeit"],
+    what: "Startet eine eigene Verknüpfung (Einstellungen, Sprachbefehle, Verknüpfungen), z. B. eine .lnk-Datei von PowerToys Workspaces. Eigene Verknüpfungen haben Vorrang.",
+  },
+  {
+    group: "Fenster",
+    say: ["wechsle zu Firefox", "gehe zu Notepad"],
+    what: "Holt das offene Fenster nach vorn (auch ein minimiertes).",
+  },
+  {
+    group: "Fenster",
+    say: ["nächstes Fenster", "Fenster wechseln"],
+    what: "Wie Alt+Tab.",
+  },
+  {
+    group: "Fenster",
+    say: ["App schließen", "Firefox schließen"],
+    what: "Schickt dem vorderen Fenster eine Schließen-Anfrage (die App fragt selbst nach ungespeicherten Daten). Mit Namen nur, wenn diese App vorn ist. Desktop, Taskleiste und Murmel selbst bleiben unberührt, der Taskmanager wird nur minimiert.",
+  },
+  {
+    group: "System",
+    say: ["zur Startseite", "Startbildschirm"],
+    what: "Zeigt den Desktop (Win+D).",
+  },
+  { group: "System", say: ["zurück"], what: "Alt+Pfeil links." },
+  { group: "System", say: ["Bildschirm sperren"], what: "Sperrt den Rechner." },
+  {
+    group: "System",
+    say: ["Screenshot"],
+    what: "Öffnet das Ausschneiden-Werkzeug (Win+Umschalt+S).",
+  },
+  {
+    group: "System",
+    say: ["Handy ausschalten", "Rechner herunterfahren"],
+    what: "Öffnet nur den Herunterfahren-Dialog von Windows. Du bestätigst selbst.",
+  },
+  {
+    group: "System",
+    say: ["Einstellungen öffnen", "WLAN-Einstellungen", "Bluetooth-Einstellungen"],
+    what: "Öffnet die Windows-Einstellungsseite.",
+  },
+  {
+    group: "Musik und Lautstärke",
+    say: ["spiele Musik", "Pause", "nächstes Lied", "vorheriges Lied"],
+    what: "Medientasten. Wiedergabe und Pause sind bei Windows dieselbe Taste.",
+  },
+  {
+    group: "Musik und Lautstärke",
+    say: ["lauter", "leiser"],
+    what: "Lautstärke um eine Stufe.",
+  },
+  {
+    group: "Timer und Wecker",
+    say: ["Timer auf fünf Minuten", "Timer 30 Sekunden", "Timer eine Stunde"],
+    what: "Stellt einen Timer. Er läuft in Murmel, solange Murmel läuft.",
+  },
+  {
+    group: "Timer und Wecker",
+    say: ["Timer pausieren", "Timer fortsetzen", "Timer löschen", "alle Timer löschen"],
+    what: "Steuert den Timer, der als Nächster abläuft.",
+  },
+  {
+    group: "Timer und Wecker",
+    say: ["Wecker auf sieben Uhr dreißig", "Wecker am Mittwoch um sieben Uhr"],
+    what: "Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche.",
+  },
+  {
+    group: "Timer und Wecker",
+    say: ["Wann klingelt der nächste Wecker", "Weckerliste", "Wecker löschen"],
+    what: "Zeigt den nächsten Wecker oder die Liste, löscht den nächsten Wecker. Klingelt es gerade, beendet „Timer stoppen“ bzw. „Wecker aus“ das Klingeln.",
+  },
+  {
+    group: "Lichter",
+    say: ["Flur an", "schalte Kellerlicht aus", "alle Lichter aus"],
+    what: "Schaltet Shelly-Lichter aus der Liste in den Einstellungen. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heimnetz.",
+  },
+  {
+    group: "Web",
+    say: ["öffne URL www.golem.de in Firefox", "öffne golem punkt de"],
+    what: "Öffnet die Webseite im genannten Browser, sonst im Standardbrowser. Die Adresse braucht eine Endung wie .de oder .com.",
+  },
+  {
+    group: "Mehrere Befehle",
+    say: ["öffne Rechner und spiele Musik"],
+    what: "Bis zu drei Befehle, verbunden mit „und“ oder „dann“.",
+  },
+];

@@ -1,0 +1,92 @@
+// Murmel-eigene Einstellungen (Sprachbefehle, Rückmeldung, Verknüpfungen, Lichter). Sie liegen
+// getrennt von Handys Einstellungen in `murmel-settings.json` und werden über eigene Befehle
+// gelesen und geschrieben (src-tauri/src/murmel_settings.rs).
+import { useCallback, useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+
+export interface ShellyDevice {
+  id: string;
+  name: string;
+  password: string;
+}
+
+export interface LinkEntry {
+  name: string;
+  target: string;
+}
+
+export type FeedbackMode = "off" | "tones" | "voice";
+
+export interface MurmelSettings {
+  links: LinkEntry[];
+  clock_app: string;
+  shellys: ShellyDevice[];
+  auto_stop: boolean;
+  silence_secs: number;
+  commands_enabled: boolean;
+  cmd_longpress: boolean;
+  cmd_keyword: boolean;
+  keyword: string;
+  feedback: FeedbackMode;
+  vibrate: boolean;
+  speech_rate: number;
+  speech_pitch: number;
+}
+
+export interface UseMurmelSettings {
+  settings: MurmelSettings | null;
+  error: string | null;
+  /** Ändert Werte und speichert sofort (Schalter, Auswahl). */
+  change: (patch: Partial<MurmelSettings>) => Promise<void>;
+  /** Ändert Werte nur lokal (Eingabefelder, Regler beim Ziehen); danach `save`. */
+  edit: (patch: Partial<MurmelSettings>) => void;
+  save: () => Promise<void>;
+  /** Setzt die Einstellungen von außen (z. B. nach dem Import einer Sicherung). */
+  replace: (next: MurmelSettings) => void;
+}
+
+export function useMurmelSettings(): UseMurmelSettings {
+  const [settings, setSettings] = useState<MurmelSettings | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    invoke<MurmelSettings>("get_murmel_settings")
+      .then(setSettings)
+      .catch((e) => setError(String(e)));
+  }, []);
+
+  const persist = useCallback(async (next: MurmelSettings) => {
+    setError(null);
+    try {
+      const saved = await invoke<MurmelSettings>("set_murmel_settings", {
+        settings: next,
+      });
+      // Listen bleiben wie getippt, damit halb ausgefüllte Zeilen nicht verschwinden.
+      setSettings({ ...saved, links: next.links, shellys: next.shellys });
+    } catch (e) {
+      setError(String(e));
+    }
+  }, []);
+
+  const change = useCallback(
+    async (patch: Partial<MurmelSettings>) => {
+      if (!settings) return;
+      const next = { ...settings, ...patch };
+      setSettings(next);
+      await persist(next);
+    },
+    [settings, persist],
+  );
+
+  const edit = useCallback((patch: Partial<MurmelSettings>) => {
+    setSettings((current) => (current ? { ...current, ...patch } : current));
+  }, []);
+
+  const save = useCallback(async () => {
+    if (settings) await persist(settings);
+  }, [settings, persist]);
+
+  const replace = useCallback((next: MurmelSettings) => setSettings(next), []);
+
+  return { settings, error, change, edit, save, replace };
+}

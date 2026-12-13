@@ -19,7 +19,9 @@
     "postProcessing": "Utófeldolgozás",
     "history": "Előzmények",
     "debug": "Hibakeresés",
-    "about": "Névjegy"
+    "about": "Névjegy",
+    "commands": "Voice commands",
+    "backup": "Backup"
   },
   "onboarding": {
     "customModelDescription": "Hivatalosan nem támogatott",
@@ -348,6 +350,10 @@
           "transcribe_with_post_process": {
             "name": "Utófeldolgozás billentyűparancsa",
             "description": "Opcionális: külön billentyűparancs, amely az átiratra mindig AI-alapú utófeldolgozást alkalmaz."
+          },
+          "transcribe_command": {
+            "name": "Voice command",
+            "description": "Speak a command. It is carried out instead of typed."
           }
         },
         "errors": {
@@ -899,6 +905,89 @@
           "description": "Nagy teljesítményű tenzorkönyvtár gépi tanulási modellek eszközön történő futtatásához",
           "details": "A Handy helyi beszédfelismerése a transcribe.cpp-re és a ggml-re épül. Köszönet Georgi Gerganov és a közreműködők csodálatos munkájáért."
         }
+      },
+      "commandList": {
+        "title": "Voice commands",
+        "description": "Turn them on under Voice commands first. Then start a command with the keyword or with the command shortcut. Up to three commands can be joined with \"und\" or \"dann\".",
+        "filter": "Search commands...",
+        "empty": "No command found."
+      }
+    },
+    "commands": {
+      "title": "Voice commands",
+      "remove": "Remove",
+      "enable": {
+        "label": "Use voice commands",
+        "description": "Off: Murmel only types what you say. On: Murmel can open programs, switch windows, set timers, control music and more."
+      },
+      "hotkey": {
+        "label": "Command shortcut",
+        "description": "Hold or press the shortcut and speak a command. No keyword is needed."
+      },
+      "keyword": {
+        "label": "Keyword at the start of a sentence",
+        "description": "If a sentence starts with this word and the rest is a command, it is carried out. Otherwise the sentence is typed normally.",
+        "word": "Keyword",
+        "wordDescription": "For example \"Computer\". Several words are fine."
+      },
+      "feedback": {
+        "title": "Feedback",
+        "mode": "Sound",
+        "modeDescription": "A bubble always appears: green = understood, yellow = please repeat, red = not possible.",
+        "modeOff": "Bubble only",
+        "modeTones": "Confirmation tones",
+        "modeVoice": "Spoken (Windows voice)",
+        "rate": "Speaking rate",
+        "rateDescription": "How fast the voice speaks.",
+        "pitch": "Pitch",
+        "pitchDescription": "How high the voice sounds.",
+        "applyVoice": "Apply",
+        "test": "Test",
+        "testDescription": "Plays the feedback with the current settings.",
+        "testOk": "Understood",
+        "testRepeat": "Repeat",
+        "testFail": "Not possible"
+      },
+      "links": {
+        "title": "Shortcuts",
+        "description": "\"Open <name>\" starts the target: a .lnk file (for example PowerToys Workspaces), a program, a folder or a web address.",
+        "name": "Name (spoken)",
+        "target": "Target (path or address)",
+        "add": "Add shortcut"
+      },
+      "lights": {
+        "title": "Lights (Shelly)",
+        "description": "Name as you say it and the Shelly's ID (for example shelly1minig3-aabbccddeeff). The IP address is found automatically. Works only in the home network.",
+        "name": "Name (for example Hall)",
+        "id": "ID (shelly...-...)",
+        "password": "Password (empty = none)",
+        "add": "Add light",
+        "passwordNote": "A password is only needed if you turned on authentication on the Shelly. The user is admin. It is stored in plain text in the app's data folder."
+      }
+    },
+    "backup": {
+      "title": "Backup",
+      "hint": "Saves all Murmel settings (voice commands, feedback, shortcuts, lights with passwords) and the selected model in an encrypted file. The model file itself is not included. Without the password the file cannot be opened and there is no recovery. The file also works on the Android app.",
+      "password": "Password",
+      "passwordDescription": "At least 6 characters.",
+      "passwordAgain": "Repeat password",
+      "passwordAgainDescription": "Only needed when saving.",
+      "export": "Save settings...",
+      "import": "Load settings...",
+      "mismatch": "The two passwords are different",
+      "saved": "Backup saved",
+      "loaded": "Settings applied.",
+      "models": {
+        "title": "Model files",
+        "hint": "Keep your own copy of a model, so you can set it up again even if it is no longer available online.",
+        "save": "Save a copy",
+        "saveDescription": "Copies the file of a downloaded model to a place you choose.",
+        "saveButton": "Save copy...",
+        "choose": "Choose a model",
+        "saved": "Model file saved",
+        "import": "Load a model from a file",
+        "importDescription": "Reads a saved model file (.gguf). For known models the checksum is verified.",
+        "importButton": "Choose file..."
       }
     }
   },

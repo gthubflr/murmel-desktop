@@ -10,6 +10,7 @@ import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
 import { ThemeSelector } from "../ThemeSelector";
 import { LogDirectory } from "../debug";
+import { CommandList } from "./CommandList";
 
 export const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -93,6 +94,7 @@ export const AboutSettings: React.FC = () => {
           </div>
         </SettingContainer>
       </SettingsGroup>
+      <CommandList />
     </div>
   );
 };

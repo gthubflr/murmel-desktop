@@ -1,8 +1,18 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Cog, FlaskConical, History, Info, Sparkles, Cpu } from "lucide-react";
-import HandyTextLogo from "./icons/HandyTextLogo";
-import HandyHand from "./icons/HandyHand";
+import {
+  Archive,
+  Cog,
+  FlaskConical,
+  History,
+  Info,
+  Mic,
+  SlidersHorizontal,
+  Sparkles,
+  Cpu,
+} from "lucide-react";
+import { type as osType } from "@tauri-apps/plugin-os";
+import MurmelLogo from "./icons/MurmelLogo";
 import { useSettings } from "../hooks/useSettings";
 import {
   GeneralSettings,
@@ -12,6 +22,8 @@ import {
   PostProcessingSettings,
   ModelsSettings,
 } from "./settings";
+import { CommandsSettings } from "./settings/commands/CommandsSettings";
+import { BackupSettings } from "./settings/backup/BackupSettings";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
@@ -34,7 +46,7 @@ interface SectionConfig {
 export const SECTIONS_CONFIG = {
   general: {
     labelKey: "sidebar.general",
-    icon: HandyHand,
+    icon: SlidersHorizontal,
     component: GeneralSettings,
     enabled: () => true,
   },
@@ -48,6 +60,19 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.models",
     icon: Cpu,
     component: ModelsSettings,
+    enabled: () => true,
+  },
+  commands: {
+    labelKey: "sidebar.commands",
+    icon: Mic,
+    component: CommandsSettings,
+    // Sprachbefehle gibt es nur unter Windows (und in der Android-App).
+    enabled: () => osType() === "windows",
+  },
+  backup: {
+    labelKey: "sidebar.backup",
+    icon: Archive,
+    component: BackupSettings,
     enabled: () => true,
   },
   advanced: {
@@ -94,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <div className="flex flex-col w-40 h-full border-e border-line items-center px-2">
-      <HandyTextLogo width={120} className="m-4" />
+      <MurmelLogo width={120} className="m-4" />
       <div className="flex flex-col w-full items-center gap-1 pt-2 border-t border-line">
         {availableSections.map((section) => {
           const Icon = section.icon;

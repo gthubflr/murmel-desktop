@@ -19,7 +19,9 @@
     "postProcessing": "Nachbearbeitung",
     "history": "Verlauf",
     "debug": "Debug",
-    "about": "Info"
+    "about": "Info",
+    "commands": "Sprachbefehle",
+    "backup": "Sicherung"
   },
   "onboarding": {
     "customModelDescription": "Nicht offiziell unterstützt",
@@ -348,6 +350,10 @@
           "transcribe_with_post_process": {
             "name": "Nachbearbeitungs-Tastenkürzel",
             "description": "Optional: Ein dediziertes Tastenkürzel, das immer die KI-Nachbearbeitung auf deine Transkription anwendet."
+          },
+          "transcribe_command": {
+            "name": "Sprachbefehl",
+            "description": "Einen Befehl sprechen. Er wird ausgeführt statt getippt."
           }
         },
         "errors": {
@@ -899,6 +905,89 @@
           "description": "Hochleistungs-Inferenz des Whisper-Spracherkennungsmodells von OpenAI",
           "details": "Handy verwendet ggml für schnelle, lokale Sprach-zu-Text-Verarbeitung. Dank an Georgi Gerganov und die Mitwirkenden für ihre großartige Arbeit."
         }
+      },
+      "commandList": {
+        "title": "Sprachbefehle",
+        "description": "Erst unter Sprachbefehle einschalten. Dann einen Befehl mit dem Schlüsselwort oder dem Befehls-Tastenkürzel beginnen. Bis zu drei Befehle lassen sich mit „und“ oder „dann“ verbinden.",
+        "filter": "Befehle durchsuchen …",
+        "empty": "Kein Befehl gefunden."
+      }
+    },
+    "commands": {
+      "title": "Sprachbefehle",
+      "remove": "Entfernen",
+      "enable": {
+        "label": "Sprachbefehle verwenden",
+        "description": "Aus: Murmel tippt nur, was du sagst. An: Murmel kann Programme öffnen, Fenster wechseln, Timer stellen, Musik steuern und mehr."
+      },
+      "hotkey": {
+        "label": "Tastenkürzel für Befehle",
+        "description": "Kürzel halten oder drücken und einen Befehl sprechen. Ein Schlüsselwort ist nicht nötig."
+      },
+      "keyword": {
+        "label": "Schlüsselwort am Satzanfang",
+        "description": "Beginnt ein Satz mit diesem Wort und ist der Rest ein Befehl, wird er ausgeführt. Sonst wird der Satz normal getippt.",
+        "word": "Schlüsselwort",
+        "wordDescription": "Zum Beispiel „Computer“. Mehrere Wörter sind möglich."
+      },
+      "feedback": {
+        "title": "Rückmeldung",
+        "mode": "Ton",
+        "modeDescription": "Die Blase erscheint immer: grün = verstanden, gelb = bitte wiederholen, rot = nicht möglich.",
+        "modeOff": "Nur Blase",
+        "modeTones": "Quittungstöne",
+        "modeVoice": "Sprachausgabe (Windows-Stimme)",
+        "rate": "Sprechtempo",
+        "rateDescription": "Wie schnell die Stimme spricht.",
+        "pitch": "Tonhöhe",
+        "pitchDescription": "Wie hoch die Stimme klingt.",
+        "applyVoice": "Übernehmen",
+        "test": "Test",
+        "testDescription": "Spielt die Rückmeldung mit den aktuellen Einstellungen ab.",
+        "testOk": "Verstanden",
+        "testRepeat": "Wiederholen",
+        "testFail": "Geht nicht"
+      },
+      "links": {
+        "title": "Verknüpfungen",
+        "description": "„Öffne <Name>“ startet das Ziel: eine .lnk-Datei (z. B. PowerToys Workspaces), ein Programm, einen Ordner oder eine Webadresse.",
+        "name": "Name (gesprochen)",
+        "target": "Ziel (Pfad oder Adresse)",
+        "add": "Verknüpfung hinzufügen"
+      },
+      "lights": {
+        "title": "Lichter (Shelly)",
+        "description": "Bezeichnung, wie du sie sprichst, und die Kennung des Shelly (z. B. shelly1minig3-aabbccddeeff). Die IP-Adresse findet Murmel selbst. Funktioniert nur im Heimnetz.",
+        "name": "Bezeichnung (z. B. EG Flur)",
+        "id": "Kennung (shelly…-…)",
+        "password": "Passwort (leer = keins)",
+        "add": "Licht hinzufügen",
+        "passwordNote": "Ein Passwort ist nur nötig, wenn du am Shelly eine Anmeldung eingeschaltet hast. Benutzer ist admin. Es wird in Klartext im Datenordner der App gespeichert."
+      }
+    },
+    "backup": {
+      "title": "Sicherung",
+      "hint": "Speichert alle Einstellungen von Murmel (Sprachbefehle, Rückmeldung, Verknüpfungen, Lichter mit Passwörtern) und das gewählte Modell in einer verschlüsselten Datei. Die Modelldatei selbst ist nicht enthalten. Ohne das Passwort lässt sich die Datei nicht öffnen und es gibt keine Wiederherstellung. Die Datei funktioniert auch in der Android-App.",
+      "password": "Passwort",
+      "passwordDescription": "Mindestens 6 Zeichen.",
+      "passwordAgain": "Passwort wiederholen",
+      "passwordAgainDescription": "Nur beim Speichern nötig.",
+      "export": "Einstellungen speichern …",
+      "import": "Einstellungen laden …",
+      "mismatch": "Die beiden Passwörter sind verschieden",
+      "saved": "Sicherung gespeichert",
+      "loaded": "Einstellungen übernommen.",
+      "models": {
+        "title": "Modelldateien",
+        "hint": "Bewahre eine eigene Kopie eines Modells auf, damit du es auch dann wieder einrichten kannst, wenn es online nicht mehr zu haben ist.",
+        "save": "Kopie sichern",
+        "saveDescription": "Kopiert die Datei eines geladenen Modells an einen Ort deiner Wahl.",
+        "saveButton": "Kopie sichern …",
+        "choose": "Modell wählen",
+        "saved": "Modelldatei gesichert",
+        "import": "Modell aus Datei einlesen",
+        "importDescription": "Liest eine gesicherte Modelldatei (.gguf) ein. Bei bekannten Modellen wird die Prüfsumme kontrolliert.",
+        "importButton": "Datei wählen …"
       }
     }
   },

@@ -490,7 +490,7 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
             _ => Switch::Toggle,
         }));
     }
-    let device = has(tokens, &["handy", "telefon", "smartphone", "geraet"]);
+    let device = has(tokens, &["handy", "telefon", "smartphone", "geraet", "rechner", "pc", "laptop"]);
     if (device
         && has(
             tokens,
@@ -937,6 +937,9 @@ mod tests {
     fn power_menu_with_schalte_aus() {
         assert_eq!(cmds("Schalte Handy aus"), vec![PowerMenu]);
         assert_eq!(cmds("schalte das Smartphone aus"), vec![PowerMenu]);
+        assert_eq!(cmds("Schalte den Rechner aus"), vec![PowerMenu]);
+        assert_eq!(cmds("PC ausschalten"), vec![PowerMenu]);
+        assert_eq!(cmds("Rechner herunterfahren"), vec![PowerMenu]);
         assert_eq!(cmds("Schalte die Taschenlampe aus"), vec![Torch(Switch::Off)]);
     }
 
