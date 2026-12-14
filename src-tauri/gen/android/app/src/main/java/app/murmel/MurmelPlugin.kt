@@ -23,6 +23,19 @@ import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 
 @InvokeArg
+class FieldArgs {
+  lateinit var text: String
+  var start: Int = 0
+  var end: Int = 0
+}
+
+@InvokeArg
+class ScrollArgs {
+  var down: Boolean = true
+  var amount: String = "normal"
+}
+
+@InvokeArg
 class TextArgs {
   lateinit var text: String
   var method: String? = null
@@ -508,6 +521,28 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     val args = invoke.parseArgs(FeedbackArgs::class.java)
     Feedback.show(appContext, args.kind, args.text, args.mode, args.vibrate, args.rate, args.pitch)
     invoke.resolve()
+  }
+
+  @Command
+  fun fieldState(invoke: Invoke) {
+    invoke.resolve(PasteAccessibilityService.fieldState())
+  }
+
+  @Command
+  fun setField(invoke: Invoke) {
+    val args = invoke.parseArgs(FieldArgs::class.java)
+    invoke.resolve(PasteAccessibilityService.setField(args.text, args.start, args.end))
+  }
+
+  @Command
+  fun fieldAction(invoke: Invoke) {
+    invoke.resolve(PasteAccessibilityService.fieldAction(invoke.parseArgs(ActionArgs::class.java).action))
+  }
+
+  @Command
+  fun scroll(invoke: Invoke) {
+    val args = invoke.parseArgs(ScrollArgs::class.java)
+    invoke.resolve(PasteAccessibilityService.scroll(args.down, args.amount))
   }
 
   @Command

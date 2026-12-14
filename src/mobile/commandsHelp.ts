@@ -18,6 +18,26 @@ export const COMMANDS: CommandHelp[] = [
     what: "Zeigt die Startseite, aber nur wenn die App im Vordergrund ist. Sonst passiert nichts.",
   },
   {
+    group: "Text",
+    say: ["alles markieren", "kopieren", "einfügen", "ausschneiden"],
+    what: "Wirkt im Eingabefeld, das gerade den Fokus hat. Braucht die Bedienungshilfe.",
+  },
+  {
+    group: "Text",
+    say: ["Backspace", "Entf", "Wort löschen", "die letzten drei Wörter löschen", "Text löschen"],
+    what: "Löscht im aktuellen Eingabefeld: ein Zeichen, ein Wort, die letzten Wörter oder den ganzen Text.",
+  },
+  {
+    group: "Text",
+    say: ["Leertaste", "neue Zeile", "Enter"],
+    what: "Fügt ein Leerzeichen oder einen Zeilenumbruch ein, oder bestätigt (Enter).",
+  },
+  {
+    group: "Navigation",
+    say: ["scrolle nach unten", "scrolle nach oben", "scrolle ganz nach oben", "scrolle etwas nach unten"],
+    what: "Wischt über den Bildschirm und scrollt so die App im Vordergrund.",
+  },
+  {
     group: "Navigation",
     say: ["zur Startseite", "Startbildschirm"],
     what: "Zeigt die Startseite.",
@@ -99,9 +119,14 @@ export const COMMANDS: CommandHelp[] = [
     what: "Öffnet die Weckerliste der Uhr-App. Android gibt nur den nächsten Wecker heraus, nicht alle.",
   },
   {
+    group: "Web",
+    say: ["suche in Firefox nach Wetter Berlin", "suche nach Katzen"],
+    what: "Öffnet den Browser mit einer Google-Suche. Ohne Browsernamen nimmt Murmel den Standardbrowser.",
+  },
+  {
     group: "Lichter",
     say: ["Flur an", "schalte Kellerlicht aus", "Wohnzimmer Lampe an", "alle Lichter aus"],
-    what: "Schaltet Shelly-Lichter aus der Liste in den Einstellungen. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heim-WLAN.",
+    what: "Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Ebene 10 Autorisation, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heim-WLAN.",
   },
   {
     group: "Web",

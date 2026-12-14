@@ -84,6 +84,18 @@ export const S = {
   shellyAdd: "Licht hinzufügen",
   shellyPasswordNote:
     "Ein Passwort ist nur nötig, wenn du am Shelly eine Anmeldung eingeschaltet hast. Benutzer ist admin. Es wird in Klartext im privaten Datenordner der App gespeichert.",
+  kasaTitle: "Steckdosen (Kasa HS100/HS110)",
+  kasaHint:
+    "Bezeichnung, wie du sie sprichst, und die MAC-Adresse der Steckdose. Die IP-Adresse sucht Murmel im Heim-WLAN selbst. Klappt das nicht, trage eine feste IP-Adresse ein. Geschaltet wird wie bei Lichtern: „Stehlampe an“, „alle Lichter aus“.",
+  kasaName: "Bezeichnung (z. B. Stehlampe)",
+  kasaMac: "MAC-Adresse (50:C7:BF:…)",
+  kasaIp: "IP (optional)",
+  kasaAdd: "Steckdose hinzufügen",
+  kasaAuth: "Autorisierungswort (nötig)",
+  kasaAuthHint:
+    "Muss im selben Satz gesagt werden, z. B. „Computer, Ebene 10 Autorisation, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. „Alle Lichter aus“ lässt Steckdosen ohne das Wort aus.",
+  kasaNote:
+    "Funktioniert nur im Heim-WLAN und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
   versionLabel: "Version",
   infoFilter: "Info und Befehle durchsuchen …",
   cmdListTitle: "Sprachbefehle",

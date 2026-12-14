@@ -388,9 +388,17 @@ interface ShellyDevice {
   password: string;
 }
 
+interface KasaDevice {
+  name: string;
+  mac: string;
+  ip: string;
+}
+
 interface MurmelSettings {
   clock_app: string;
   shellys: ShellyDevice[];
+  kasas: KasaDevice[];
+  kasa_auth: string;
   auto_stop: boolean;
   silence_secs: number;
   commands_enabled: boolean;
@@ -472,7 +480,12 @@ function SettingsTab() {
         settings: next,
       });
       // Die Geräteliste bleibt wie getippt, damit halb ausgefüllte Zeilen nicht verschwinden.
-      setSettings({ ...saved, shellys: next.shellys });
+      setSettings({
+        ...saved,
+        shellys: next.shellys,
+        kasas: next.kasas,
+        kasa_auth: next.kasa_auth,
+      });
     } catch (e) {
       setError(`${S.saveFailed}: ${String(e)}`);
     }
@@ -686,6 +699,86 @@ function SettingsTab() {
             {S.shellyAdd}
           </button>
           <p className="m-note">{S.shellyPasswordNote}</p>
+        </div>
+      )}
+
+      {settings.commands_enabled && (
+        <div className="m-card">
+          <h3>{S.kasaTitle}</h3>
+          <p className="m-note">{S.kasaHint}</p>
+          {settings.kasas.map((d, i) => {
+            const update = (patch: Partial<KasaDevice>) =>
+              setSettings({
+                ...settings,
+                kasas: settings.kasas.map((x, j) => (j === i ? { ...x, ...patch } : x)),
+              });
+            return (
+              <div className="m-device" key={i}>
+                <input
+                  className="m-search"
+                  type="text"
+                  placeholder={S.kasaName}
+                  aria-label={S.kasaName}
+                  value={d.name}
+                  onChange={(e) => update({ name: e.target.value })}
+                  onBlur={() => void save(settings)}
+                />
+                <input
+                  className="m-search"
+                  type="text"
+                  placeholder={S.kasaMac}
+                  aria-label={S.kasaMac}
+                  autoCapitalize="none"
+                  value={d.mac}
+                  onChange={(e) => update({ mac: e.target.value })}
+                  onBlur={() => void save(settings)}
+                />
+                <input
+                  className="m-search"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder={S.kasaIp}
+                  aria-label={S.kasaIp}
+                  value={d.ip}
+                  onChange={(e) => update({ ip: e.target.value })}
+                  onBlur={() => void save(settings)}
+                />
+                <button
+                  className="m-btn ghost"
+                  onClick={() =>
+                    void save({
+                      ...settings,
+                      kasas: settings.kasas.filter((_, j) => j !== i),
+                    })
+                  }
+                >
+                  {S.shellyRemove}
+                </button>
+              </div>
+            );
+          })}
+          <button
+            className="m-btn ghost"
+            onClick={() =>
+              setSettings({
+                ...settings,
+                kasas: [...settings.kasas, { name: "", mac: "", ip: "" }],
+              })
+            }
+          >
+            {S.kasaAdd}
+          </button>
+          <input
+            className="m-search"
+            type="text"
+            placeholder={S.kasaAuth}
+            aria-label={S.kasaAuth}
+            value={settings.kasa_auth}
+            onChange={(e) => setSettings({ ...settings, kasa_auth: e.target.value })}
+            onBlur={() => void save(settings)}
+          />
+          <p className="m-note">{S.kasaAuthHint}</p>
+          <p className="m-note">{S.kasaNote}</p>
         </div>
       )}
 

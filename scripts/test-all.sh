@@ -29,5 +29,11 @@ echo "test-shelly.sh: $pass bestanden, $fail fehlgeschlagen"
 grep '^FAIL' <<<"$out" | sed 's/^/    /'
 total_pass=$((total_pass+pass)); total_fail=$((total_fail+fail))
 
+out=$(bash "$HERE/test-kasa.sh" 2>&1)
+pass=$(grep -c '^PASS' <<<"$out"); fail=$(grep -c '^FAIL' <<<"$out")
+echo "test-kasa.sh: $pass bestanden, $fail fehlgeschlagen"
+grep '^FAIL' <<<"$out" | sed 's/^/    /'
+total_pass=$((total_pass+pass)); total_fail=$((total_fail+fail))
+
 echo "Summe: $total_pass bestanden, $total_fail fehlgeschlagen"
 [ "$total_fail" = 0 ]

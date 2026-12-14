@@ -54,6 +54,8 @@ pub enum Command {
     AlarmDay { hour: u8, minute: u8, weekday: u8 },
     /// Webadresse öffnen, optional in einer bestimmten App (Name wie gesprochen).
     OpenUrl { url: String, app: Option<String> },
+    /// Wie [`Command::Light`], aber mit Autorisierungswort im selben Satz: Steckdosen dürfen schalten.
+    LightAuthorized { target: String, on: bool },
     /// Licht schalten. `target`: gesprochene Bezeichnung, siehe [`match_devices`].
     Light { target: String, on: bool },
     /// Zu einem offenen Fenster wechseln (nur Windows). Name wie gesprochen.
@@ -74,6 +76,8 @@ pub enum Command {
     AlarmDeleteAll,
     /// Alle Timer und alle Wecker löschen (nur Windows).
     ScheduleClear,
+    /// Die letzten Wörter im aktuellen Textfeld löschen (Strg+Rücktaste bzw. Textbearbeitung).
+    DeleteWords(u32),
     /// Im aktuellen Textfeld den ganzen Text löschen (Strg+A, Entf; nur Windows).
     ClearText,
     /// Eine bestimmte Seite der Windows-Einstellungen öffnen (nur Windows).
@@ -100,23 +104,20 @@ pub fn supported_on_windows(command: &Command) -> bool {
     !matches!(command, Command::Torch(_))
 }
 
-/// Gibt es den Befehl unter Android? (Fensterwechsel nicht.)
+/// Gibt es den Befehl unter Android? Fenster, Startmenü und Tastenkürzel nicht; Textbearbeitung
+/// im Feld mit Fokus, Scrollen und die Suche im Browser schon.
 pub fn supported_on_android(command: &Command) -> bool {
-    !matches!(
-        command,
+    match command {
         Command::SwitchWindow(_)
-            | Command::NextWindow
-            | Command::Keys { .. }
-            | Command::CustomKeys(_)
-            | Command::Scroll { .. }
-            | Command::Search { .. }
-            | Command::ClearText
-            | Command::StartMenu
-            | Command::StartSearch(_)
-            | Command::AlarmDeleteAll
-            | Command::ScheduleClear
-            | Command::SettingsTopic { .. }
-    )
+        | Command::NextWindow
+        | Command::CustomKeys(_)
+        | Command::StartMenu
+        | Command::StartSearch(_)
+        | Command::AlarmDeleteAll
+        | Command::ScheduleClear => false,
+        Command::Keys { .. } => crate::textedit::text_action(command).is_some(),
+        _ => true,
+    }
 }
 
 impl Command {
@@ -155,6 +156,8 @@ impl Command {
                 format!("Suche in {name}: {query}")
             }
             Command::ClearText => "Text gelöscht".into(),
+            Command::DeleteWords(1) => "Wort gelöscht".into(),
+            Command::DeleteWords(n) => format!("{n} Wörter gelöscht"),
             Command::StartMenu => "Startmenü".into(),
             Command::StartSearch(query) => format!("Startmenü: {query}"),
             Command::AlarmDeleteAll => "Alle Wecker gelöscht".into(),
@@ -162,8 +165,8 @@ impl Command {
             Command::SettingsTopic { label, .. } => format!("Öffne {label}"),
             Command::TimerResume => "Timer läuft weiter".into(),
             Command::TimerDeleteAll => "Alle Timer gelöscht".into(),
-            Command::Light { on: true, .. } => "Licht an".into(),
-            Command::Light { on: false, .. } => "Licht aus".into(),
+            Command::Light { on: true, .. } | Command::LightAuthorized { on: true, .. } => "Licht an".into(),
+            Command::Light { on: false, .. } | Command::LightAuthorized { on: false, .. } => "Licht aus".into(),
             Command::NextAlarm => "Nächster Wecker".into(),
             Command::ShowAlarms => "Weckerliste".into(),
             Command::AlarmDay { hour, minute, weekday } => {
@@ -285,6 +288,55 @@ pub struct RouteConfig {
     /// Bezeichnungen schaltbarer Geräte (Lichter). „Flur an“ gilt per Schlüsselwort nur
     /// als Befehl, wenn es dazu ein Gerät gibt.
     pub devices: Vec<String>,
+    /// Autorisierungswort für Steckdosen (z. B. „Ebene 10 Autorisation“): muss im selben Satz
+    /// vorkommen, sonst schaltet Murmel keine Steckdose. `None` = nie freigegeben.
+    pub auth_phrase: Option<String>,
+}
+
+/// Gleiches Wort? Zahlen als Wort oder Ziffer („zehn“ = „10“) und ähnliche Schreibweisen zählen.
+fn same_token(a: &str, b: &str) -> bool {
+    if a == b {
+        return true;
+    }
+    if let (Some(x), Some(y)) = (number_word(a), number_word(b)) {
+        return x == y;
+    }
+    a.chars().count() >= 5 && b.chars().count() >= 5 && similarity(a, b) >= 0.8
+}
+
+/// Sucht `phrase` (aufeinanderfolgende Wörter) im Satz. Liefert den Satz ohne die Phrase und ob sie
+/// vorkam. Eine leere Phrase kommt nie vor.
+fn take_auth(text: &str, phrase: Option<&str>) -> (String, bool) {
+    let Some(phrase) = phrase else { return (text.to_string(), false) };
+    let wanted: Vec<String> = normalize(phrase).split_whitespace().map(str::to_string).collect();
+    if wanted.is_empty() {
+        return (text.to_string(), false);
+    }
+    // Pro Wort des Satzes die normalisierten Teile; „10:30“ o. Ä. kann mehrere ergeben.
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let norm: Vec<String> = words.iter().map(|w| normalize(w).trim().to_string()).collect();
+    'start: for start in 0..words.len() {
+        for (offset, want) in wanted.iter().enumerate() {
+            match norm.get(start + offset) {
+                Some(got) if same_token(got, want) => {}
+                _ => continue 'start,
+            }
+        }
+        let rest: Vec<&str> = words[..start].iter().chain(words[start + wanted.len()..].iter()).copied().collect();
+        return (rest.join(" "), true);
+    }
+    (text.to_string(), false)
+}
+
+/// Markiert Lichtbefehle als freigegeben (Steckdosen dürfen dann schalten).
+fn authorize(commands: Vec<Command>) -> Vec<Command> {
+    commands
+        .into_iter()
+        .map(|c| match c {
+            Command::Light { target, on } => Command::LightAuthorized { target, on },
+            other => other,
+        })
+        .collect()
 }
 
 /// Entfernt ein Schlüsselwort am Satzanfang und liefert den Rest. `None`, wenn der Satz
@@ -391,7 +443,9 @@ pub fn route(text: &str, forced: bool, cfg: &RouteConfig) -> Route {
     }
     if forced {
         let body = strip_keyword(text, &cfg.keywords).unwrap_or_else(|| text.to_string());
+        let (body, authorized) = take_auth(&body, cfg.auth_phrase.as_deref());
         return match all_known(&body) {
+            Some(commands) if authorized => Route::Commands(authorize(commands)),
             Some(commands) => Route::Commands(commands),
             None => Route::NotUnderstood(text.to_string()),
         };
@@ -399,8 +453,14 @@ pub fn route(text: &str, forced: bool, cfg: &RouteConfig) -> Route {
     if !cfg.keyword_enabled {
         return Route::Dictation;
     }
-    match strip_keyword(text, &cfg.keywords).and_then(|rest| all_known(&rest)) {
-        Some(commands) if lights_known(&commands, &cfg.devices) => Route::Commands(commands),
+    let Some(rest) = strip_keyword(text, &cfg.keywords) else {
+        return Route::Dictation;
+    };
+    let (rest, authorized) = take_auth(&rest, cfg.auth_phrase.as_deref());
+    match all_known(&rest) {
+        Some(commands) if lights_known(&commands, &cfg.devices) => {
+            Route::Commands(if authorized { authorize(commands) } else { commands })
+        }
         _ => Route::Dictation,
     }
 }
@@ -434,6 +494,8 @@ fn device_keys(text: &str) -> Vec<String> {
             "eg" => "erdgeschoss",
             "og" => "obergeschoss",
             "ug" => "untergeschoss",
+            // Synonyme: „Fernseher“ ist „TV“.
+            "fernseher" | "fernsehgeraet" | "fernsehapparat" => "tv",
             other => other,
         })
         .filter(|t| !GENERIC_WORDS.contains(t))
@@ -465,6 +527,25 @@ pub fn match_devices(target: &str, labels: &[String]) -> Vec<usize> {
     let wanted = device_keys(target);
     if wanted.is_empty() {
         return Vec::new();
+    }
+    // Entspricht die Bezeichnung genau einem Gerät („TV“ gegenüber „Schlafzimmer TV“), meint sie nur
+    // dieses. Sonst würden „TV an“ und „Schlafzimmer TV an“ beide Geräte schalten.
+    let mut wanted_set = wanted.clone();
+    wanted_set.sort();
+    wanted_set.dedup();
+    let exact: Vec<usize> = labels
+        .iter()
+        .enumerate()
+        .filter(|(_, label)| {
+            let mut keys = device_keys(label);
+            keys.sort();
+            keys.dedup();
+            keys == wanted_set
+        })
+        .map(|(i, _)| i)
+        .collect();
+    if !exact.is_empty() {
+        return exact;
     }
     // Pro Gerät: wie viele Suchwörter passen?
     let hits: Vec<usize> = labels
@@ -760,6 +841,28 @@ fn settings_topic(tokens: &[&str]) -> Option<(&'static str, &'static str)> {
         .map(|(_, uri, label, _)| (*uri, *label))
 }
 
+/// „drei“ oder „3“ als Zahl (bis zwölf als Wort).
+fn number_word(word: &str) -> Option<u32> {
+    if let Ok(n) = word.parse::<u32>() {
+        return Some(n);
+    }
+    Some(match word {
+        "ein" | "eine" | "einen" | "einem" | "eins" => 1,
+        "zwei" => 2,
+        "drei" => 3,
+        "vier" => 4,
+        "fuenf" => 5,
+        "sechs" => 6,
+        "sieben" => 7,
+        "acht" => 8,
+        "neun" => 9,
+        "zehn" => 10,
+        "elf" => 11,
+        "zwoelf" => 12,
+        _ => return None,
+    })
+}
+
 const BROWSERS: &[&str] = &["firefox", "chrome", "edge", "brave", "opera", "vivaldi"];
 
 /// „suche in Firefox nach Wetter“ aus den Originalwörtern (ab „suche“ bis zum Satzende).
@@ -924,6 +1027,13 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
             return keys(KeyCombo::new(false, true, false, Key::Tab), "Vorheriges Feld");
         }
     }
+    // Wörter löschen: „Wort löschen“, „die letzten drei Wörter löschen“.
+    if (has_prefix(tokens, "loesch") || has_prefix(tokens, "entfern"))
+        && tokens.iter().any(|t| t.starts_with("wort") || t.starts_with("woert"))
+    {
+        let count = tokens.iter().find_map(|t| number_word(t)).unwrap_or(1);
+        return Some(Command::DeleteWords(count.clamp(1, 50)));
+    }
     // Text im aktuellen Feld ganz löschen.
     if has_prefix(tokens, "loesch") || has_prefix(tokens, "entfern") || has_prefix(tokens, "leer") {
         let whole = has(tokens, &["text", "alles", "feld", "textfeld", "eingabefeld", "inhalt"]);
@@ -964,7 +1074,6 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
         (&["ruecktaste"], KeyCombo::key(Key::Backspace), "Rücktaste"),
         (&["zeichen", "loeschen"], KeyCombo::key(Key::Backspace), "Zeichen gelöscht"),
         (&["letztes", "zeichen", "loeschen"], KeyCombo::key(Key::Backspace), "Zeichen gelöscht"),
-        (&["wort", "loeschen"], KeyCombo::ctrl(Key::Backspace), "Wort gelöscht"),
         (&["leertaste"], KeyCombo::key(Key::Space), "Leertaste"),
         (&["leerzeichen"], KeyCombo::key(Key::Space), "Leertaste"),
         (&["neue", "zeile"], KeyCombo::key(Key::Enter), "Neue Zeile"),
@@ -1276,6 +1385,56 @@ mod tests {
         assert_eq!(cmds("suche Wetter morgen"), vec![search("Wetter morgen", None)]);
     }
 
+    fn auth_cfg(phrase: &str) -> RouteConfig {
+        RouteConfig {
+            commands_enabled: true,
+            keyword_enabled: true,
+            keywords: kw(&["Computer"]),
+            devices: vec!["Stehlampe".to_string(), "Flur".to_string()],
+            auth_phrase: (!phrase.is_empty()).then(|| phrase.to_string()),
+        }
+    }
+
+    fn routed(text: &str, forced: bool, phrase: &str) -> Route {
+        route(text, forced, &auth_cfg(phrase))
+    }
+
+    #[test]
+    fn the_authorization_phrase_marks_light_commands_as_authorized() {
+        let ok = vec![LightAuthorized { target: "stehlampe".into(), on: true }];
+        assert_eq!(routed("Computer Ebene 10 Autorisation Stehlampe an", false, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Ebene 10 Autorisation Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        // Zehn als Wort oder Ziffer, Satzzeichen und Groß-/Kleinschreibung egal.
+        assert_eq!(routed("Computer, Ebene zehn, Autorisation. Stehlampe an", false, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        assert_eq!(routed("ebene 10 autorisation, dann Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        // Die Phrase darf auch hinter dem Befehl stehen.
+        assert_eq!(routed("Stehlampe an Ebene 10 Autorisation", true, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        // Andere Befehle im selben Satz bleiben normal.
+        assert_eq!(
+            routed("Ebene 10 Autorisation Stehlampe an und leiser", true, "Ebene 10 Autorisation"),
+            Route::Commands(vec![LightAuthorized { target: "stehlampe".into(), on: true }, VolumeDown])
+        );
+    }
+
+    #[test]
+    fn without_the_phrase_lights_stay_unauthorized() {
+        let plain = vec![Light { target: "stehlampe".into(), on: true }];
+        assert_eq!(routed("Computer Stehlampe an", false, "Ebene 10 Autorisation"), Route::Commands(plain.clone()));
+        assert_eq!(routed("Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(plain.clone()));
+        // Falsche Zahl oder unvollständige Phrase gelten nicht.
+        assert_eq!(routed("Ebene 9 Autorisation Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(vec![Light { target: "ebene 9 autorisation stehlampe".into(), on: true }]));
+        assert_eq!(routed("Ebene 10 Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(vec![Light { target: "ebene 10 stehlampe".into(), on: true }]));
+        // Ohne eingestellte Phrase gibt es nie eine Freigabe, auch wenn jemand „Autorisation“ sagt.
+        assert_eq!(routed("Ebene 10 Autorisation Stehlampe an", true, ""), Route::Commands(vec![Light { target: "ebene 10 autorisation stehlampe".into(), on: true }]));
+    }
+
+    #[test]
+    fn the_phrase_alone_is_not_a_command_and_does_not_leak_into_dictation() {
+        assert_eq!(routed("Ebene 10 Autorisation", true, "Ebene 10 Autorisation"), Route::NotUnderstood("Ebene 10 Autorisation".into()));
+        // Ohne Befehlsmodus und ohne Schlüsselwort bleibt alles Diktat.
+        assert_eq!(routed("Ebene 10 Autorisation Stehlampe an", false, "Ebene 10 Autorisation"), Route::Dictation);
+    }
+
     #[test]
     fn desktop_synonyms_mean_win_d() {
         for text in [
@@ -1329,7 +1488,13 @@ mod tests {
         assert_eq!(key("Backspace").unwrap().0, KeyCombo::key(Key::Backspace));
         assert_eq!(key("Rücktaste").unwrap().0, KeyCombo::key(Key::Backspace));
         assert_eq!(key("Zeichen löschen").unwrap().0, KeyCombo::key(Key::Backspace));
-        assert_eq!(key("Wort löschen").unwrap().0, KeyCombo::ctrl(Key::Backspace));
+        assert_eq!(cmds("Wort löschen"), vec![DeleteWords(1)]);
+        assert_eq!(cmds("die letzten drei Wörter löschen"), vec![DeleteWords(3)]);
+        assert_eq!(cmds("letzte 5 Wörter löschen"), vec![DeleteWords(5)]);
+        assert_eq!(cmds("letztes Wort löschen"), vec![DeleteWords(1)]);
+        assert_eq!(cmds("lösche die letzten zwei Wörter"), vec![DeleteWords(2)]);
+        assert_eq!(cmds("letzte 500 Wörter löschen"), vec![DeleteWords(50)], "gedeckelt");
+        assert_eq!(DeleteWords(3).describe(None), "3 Wörter gelöscht");
         assert_eq!(key("Leertaste").unwrap().0, KeyCombo::key(Key::Space));
         assert_eq!(key("neue Zeile").unwrap().0, KeyCombo::key(Key::Enter));
         // Bestehende Löschbefehle bleiben.
@@ -1374,14 +1539,21 @@ mod tests {
         assert_eq!(cmds("WLAN Einstellungen"), vec![OpenSettings(SettingsPage::Wifi)]);
         assert_eq!(cmds("Bluetooth-Einstellungen"), vec![OpenSettings(SettingsPage::Bluetooth)]);
         assert_eq!(cmds("öffne Rechner"), vec![OpenApp("rechner".into())]);
-        assert!(!supported_on_android(&SettingsTopic { uri: "ms-settings:display", label: "Anzeige" }));
+        assert!(supported_on_android(&SettingsTopic { uri: "ms-settings:display", label: "Anzeige" }), "auf Android öffnen sich die allgemeinen Einstellungen");
     }
 
     #[test]
     fn new_commands_are_windows_only() {
         assert!(supported_on_windows(&search("x", None)));
-        assert!(!supported_on_android(&search("x", None)));
-        assert!(!supported_on_android(&Scroll { down: true, amount: ScrollAmount::Normal }));
+        // Auf Android gibt es Textbearbeitung, Scrollen und die Suche, aber keine Tastenkürzel.
+        assert!(supported_on_android(&search("x", None)));
+        assert!(supported_on_android(&Scroll { down: true, amount: ScrollAmount::Normal }));
+        assert!(supported_on_android(&ClearText));
+        assert!(supported_on_android(&DeleteWords(2)));
+        assert!(supported_on_android(&Keys { combo: KeyCombo::ctrl(Key::Letter('c')), label: "Kopieren".into() }));
+        assert!(supported_on_android(&Keys { combo: KeyCombo::key(Key::Enter), label: "Enter".into() }));
+        assert!(!supported_on_android(&Keys { combo: KeyCombo::ctrl(Key::Tab), label: "Nächster Tab".into() }));
+        assert!(!supported_on_android(&Keys { combo: KeyCombo::key(Key::Escape), label: "Esc".into() }));
         assert!(!supported_on_android(&CustomKeys("x".into())));
         assert_eq!(search("Katzen", None).describe(None), "Suche: Katzen");
     }
@@ -1396,6 +1568,7 @@ mod tests {
             keyword_enabled: true,
             keywords: kw(&["Computer"]),
             devices: Vec::new(),
+            auth_phrase: None,
         }
     }
 
@@ -1668,6 +1841,44 @@ mod tests {
         assert_eq!(
             cmds("Flur an und Keller aus"),
             vec![Light { target: "flur".into(), on: true }, Light { target: "keller".into(), on: false }]
+        );
+    }
+
+    fn sockets() -> Vec<String> {
+        ["Gästezimmer TV", "TV", "Fernsehlampe", "Sideboard Büro", "Drucker Büro"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn tv_and_fernseher_are_synonyms_and_the_full_name_wins() {
+        let l = sockets();
+        assert_eq!(match_devices("tv", &l), vec![1], "„TV“ meint nur das Gerät TV");
+        assert_eq!(match_devices("fernseher", &l), vec![1], "Fernseher = TV");
+        assert_eq!(match_devices("gaestezimmer tv", &l), vec![0]);
+        assert_eq!(match_devices("gaestezimmer fernseher", &l), vec![0]);
+        assert_eq!(match_devices("fernsehlampe", &l), vec![2], "Fernsehlampe ist ein eigenes Gerät");
+        assert_eq!(match_devices("buero", &l), vec![3, 4], "ein gemeinsames Wort trifft beide");
+        assert_eq!(match_devices("sideboard", &l), vec![3]);
+        assert_eq!(match_devices("drucker buero", &l), vec![4]);
+        assert_eq!(match_devices("alle lichter", &l), vec![0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn spoken_tv_commands_reach_the_right_device() {
+        let cfg = RouteConfig {
+            commands_enabled: true,
+            keyword_enabled: true,
+            keywords: kw(&["Computer"]),
+            devices: sockets(),
+            auth_phrase: Some("Ebene 10 Autorisation".into()),
+        };
+        let go = |text: &str| route(text, true, &cfg);
+        assert_eq!(go("Fernseher aus"), Route::Commands(vec![Light { target: "fernseher".into(), on: false }]));
+        assert_eq!(
+            go("Ebene 10 Autorisation Gästezimmer Fernseher an"),
+            Route::Commands(vec![LightAuthorized { target: "gaestezimmer fernseher".into(), on: true }])
         );
     }
 

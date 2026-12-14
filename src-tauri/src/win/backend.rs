@@ -214,6 +214,13 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             let count = timers::clear_all();
             done(if count == 0 { "Keine Timer oder Wecker".to_string() } else { command.describe(None) })
         }
+        Command::DeleteWords(count) => {
+            for _ in 0..*count {
+                keys::send_combo(&KeyCombo::ctrl(Key::Backspace))?;
+                std::thread::sleep(Duration::from_millis(30));
+            }
+            done(command.describe(None))
+        }
         Command::ClearText => {
             keys::send_combo(&KeyCombo::ctrl(Key::Letter('a')))?;
             std::thread::sleep(Duration::from_millis(80));
@@ -304,7 +311,8 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
         }
         Command::NextAlarm => done(timers::next_alarm_text()),
         Command::ShowAlarms => done(timers::summary_text()),
-        Command::Light { target, on } => crate::shelly::run_light(settings, target, *on),
+        Command::Light { target, on } => crate::shelly::run_light(settings, target, *on, false),
+        Command::LightAuthorized { target, on } => crate::shelly::run_light(settings, target, *on, true),
         Command::OpenSettings(page) => {
             launch::open(settings_uri(*page), None)?;
             done(command.describe(None))

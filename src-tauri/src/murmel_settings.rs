@@ -27,6 +27,18 @@ pub enum FeedbackMode {
     Voice,
 }
 
+/// Eine schaltbare Kasa-Steckdose (HS100/HS110): Bezeichnung, MAC-Adresse, optional feste IP.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct KasaDevice {
+    /// Bezeichnung, wie man sie spricht: „Stehlampe“.
+    pub name: String,
+    /// MAC-Adresse, z. B. `50:C7:BF:01:02:03` (Trennzeichen und Groß-/Kleinschreibung egal).
+    pub mac: String,
+    /// Feste IP-Adresse. Leer: Murmel sucht das Gerät über die MAC-Adresse im Heimnetz.
+    pub ip: String,
+}
+
 /// Was bei einem abgelaufenen Timer oder Wecker zu hören ist.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
 #[serde(rename_all = "lowercase")]
@@ -83,6 +95,11 @@ pub struct MurmelSettings {
     pub clock_app: String,
     /// Lichter, die per Sprachbefehl geschaltet werden.
     pub shellys: Vec<ShellyDevice>,
+    /// Kasa-Steckdosen, die per Sprachbefehl geschaltet werden (wie Lichter).
+    pub kasas: Vec<KasaDevice>,
+    /// Autorisierungswort für Steckdosen (z. B. „Ebene 10 Autorisation“). Es muss im selben Satz
+    /// wie der Schaltbefehl vorkommen. Leer: Steckdosen lassen sich nicht schalten.
+    pub kasa_auth: String,
     /// Aufnahme endet automatisch nach Stille (statt durch erneutes Tippen).
     pub auto_stop: bool,
     /// So viele Sekunden Stille nach dem Sprechen beenden die Aufnahme.
@@ -122,6 +139,8 @@ impl Default for MurmelSettings {
             key_links: Vec::new(),
             clock_app: String::new(),
             shellys: default_shellys(),
+            kasas: Vec::new(),
+            kasa_auth: String::new(),
             auto_stop: false,
             silence_secs: 2.0,
             commands_enabled: false,
@@ -162,6 +181,14 @@ impl MurmelSettings {
             device.id = device.id.trim().to_string();
             device.name = device.name.trim().to_string();
         }
+        for device in &mut self.kasas {
+            device.name = device.name.trim().to_string();
+            device.mac = device.mac.trim().to_string();
+            device.ip = device.ip.trim().to_string();
+        }
+        self.kasas.retain(|d| !d.name.is_empty() && !d.mac.is_empty());
+        self.kasas.truncate(40);
+        self.kasa_auth = self.kasa_auth.trim().chars().take(100).collect();
         self.shellys.retain(|d| !d.id.is_empty() && !d.name.is_empty());
         self.shellys.truncate(40);
         for link in &mut self.links {

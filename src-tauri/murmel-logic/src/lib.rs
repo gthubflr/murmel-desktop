@@ -3,6 +3,7 @@
 mod backup;
 mod commands;
 mod feedback;
+mod kasa;
 mod keycombo;
 mod launch;
 mod mode;
@@ -10,6 +11,7 @@ mod schedule;
 mod shelly;
 mod selftest;
 mod silence;
+mod textedit;
 mod windows;
 
 pub use commands::{
@@ -17,11 +19,13 @@ pub use commands::{
     ScrollAmount, SettingsPage, Switch,
 };
 pub use silence::{frames_for_secs, SilenceTimer};
-pub use selftest::{parse_request, BackupSpec, FeedbackSpec, LinkSpec, RingSpec, ShellySpec, Request as SelftestRequest, TranscribeRequest};
+pub use selftest::{parse_request, BackupSpec, FeedbackSpec, KasaSpec, LinkSpec, RingSpec, ShellySpec, Request as SelftestRequest, TranscribeRequest};
 pub use windows::{close_target, ready_for_power_dialog, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
 pub use launch::{search_url, browser_command, parse_start_apps, pick_launch, settings_uri, LaunchEntry};
 pub use keycombo::{combo_from_words, is_modifier_word, key_from_word, parse_combo, Key, KeyCombo};
+pub use kasa::{decrypt as kasa_decrypt, encrypt as kasa_encrypt, normalize_mac, parse_sysinfo as kasa_parse_sysinfo, relay_ok as kasa_relay_ok, relay_request as kasa_relay_request, tcp_body_len as kasa_tcp_body_len, tcp_frame as kasa_tcp_frame, udp_frame as kasa_udp_frame, KasaInfo, PORT as KASA_PORT, SYSINFO_REQUEST as KASA_SYSINFO_REQUEST};
 pub use mode::CommandMode;
+pub use textedit::{edit_text, text_action, Edit, TextAction};
 pub use feedback::{alarm_samples, pick_voice, VoiceCandidate, bubble_kind, chirp_samples, pick_phrase, spoken_text, wav_bytes, CHIRP_RATE};
 pub use shelly::{digest_field, digest_header, parse_status, switch_path};
 pub use schedule::{describe_alarm, seconds_until_alarm, Fired, Item, LocalTime, Schedule};

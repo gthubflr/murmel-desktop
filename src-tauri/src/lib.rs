@@ -1,6 +1,8 @@
 mod actions;
 mod android_bridge;
 mod android_selftest;
+mod kasa;
+mod lights;
 mod schedule_api;
 mod selftest_log;
 #[cfg(windows)]

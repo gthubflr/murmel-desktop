@@ -181,6 +181,43 @@ pub fn act_message(app: &AppHandle, command: &str, payload: serde_json::Value) -
     }
 }
 
+/// Text und Auswahl des Eingabefelds mit Fokus (UTF-16-Einheiten, wie Android sie meldet).
+pub struct FieldState {
+    pub text: String,
+    pub start: i32,
+    pub end: i32,
+}
+
+/// Liest das Eingabefeld mit Fokus. Fehler, wenn keins da ist oder es ein Passwortfeld ist.
+pub fn field_state(app: &AppHandle) -> Result<FieldState, String> {
+    #[derive(Deserialize)]
+    struct Response {
+        #[serde(default)]
+        ok: bool,
+        #[serde(default)]
+        message: Option<String>,
+        #[serde(default)]
+        text: String,
+        #[serde(default = "unknown")]
+        start: i32,
+        #[serde(default = "unknown")]
+        end: i32,
+    }
+    fn unknown() -> i32 {
+        -1
+    }
+    let response: Response = call(app, "fieldState", serde_json::json!({}))?;
+    if !response.ok {
+        return Err(response.message.unwrap_or_else(|| "Kein Eingabefeld mit Fokus".to_string()));
+    }
+    Ok(FieldState { text: response.text, start: response.start, end: response.end })
+}
+
+/// Setzt Text und Auswahl des Eingabefelds mit Fokus.
+pub fn set_field(app: &AppHandle, text: &str, start: usize, end: usize) -> Result<(), String> {
+    act(app, "setField", serde_json::json!({ "text": text, "start": start, "end": end }))
+}
+
 /// Schaltet Shellys (Kennung, Passwort) ein oder aus. Liefert die Kennungen, die nicht
 /// erreicht wurden.
 pub fn shelly(app: &AppHandle, devices: &[(String, String)], on: bool) -> Result<Vec<String>, String> {

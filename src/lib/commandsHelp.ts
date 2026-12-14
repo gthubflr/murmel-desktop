@@ -60,7 +60,7 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Tasten",
-    say: ["Text löschen", "Entf", "Backspace", "Wort löschen", "Leertaste", "neue Zeile"],
+    say: ["Text löschen", "Entf", "Backspace", "Wort löschen", "die letzten drei Wörter löschen", "Leertaste", "neue Zeile"],
     what: "Bearbeitet das aktuelle Textfeld. „Text löschen“ markiert alles und löscht es (Strg+A, Entf).",
   },
   {
@@ -158,7 +158,7 @@ export const COMMANDS: CommandHelp[] = [
   {
     group: "Lichter",
     say: ["Flur an", "schalte Kellerlicht aus", "alle Lichter aus"],
-    what: "Schaltet Shelly-Lichter aus der Liste in den Einstellungen. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heimnetz.",
+    what: "Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Ebene 10 Autorisation, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heimnetz.",
   },
   {
     group: "Web",

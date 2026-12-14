@@ -977,6 +977,17 @@
         "name": "Name (as spoken)",
         "keys": "Keys, e.g. Ctrl+E",
         "add": "Add shortcut"
+      },
+      "kasas": {
+        "title": "Sockets (Kasa HS100/HS110)",
+        "description": "Name as you say it and the MAC address of the socket. Murmel finds the IP address in your home network by itself. If that fails, enter a fixed IP address. Switch them like lights: \"lamp on\", \"all lights off\".",
+        "name": "Name (for example Floor lamp)",
+        "mac": "MAC address (50:C7:BF:...)",
+        "ip": "IP (optional)",
+        "add": "Add socket",
+        "note": "Works only in the home network, with the older Kasa firmware (no login). The MAC address is on the socket label and in the Kasa app under device info.",
+        "auth": "Authorization phrase (required)",
+        "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched."
       }
     },
     "backup": {

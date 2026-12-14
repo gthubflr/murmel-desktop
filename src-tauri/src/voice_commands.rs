@@ -115,7 +115,13 @@ fn handle_with(app: &AppHandle, text: &str, forced: bool, settings: MurmelSettin
         commands_enabled: true,
         keyword_enabled: settings.cmd_keyword,
         keywords: settings.keywords(),
-        devices: settings.shellys.iter().map(|d| d.name.clone()).collect(),
+        devices: settings
+            .shellys
+            .iter()
+            .map(|d| d.name.clone())
+            .chain(settings.kasas.iter().map(|d| d.name.clone()))
+            .collect(),
+        auth_phrase: (!settings.kasa_auth.trim().is_empty()).then(|| settings.kasa_auth.clone()),
     };
     match route(text, forced, &cfg) {
         Route::Dictation => false,

@@ -10,6 +10,12 @@ export interface ShellyDevice {
   password: string;
 }
 
+export interface KasaDevice {
+  name: string;
+  mac: string;
+  ip: string;
+}
+
 export interface LinkEntry {
   name: string;
   target: string;
@@ -38,6 +44,8 @@ export interface MurmelSettings {
   ring_repeats: number;
   ring_gap_secs: number;
   key_links: LinkEntry[];
+  kasas: KasaDevice[];
+  kasa_auth: string;
 }
 
 export interface UseMurmelSettings {
@@ -50,6 +58,24 @@ export interface UseMurmelSettings {
   save: () => Promise<void>;
   /** Setzt die Einstellungen von außen (z. B. nach dem Import einer Sicherung). */
   replace: (next: MurmelSettings) => void;
+}
+
+/**
+ * Gespeicherte Einstellungen für die Anzeige: Rust bereinigt die Listen beim Speichern (Zeilen
+ * ohne alle Pflichtfelder fallen weg). Die Listen bleiben deshalb, wie getippt, sonst verschwindet
+ * eine halb ausgefüllte Zeile, sobald man das Feld verlässt.
+ */
+export function withTypedLists(
+  saved: MurmelSettings,
+  typed: MurmelSettings,
+): MurmelSettings {
+  return {
+    ...saved,
+    links: typed.links,
+    key_links: typed.key_links,
+    shellys: typed.shellys,
+    kasas: typed.kasas,
+  };
 }
 
 export function useMurmelSettings(): UseMurmelSettings {
@@ -68,8 +94,7 @@ export function useMurmelSettings(): UseMurmelSettings {
       const saved = await invoke<MurmelSettings>("set_murmel_settings", {
         settings: next,
       });
-      // Listen bleiben wie getippt, damit halb ausgefüllte Zeilen nicht verschwinden.
-      setSettings({ ...saved, links: next.links, shellys: next.shellys });
+      setSettings(withTypedLists(saved, next));
     } catch (e) {
       setError(String(e));
     }

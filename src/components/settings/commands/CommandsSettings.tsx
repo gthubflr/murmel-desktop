@@ -12,6 +12,7 @@ import { Select } from "../../ui/Select";
 import { ShortcutInput } from "../ShortcutInput";
 import {
   type FeedbackMode,
+  type KasaDevice,
   type LinkEntry,
   type ShellyDevice,
   useMurmelSettings,
@@ -75,6 +76,11 @@ export const CommandsSettings: React.FC = () => {
   const updateKeyLink = (index: number, patch: Partial<LinkEntry>) =>
     edit({
       key_links: settings.key_links.map((l, i) => (i === index ? { ...l, ...patch } : l)),
+    });
+
+  const updateKasa = (index: number, patch: Partial<KasaDevice>) =>
+    edit({
+      kasas: settings.kasas.map((d, i) => (i === index ? { ...d, ...patch } : d)),
     });
 
   const updateLight = (index: number, patch: Partial<ShellyDevice>) =>
@@ -312,6 +318,72 @@ export const CommandsSettings: React.FC = () => {
               >
                 {t("settings.commands.keyLinks.add")}
               </Button>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup
+            title={t("settings.commands.kasas.title")}
+            description={t("settings.commands.kasas.description")}
+          >
+            {settings.kasas.map((device, index) => (
+              <div key={index} className="flex gap-2 items-center px-4 py-2 flex-wrap">
+                <Field
+                  value={device.name}
+                  placeholder={t("settings.commands.kasas.name")}
+                  onChange={(name) => updateKasa(index, { name })}
+                  onBlur={() => void save()}
+                  className="w-44"
+                />
+                <Field
+                  value={device.mac}
+                  placeholder={t("settings.commands.kasas.mac")}
+                  onChange={(mac) => updateKasa(index, { mac })}
+                  onBlur={() => void save()}
+                  className="w-48"
+                />
+                <Field
+                  value={device.ip}
+                  placeholder={t("settings.commands.kasas.ip")}
+                  onChange={(ip) => updateKasa(index, { ip })}
+                  onBlur={() => void save()}
+                  className="w-40"
+                />
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  onClick={() =>
+                    void change({
+                      kasas: settings.kasas.filter((_, i) => i !== index),
+                    })
+                  }
+                >
+                  {t("settings.commands.remove")}
+                </Button>
+              </div>
+            ))}
+            <div className="px-4 py-2 flex gap-2 items-center flex-wrap">
+              <Field
+                value={settings.kasa_auth}
+                placeholder={t("settings.commands.kasas.auth")}
+                onChange={(kasa_auth) => edit({ kasa_auth })}
+                onBlur={() => void save()}
+                className="w-72"
+              />
+              <span className="text-xs text-ink-3">
+                {t("settings.commands.kasas.authHint")}
+              </span>
+            </div>
+            <div className="px-4 py-2 space-y-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  edit({ kasas: [...settings.kasas, { name: "", mac: "", ip: "" }] })
+                }
+              >
+                {t("settings.commands.kasas.add")}
+              </Button>
+              <p className="text-xs text-ink-3">{t("settings.commands.kasas.note")}</p>
             </div>
           </SettingsGroup>
 

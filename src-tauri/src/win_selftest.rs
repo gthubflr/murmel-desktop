@@ -42,6 +42,26 @@ pub fn spawn_if_requested(app: &AppHandle) {
             .collect();
         crate::murmel_settings::override_current(settings);
     }
+    // Autorisierungswort für Steckdosen im Test (nur im Speicher).
+    if let Some(phrase) = &request.kasa_auth {
+        let mut settings = crate::murmel_settings::current();
+        settings.kasa_auth = phrase.clone();
+        crate::murmel_settings::override_current(settings);
+    }
+    // Kasa-Steckdosen für den Test (nur im Speicher).
+    if !request.kasas.is_empty() {
+        let mut settings = crate::murmel_settings::current();
+        settings.kasas = request
+            .kasas
+            .iter()
+            .map(|k| crate::murmel_settings::KasaDevice {
+                name: k.name.clone(),
+                mac: k.mac.clone(),
+                ip: k.ip.clone(),
+            })
+            .collect();
+        crate::murmel_settings::override_current(settings);
+    }
     // Kurzes Klingeln für den Test (nur im Speicher).
     if let Some(ring) = &request.ring {
         let mut settings = crate::murmel_settings::current();

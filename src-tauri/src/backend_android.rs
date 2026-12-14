@@ -3,7 +3,7 @@
 use crate::android_bridge as bridge;
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::{mode_str, CommandBackend};
-use murmel_logic::{best_app_match, match_devices, Command, SettingsPage, Switch};
+use murmel_logic::{best_app_match, Command, ScrollAmount, SettingsPage, Switch, TextAction};
 use serde_json::json;
 use tauri::AppHandle;
 
@@ -45,7 +45,28 @@ fn execute(
     apps: &mut Option<Vec<bridge::AppEntry>>,
 ) -> Result<String, String> {
     let ok = |label: String| -> Result<String, String> { Ok(label) };
+    // Textbearbeitung im Feld mit Fokus (Kopieren, Löschen, Wörter löschen, Enter …).
+    if let Some(action) = murmel_logic::text_action(command) {
+        text_action(app, action)?;
+        return ok(command.describe(None));
+    }
     match command {
+        Command::Scroll { down, amount } => {
+            let amount = match amount {
+                ScrollAmount::Small => "small",
+                ScrollAmount::Normal => "normal",
+                ScrollAmount::Large => "large",
+                ScrollAmount::Edge => "edge",
+            };
+            bridge::act(app, "scroll", json!({ "down": down, "amount": amount }))?;
+            ok(command.describe(None))
+        }
+        Command::Search { query, browser } => {
+            // Eine Suchadresse im genannten Browser (oder im Standardbrowser).
+            let url = Command::OpenUrl { url: murmel_logic::search_url(query), app: browser.clone() };
+            execute(app, settings, &url, apps)?;
+            ok(command.describe(None))
+        }
         Command::OpenApp(name) => {
             if apps.is_none() {
                 *apps = Some(bridge::list_apps(app)?);
@@ -98,44 +119,19 @@ fn execute(
             bridge::act(app, "stopClock", json!({ "what": "alarm", "delete": delete }))?;
             ok(command.describe(None))
         }
-        Command::Light { target, on } => {
-            let names: Vec<String> = settings.shellys.iter().map(|d| d.name.clone()).collect();
-            let matched = match_devices(target, &names);
-            if matched.is_empty() {
-                return Err(if names.is_empty() {
-                    "Keine Lichter eingetragen".to_string()
-                } else {
-                    format!("Welches Licht? (gehört: {target})")
-                });
-            }
-            let devices: Vec<(String, String)> = matched
-                .iter()
-                .map(|&i| (settings.shellys[i].id.clone(), settings.shellys[i].password.clone()))
-                .collect();
-            let failed = bridge::shelly(app, &devices, *on)?;
-            if !failed.is_empty() {
-                let unreachable: Vec<&str> = matched
-                    .iter()
-                    .map(|&i| &settings.shellys[i])
-                    .filter(|d| failed.contains(&d.id))
-                    .map(|d| d.name.as_str())
-                    .collect();
-                return Err(format!("{} nicht erreichbar", unreachable.join(", ")));
-            }
-            let state = if *on { "an" } else { "aus" };
-            ok(if matched.len() == 1 {
-                format!("{} {state}", names[matched[0]])
-            } else {
-                format!("{} Lichter {state}", matched.len())
-            })
+        Command::Light { target, on } | Command::LightAuthorized { target, on } => {
+            let authorized = matches!(command, Command::LightAuthorized { .. });
+            let message = crate::lights::run(settings, target, *on, authorized, &|devices, on| {
+                bridge::shelly(app, devices, on)
+            })?;
+            ok(message)
         }
         Command::SwitchWindow(_)
         | Command::NextWindow
         | Command::Keys { .. }
-        | Command::CustomKeys(_)
-        | Command::Scroll { .. }
-        | Command::Search { .. }
+        | Command::DeleteWords(_)
         | Command::ClearText
+        | Command::CustomKeys(_)
         | Command::StartMenu
         | Command::StartSearch(_)
         | Command::AlarmDeleteAll
@@ -228,4 +224,26 @@ fn media(app: &AppHandle, command: &Command, action: &str) -> Result<String, Str
 fn volume(app: &AppHandle, command: &Command, direction: &str) -> Result<String, String> {
     bridge::act(app, "volume", json!({ "direction": direction }))?;
     Ok(command.describe(None))
+}
+
+/// Führt eine Textaktion im Eingabefeld mit Fokus aus.
+fn text_action(app: &AppHandle, action: TextAction) -> Result<(), String> {
+    let name = match action {
+        TextAction::Copy => Some("copy"),
+        TextAction::Cut => Some("cut"),
+        TextAction::Paste => Some("paste"),
+        TextAction::Enter => Some("enter"),
+        _ => None,
+    };
+    if let Some(name) = name {
+        return bridge::act(app, "fieldAction", json!({ "action": name }));
+    }
+    let state = bridge::field_state(app)?;
+    let edit = murmel_logic::edit_text(action, &state.text, state.start, state.end)
+        .ok_or_else(|| "Das geht in diesem Feld nicht".to_string())?;
+    bridge::set_field(app, &edit.text, edit.start, edit.end)?;
+    // Android übernimmt Text und Auswahl asynchron. Folgt gleich der nächste Befehl („alles
+    // markieren und Backspace“), muss er die neue Auswahl schon sehen.
+    std::thread::sleep(std::time::Duration::from_millis(250));
+    Ok(())
 }

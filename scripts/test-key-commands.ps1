@@ -121,6 +121,11 @@ try {
   Report ((Get-Log) -contains "KEY:Back C=1 S=0 A=0") "Wort löschen sendet Strg+Rücktaste" $out
   Stop-KeyWindow
 
+  $out = Run-Case "die letzten zwei Wörter löschen"
+  $backs = @(Get-Log | Where-Object { $_ -eq "KEY:Back C=1 S=0 A=0" }).Count
+  Report ($backs -eq 2) "die letzten zwei Wörter löschen sendet zweimal Strg+Rücktaste" $out
+  Stop-KeyWindow
+
   $out = Run-Case "nächstes Feld"
   Report ((Get-Log) -contains "KEY:Tab C=0 S=0 A=0") "nächstes Feld sendet Tab" $out
   Stop-KeyWindow

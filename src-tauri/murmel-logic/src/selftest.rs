@@ -36,6 +36,12 @@ pub struct Request {
     /// Eigene Verknüpfungen nur für diesen Test (werden nicht gespeichert).
     #[serde(default)]
     pub links: Vec<LinkSpec>,
+    /// Kasa-Steckdosen nur für diesen Test (werden nicht gespeichert).
+    #[serde(default)]
+    pub kasas: Vec<KasaSpec>,
+    /// Autorisierungswort für Steckdosen nur für diesen Test.
+    #[serde(default)]
+    pub kasa_auth: Option<String>,
     /// Klingeln nur für diesen Test (Wiederholungen und Pause), damit Tests schnell bleiben.
     #[serde(default)]
     pub ring: Option<RingSpec>,
@@ -83,6 +89,14 @@ pub struct FeedbackSpec {
     /// `off`, `tones` oder `voice`.
     #[serde(default)]
     pub mode: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct KasaSpec {
+    pub name: String,
+    pub mac: String,
+    #[serde(default)]
+    pub ip: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -151,6 +165,21 @@ mod tests {
         assert_eq!(t.model_id, "a/b.gguf");
         assert_eq!(t.wav, "C:\\x.wav");
         assert_eq!(t.device.as_deref(), Some("cpu"));
+    }
+
+    #[test]
+    fn kasas_can_be_given_for_the_test() {
+        let r = parse_request(r#"{"command":"Lampe an","kasas":[{"name":"Lampe","mac":"AA:BB:CC:DD:EE:FF"},{"name":"Fest","mac":"11:22:33:44:55:66","ip":"192.168.0.9"}]}"#).unwrap();
+        assert_eq!(r.kasas.len(), 2);
+        assert_eq!(r.kasas[0].ip, "");
+        assert_eq!(r.kasas[1].ip, "192.168.0.9");
+    }
+
+    #[test]
+    fn the_socket_authorization_phrase_can_be_given_for_the_test() {
+        let r = parse_request(r#"{"command":"x","kasa_auth":"Ebene 10 Autorisation"}"#).unwrap();
+        assert_eq!(r.kasa_auth.as_deref(), Some("Ebene 10 Autorisation"));
+        assert_eq!(parse_request(r#"{"command":"x"}"#).unwrap().kasa_auth, None);
     }
 
     #[test]

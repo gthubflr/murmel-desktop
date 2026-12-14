@@ -4,7 +4,7 @@
 //! Anmeldung) liegen in `murmel-logic`.
 
 use crate::murmel_settings::MurmelSettings;
-use murmel_logic::{digest_header, match_devices, parse_status, switch_path};
+use murmel_logic::{digest_header, parse_status, switch_path};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{IpAddr, TcpStream, ToSocketAddrs};
@@ -167,35 +167,7 @@ pub fn switch(devices: &[(String, String)], on: bool) -> Vec<String> {
         .collect()
 }
 
-/// Befehl „Licht an/aus“: passende Lichter wählen, schalten und das Ergebnis beschreiben.
-pub fn run_light(settings: &MurmelSettings, target: &str, on: bool) -> Result<String, String> {
-    let names: Vec<String> = settings.shellys.iter().map(|d| d.name.clone()).collect();
-    let matched = match_devices(target, &names);
-    if matched.is_empty() {
-        return Err(if names.is_empty() {
-            "Keine Lichter eingetragen".to_string()
-        } else {
-            format!("Welches Licht? (gehört: {target})")
-        });
-    }
-    let devices: Vec<(String, String)> = matched
-        .iter()
-        .map(|&i| (settings.shellys[i].id.clone(), settings.shellys[i].password.clone()))
-        .collect();
-    let failed = switch(&devices, on);
-    if !failed.is_empty() {
-        let unreachable: Vec<&str> = matched
-            .iter()
-            .map(|&i| &settings.shellys[i])
-            .filter(|d| failed.contains(&d.id))
-            .map(|d| d.name.as_str())
-            .collect();
-        return Err(format!("{} nicht erreichbar", unreachable.join(", ")));
-    }
-    let state = if on { "an" } else { "aus" };
-    Ok(if matched.len() == 1 {
-        format!("{} {state}", names[matched[0]])
-    } else {
-        format!("{} Lichter {state}", matched.len())
-    })
+/// Befehl „Licht an/aus“ (Shelly-Lichter und Kasa-Steckdosen).
+pub fn run_light(settings: &MurmelSettings, target: &str, on: bool, authorized: bool) -> Result<String, String> {
+    crate::lights::run(settings, target, on, authorized, &|devices, on| Ok(switch(devices, on)))
 }
