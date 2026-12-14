@@ -57,10 +57,13 @@ fn apply(app: &AppHandle, json: &str) -> Result<ImportResult, String> {
     }
     // Fehlt ein Feld in der Sicherung (z. B. Verknüpfungen aus einer Android-Sicherung), bleibt der
     // bisherige Wert erhalten, statt vom Standard überschrieben zu werden.
-    let missing = murmel_logic::missing_keys(json, "murmel", &["links"]);
+    let missing = murmel_logic::missing_keys(json, "murmel", &["links", "key_links"]);
     let mut incoming = backup.murmel;
     if missing.iter().any(|k| k == "links") {
         incoming.links = murmel_settings::current().links;
+    }
+    if missing.iter().any(|k| k == "key_links") {
+        incoming.key_links = murmel_settings::current().key_links;
     }
     let settings = murmel_settings::set_murmel_settings(app.clone(), incoming)?;
     let note = if backup.model.is_empty() {

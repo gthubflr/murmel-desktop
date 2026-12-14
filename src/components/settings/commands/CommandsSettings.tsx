@@ -72,6 +72,11 @@ export const CommandsSettings: React.FC = () => {
       links: settings.links.map((l, i) => (i === index ? { ...l, ...patch } : l)),
     });
 
+  const updateKeyLink = (index: number, patch: Partial<LinkEntry>) =>
+    edit({
+      key_links: settings.key_links.map((l, i) => (i === index ? { ...l, ...patch } : l)),
+    });
+
   const updateLight = (index: number, patch: Partial<ShellyDevice>) =>
     edit({
       shellys: settings.shellys.map((d, i) =>
@@ -261,6 +266,51 @@ export const CommandsSettings: React.FC = () => {
                 }
               >
                 {t("settings.commands.links.add")}
+              </Button>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup
+            title={t("settings.commands.keyLinks.title")}
+            description={t("settings.commands.keyLinks.description")}
+          >
+            {settings.key_links.map((link, index) => (
+              <div key={index} className="flex gap-2 items-center px-4 py-2">
+                <Field
+                  value={link.name}
+                  placeholder={t("settings.commands.keyLinks.name")}
+                  onChange={(name) => updateKeyLink(index, { name })}
+                  onBlur={() => void save()}
+                  className="w-40"
+                />
+                <Field
+                  value={link.target}
+                  placeholder={t("settings.commands.keyLinks.keys")}
+                  onChange={(target) => updateKeyLink(index, { target })}
+                  onBlur={() => void save()}
+                />
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
+                  onClick={() =>
+                    void change({
+                      key_links: settings.key_links.filter((_, i) => i !== index),
+                    })
+                  }
+                >
+                  {t("settings.commands.remove")}
+                </Button>
+              </div>
+            ))}
+            <div className="px-4 py-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  edit({ key_links: [...settings.key_links, { name: "", target: "" }] })
+                }
+              >
+                {t("settings.commands.keyLinks.add")}
               </Button>
             </div>
           </SettingsGroup>

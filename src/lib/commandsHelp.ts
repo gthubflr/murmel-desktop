@@ -34,6 +34,46 @@ export const COMMANDS: CommandHelp[] = [
     what: "Schickt dem vorderen Fenster eine Schließen-Anfrage (die App fragt selbst nach ungespeicherten Daten). Mit Namen nur, wenn diese App vorn ist. Desktop, Taskleiste und Murmel selbst bleiben unberührt, der Taskmanager wird nur minimiert.",
   },
   {
+    group: "Tasten",
+    say: ["Enter", "bestätigen", "Escape", "abbrechen"],
+    what: "Sendet die Taste an das vordere Fenster.",
+  },
+  {
+    group: "Tasten",
+    say: ["kopieren", "einfügen", "ausschneiden", "alles markieren", "rückgängig", "speichern"],
+    what: "Strg+C, Strg+V, Strg+X, Strg+A, Strg+Z, Strg+S im vorderen Fenster.",
+  },
+  {
+    group: "Tasten",
+    say: ["Strg C", "Strg Umschalt T", "Alt Pfeil links", "drücke F5"],
+    what: "Beliebige Kombination aus Strg, Umschalt, Alt und einer Taste. Alt+F4 sendet Murmel nicht, die Windows-Taste gibt es nicht.",
+  },
+  {
+    group: "Tasten",
+    say: ["nächster Tab", "vorheriger Tab", "Tab drei", "neuer Tab", "Tab schließen"],
+    what: "Wechselt die Tabs im Browser (Strg+Tab, Strg+Umschalt+Tab, Strg+3, Strg+T, Strg+W).",
+  },
+  {
+    group: "Tasten",
+    say: ["Pfeil runter", "Seite runter", "Seite hoch", "zur Adressleiste", "Seite neu laden"],
+    what: "Pfeiltasten, Bild-hoch/-runter, Strg+L und F5.",
+  },
+  {
+    group: "Tasten",
+    say: ["drücke Equalizer"],
+    what: "Sendet ein eigenes Tastenkürzel (Einstellungen, Sprachbefehle, Eigene Tastenkürzel), z. B. Strg+E für ein Programm, das Murmel sonst nicht kennt.",
+  },
+  {
+    group: "Scrollen",
+    say: ["scrolle nach unten", "scrolle nach oben", "scrolle etwas nach unten", "scrolle weit nach unten", "scrolle ganz nach oben"],
+    what: "Dreht das Mausrad. Es scrollt das Fenster, über dem der Mauszeiger steht.",
+  },
+  {
+    group: "Web",
+    say: ["suche in Firefox nach Wetter Berlin", "suche nach Katzen"],
+    what: "Holt den Browser nach vorn, springt in die Adressleiste, tippt den Suchbegriff und drückt Enter (mit deiner Standardsuche). Der Suchbegriff geht bis zum Satzende. Läuft der Browser nicht, öffnet Murmel eine Google-Suche.",
+  },
+  {
     group: "System",
     say: ["zur Startseite", "Startbildschirm"],
     what: "Zeigt den Desktop (Win+D).",

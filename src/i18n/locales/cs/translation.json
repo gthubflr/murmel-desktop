@@ -966,6 +966,13 @@
         "password": "Password (empty = none)",
         "add": "Add light",
         "passwordNote": "A password is only needed if you turned on authentication on the Shelly. The user is admin. It is stored in plain text in the app's data folder."
+      },
+      "keyLinks": {
+        "title": "Own key shortcuts",
+        "description": "Say \"press <name>\" to send a key combination to the front window, for example Equalizer = Ctrl+E. Alt+F4 and the Windows key are not available.",
+        "name": "Name (as spoken)",
+        "keys": "Keys, e.g. Ctrl+E",
+        "add": "Add shortcut"
       }
     },
     "backup": {

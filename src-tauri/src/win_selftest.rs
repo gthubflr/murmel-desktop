@@ -42,6 +42,19 @@ pub fn spawn_if_requested(app: &AppHandle) {
             .collect();
         crate::murmel_settings::override_current(settings);
     }
+    // Eigene Tastenkürzel für den Test (nur im Speicher).
+    if !request.key_links.is_empty() {
+        let mut settings = crate::murmel_settings::current();
+        settings.key_links = request
+            .key_links
+            .iter()
+            .map(|l| crate::murmel_settings::LinkEntry {
+                name: l.name.clone(),
+                target: l.target.clone(),
+            })
+            .collect();
+        crate::murmel_settings::override_current(settings);
+    }
     // Lichter für den Test (nur im Speicher).
     if !request.shellys.is_empty() {
         let mut settings = crate::murmel_settings::current();

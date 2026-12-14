@@ -64,6 +64,8 @@ fn default_shellys() -> Vec<ShellyDevice> {
 pub struct MurmelSettings {
     /// Eigene Verknüpfungen (Windows): „öffne Arbeit“ startet das Ziel.
     pub links: Vec<LinkEntry>,
+    /// Eigene Tastenkürzel (Windows): `name` wie gesprochen, `target` z. B. „Strg+E“.
+    pub key_links: Vec<LinkEntry>,
     /// Uhr-App für Timer und Wecker (Paketname); leer = Android entscheidet bzw. fragt.
     pub clock_app: String,
     /// Lichter, die per Sprachbefehl geschaltet werden.
@@ -96,6 +98,7 @@ impl Default for MurmelSettings {
     fn default() -> Self {
         Self {
             links: Vec::new(),
+            key_links: Vec::new(),
             clock_app: String::new(),
             shellys: default_shellys(),
             auto_stop: false,
@@ -138,6 +141,14 @@ impl MurmelSettings {
             link.target = link.target.trim().to_string();
         }
         self.links.retain(|l| !l.name.is_empty() && !l.target.is_empty());
+        for link in &mut self.key_links {
+            link.name = link.name.trim().to_string();
+            link.target = link.target.trim().to_string();
+        }
+        // Ob die Kombination lesbar ist, zeigt die Oberfläche; beim Senden werden unlesbare und
+        // gesperrte (Alt+F4) abgelehnt.
+        self.key_links.retain(|l| !l.name.is_empty() && !l.target.is_empty());
+        self.key_links.truncate(100);
         self.links.truncate(100);
         let keyword: String = self.keyword.trim().chars().take(30).collect();
         self.keyword = if keyword.is_empty() {

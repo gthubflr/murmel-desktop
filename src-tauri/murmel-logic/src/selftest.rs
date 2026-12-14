@@ -36,6 +36,9 @@ pub struct Request {
     /// Eigene Verknüpfungen nur für diesen Test (werden nicht gespeichert).
     #[serde(default)]
     pub links: Vec<LinkSpec>,
+    /// Eigene Tastenkürzel nur für diesen Test (werden nicht gespeichert).
+    #[serde(default)]
+    pub key_links: Vec<LinkSpec>,
     /// Rückmeldung (Blase, Ton, Stimme) direkt auslösen.
     #[serde(default)]
     pub feedback: Option<FeedbackSpec>,
@@ -139,6 +142,14 @@ mod tests {
         assert_eq!(t.model_id, "a/b.gguf");
         assert_eq!(t.wav, "C:\\x.wav");
         assert_eq!(t.device.as_deref(), Some("cpu"));
+    }
+
+    #[test]
+    fn key_links_can_be_given_for_the_test() {
+        let r = parse_request(r#"{"command":"drücke Equalizer","key_links":[{"name":"Equalizer","target":"Strg+E"}]}"#)
+            .unwrap();
+        assert_eq!(r.key_links[0].target, "Strg+E");
+        assert!(parse_request(r#"{"command":"x"}"#).unwrap().key_links.is_empty());
     }
 
     #[test]

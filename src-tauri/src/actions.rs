@@ -545,6 +545,11 @@ impl ShortcutAction for TranscribeAction {
             return;
         }
         crate::voice_commands::set_command_mode(self.command_mode);
+        // Im Befehlsmodus färbt sich die Aufnahmeanzeige blau (Murmel).
+        {
+            use tauri::Emitter as _;
+            let _ = app.emit("overlay-command-mode", self.command_mode);
+        }
 
         // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();

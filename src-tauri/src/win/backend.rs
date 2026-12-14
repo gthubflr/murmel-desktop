@@ -6,7 +6,7 @@ use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
 use murmel_logic::{
     browser_command, close_target, pick_launch, pick_window, settings_uri, supported_on_windows,
-    CloseDecision, Command, LaunchEntry,
+    CloseDecision, Command, Key, KeyCombo, LaunchEntry, ScrollAmount,
 };
 use std::time::Duration;
 use tauri::AppHandle;
@@ -46,6 +46,46 @@ fn power_dialog() -> Result<(), String> {
         return Err("Der Desktop ist nicht vorn, Herunterfahren nicht geöffnet".into());
     }
     keys::alt_f4()
+}
+
+/// Das eigene Tastenkürzel zu einem gesprochenen Namen (Einstellungen → Sprachbefehle).
+fn custom_keys(settings: &MurmelSettings, spoken: &str) -> Option<KeyCombo> {
+    let names: Vec<String> = settings.key_links.iter().map(|l| l.name.clone()).collect();
+    let index = murmel_logic::best_app_match(spoken, &names)?;
+    murmel_logic::parse_combo(&settings.key_links[index].target)
+}
+
+/// Sucht im Browser: Fenster nach vorn, Adressleiste (Strg+L), Suchbegriff tippen, Enter.
+/// Läuft der Browser nicht, öffnet Murmel eine Suchadresse.
+fn search(query: &str, browser: Option<&str>) -> Result<(), String> {
+    const BROWSER_PROCESSES: &[&str] = &["firefox.exe", "chrome.exe", "msedge.exe", "brave.exe", "opera.exe", "vivaldi.exe"];
+    let list = fenster::list_windows();
+    let target = match browser {
+        Some(name) => pick_window(name, &list).map(|i| list[i].hwnd),
+        None => fenster::foreground()
+            .filter(|w| BROWSER_PROCESSES.contains(&w.process.to_lowercase().as_str()))
+            .map(|w| w.hwnd),
+    };
+    let Some(hwnd) = target else {
+        let url = murmel_logic::search_url(query);
+        return match browser {
+            None => launch::open(&url, None),
+            Some(name) => {
+                let program = browser_command(name).ok_or_else(|| format!("Browser „{name}“ nicht bekannt"))?;
+                launch::open(program, Some(&url))
+            }
+        };
+    };
+    fenster::bring_to_front(hwnd)?;
+    std::thread::sleep(Duration::from_millis(350));
+    if fenster::foreground().map(|w| w.hwnd) != Some(hwnd) {
+        return Err("Das Browserfenster ließ sich nicht nach vorn holen".to_string());
+    }
+    keys::send_combo(&KeyCombo::ctrl(Key::Letter('l')))?;
+    std::thread::sleep(Duration::from_millis(200));
+    keys::type_text(query)?;
+    std::thread::sleep(Duration::from_millis(150));
+    keys::send_combo(&KeyCombo::key(Key::Enter))
 }
 
 fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<String, String> {
@@ -131,6 +171,37 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
                     done("Fenster minimiert".to_string())
                 }
             }
+        }
+        Command::Keys { combo, label } => {
+            keys::send_combo(combo)?;
+            done(label.clone())
+        }
+        Command::CustomKeys(name) => {
+            let combo = custom_keys(settings, name)
+                .ok_or_else(|| format!("Kein Tastenkürzel „{name}“"))?;
+            keys::send_combo(&combo)?;
+            done(name.clone())
+        }
+        Command::Scroll { down, amount } => {
+            match amount {
+                ScrollAmount::Edge => {
+                    let key = if *down { Key::End } else { Key::Home };
+                    keys::send_combo(&KeyCombo::ctrl(key))?;
+                }
+                ScrollAmount::Small => keys::scroll(*down, 2)?,
+                ScrollAmount::Normal => keys::scroll(*down, 5)?,
+                ScrollAmount::Large => keys::scroll(*down, 12)?,
+            }
+            done(command.describe(None))
+        }
+        Command::Search { query, browser } => {
+            search(query, browser.as_deref())?;
+            done(command.describe(None))
+        }
+        Command::OpenApp(name) if custom_keys(settings, name).is_some() => {
+            let combo = custom_keys(settings, name).unwrap_or(KeyCombo::key(Key::Enter));
+            keys::send_combo(&combo)?;
+            done(name.clone())
         }
         Command::OpenApp(name) => {
             let links: Vec<LaunchEntry> = settings

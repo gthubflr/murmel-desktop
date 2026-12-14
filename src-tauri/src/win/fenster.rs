@@ -119,6 +119,10 @@ pub fn bring_to_front(hwnd: isize) -> Result<(), String> {
     unsafe {
         if IsIconic(target).as_bool() {
             let _ = ShowWindow(target, SW_RESTORE);
+        } else if GetForegroundWindow() == target {
+            // Schon vorn: kein Alt-Tipp, er würde dieses Fenster in den Menümodus setzen und die
+            // nächste Taste verschlucken (Firefox blendet die Menüleiste ein).
+            return Ok(());
         }
         // Windows lässt nur das Fenster nach vorn, dessen Prozess zuletzt Eingaben bekam.
         // Ein Alt-Tipp bringt uns in diese Lage.

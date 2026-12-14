@@ -77,8 +77,29 @@ pub fn browser_command(spoken: &str) -> Option<&'static str> {
     best_app_match(spoken, &names).map(|i| BROWSERS[i].1)
 }
 
+/// Suchadresse für einen Browser, der nicht schon läuft (Google; sonst gibt es die Suche über die
+/// Adressleiste mit der eigenen Standardsuchmaschine).
+pub fn search_url(query: &str) -> String {
+    let mut out = String::from("https://www.google.com/search?q=");
+    for byte in query.trim().bytes() {
+        match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(byte as char),
+            b' ' => out.push('+'),
+            other => out.push_str(&format!("%{other:02X}")),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn search_url_encodes_umlauts_and_specials() {
+        assert_eq!(super::search_url("Wetter Berlin"), "https://www.google.com/search?q=Wetter+Berlin");
+        assert_eq!(super::search_url("Äpfel & Birnen"), "https://www.google.com/search?q=%C3%84pfel+%26+Birnen");
+        assert_eq!(super::search_url("  a "), "https://www.google.com/search?q=a");
+    }
+
     use super::*;
 
     fn entry(label: &str, target: &str) -> LaunchEntry {

@@ -60,7 +60,28 @@ pub enum Command {
     SwitchWindow(String),
     /// Zum nächsten Fenster wechseln (nur Windows, wie Alt+Tab).
     NextWindow,
+    /// Eine Taste oder Tastenkombination an das vordere Fenster senden (nur Windows).
+    Keys { combo: KeyCombo, label: String },
+    /// Ein selbst angelegtes Tastenkürzel (Name wie gesprochen, nur Windows).
+    CustomKeys(String),
+    /// Das Fenster unter dem Mauszeiger scrollen (nur Windows).
+    Scroll { down: bool, amount: ScrollAmount },
+    /// Im Browser suchen (nur Windows): Adressleiste, Suchbegriff, Enter. `browser`: Name wie
+    /// gesprochen, `None` = der gerade vordere Browser oder der Standardbrowser.
+    Search { query: String, browser: Option<String> },
 }
+
+/// Wie weit gescrollt wird.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScrollAmount {
+    Small,
+    Normal,
+    Large,
+    /// Ganz nach oben oder unten.
+    Edge,
+}
+
+use crate::keycombo::{combo_from_words, is_modifier_word, key_from_word, Key, KeyCombo};
 
 /// Gibt es den Befehl unter Windows? (Taschenlampe nicht.)
 pub fn supported_on_windows(command: &Command) -> bool {
@@ -69,7 +90,15 @@ pub fn supported_on_windows(command: &Command) -> bool {
 
 /// Gibt es den Befehl unter Android? (Fensterwechsel nicht.)
 pub fn supported_on_android(command: &Command) -> bool {
-    !matches!(command, Command::SwitchWindow(_) | Command::NextWindow)
+    !matches!(
+        command,
+        Command::SwitchWindow(_)
+            | Command::NextWindow
+            | Command::Keys { .. }
+            | Command::CustomKeys(_)
+            | Command::Scroll { .. }
+            | Command::Search { .. }
+    )
 }
 
 impl Command {
@@ -95,6 +124,13 @@ impl Command {
             Command::PowerMenu => "Ausschaltmenü".into(),
             Command::SwitchWindow(name) => format!("Wechsle zu {name}"),
             Command::NextWindow => "Nächstes Fenster".into(),
+            Command::Keys { label, .. } => label.clone(),
+            Command::CustomKeys(name) => name.clone(),
+            Command::Scroll { down: true, amount: ScrollAmount::Edge } => "Ganz nach unten".into(),
+            Command::Scroll { down: false, amount: ScrollAmount::Edge } => "Ganz nach oben".into(),
+            Command::Scroll { down: true, .. } => "Nach unten".into(),
+            Command::Scroll { down: false, .. } => "Nach oben".into(),
+            Command::Search { query, .. } => format!("Suche: {query}"),
             Command::TimerResume => "Timer läuft weiter".into(),
             Command::TimerDeleteAll => "Alle Timer gelöscht".into(),
             Command::Light { on: true, .. } => "Licht an".into(),
@@ -243,6 +279,19 @@ pub fn strip_keyword(text: &str, keywords: &[String]) -> Option<String> {
 
 /// Zerlegt einen Satz (ohne Schlüsselwort) an „und“ / „dann“ in einzelne Befehle.
 pub fn parse_commands(text: &str) -> Parsed {
+    // Die Suche nimmt den Rest des Satzes als Suchbegriff mit (ein „und“ darin trennt nicht)
+    // und behält Groß-/Kleinschreibung und Umlaute: deshalb aus dem Originaltext gelesen.
+    let words: Vec<&str> = text.split_whitespace().collect();
+    for (i, word) in words.iter().enumerate() {
+        let starts_segment = i == 0 || matches!(normalize(words[i - 1]).trim(), "und" | "dann" | "danach");
+        if starts_segment && matches!(normalize(word).trim(), "suche" | "suchen" | "such") {
+            if let Some(search) = parse_search(&words[i..]) {
+                let mut parsed = parse_commands(&words[..i].join(" "));
+                parsed.commands.push(search);
+                return parsed;
+            }
+        }
+    }
     let normalized = normalize(text);
     let mut parsed = Parsed::default();
     let mut segment: Vec<&str> = Vec::new();
@@ -420,7 +469,7 @@ const APP_SIMILARITY: f32 = 0.72;
 
 /// Kleinschreibung, Umlaute als ae/oe/ue/ss, Satzzeichen weg. Uhrzeiten wie „7:30“
 /// werden zu „7 uhr 30“.
-fn normalize(text: &str) -> String {
+pub(crate) fn normalize(text: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len());
     for (i, &c) in chars.iter().enumerate() {
@@ -542,6 +591,9 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
             None => Command::Alarm { hour, minute },
         });
     }
+    if let Some(command) = key_command(tokens) {
+        return Some(command);
+    }
     if let Some((url, app)) = open_url(tokens) {
         return Some(Command::OpenUrl { url, app });
     }
@@ -611,6 +663,183 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
         return Some(light);
     }
     open_app_name(tokens).map(Command::OpenApp)
+}
+
+const BROWSERS: &[&str] = &["firefox", "chrome", "edge", "brave", "opera", "vivaldi"];
+
+/// „suche in Firefox nach Wetter“ aus den Originalwörtern (ab „suche“ bis zum Satzende).
+fn parse_search(words: &[&str]) -> Option<Command> {
+    const GLUE: &[&str] = &["in", "im", "bei", "mit", "auf", "ueber", "per", "den", "die", "das", "dem", "bitte", "mal", "browser"];
+    const GENERIC: &[&str] = &["internet", "web", "netz", "google"];
+    let rest = &words[1..];
+    let nach = rest.iter().position(|w| normalize(w).trim() == "nach");
+    let (browser_words, query_words): (&[&str], &[&str]) = match nach {
+        Some(n) => (&rest[..n], &rest[n + 1..]),
+        None => (&[], rest),
+    };
+    let browser: Vec<String> = browser_words
+        .iter()
+        .map(|w| normalize(w).trim().to_string())
+        .filter(|w| !w.is_empty() && !GLUE.contains(&w.as_str()))
+        .collect();
+    if browser.len() > 3 {
+        return None;
+    }
+    let mut browser = (!browser.is_empty() && !GENERIC.contains(&browser.join(" ").as_str()))
+        .then(|| browser.join(" "));
+    let mut query: Vec<&str> = query_words.to_vec();
+    // „suche nach Katzen in Firefox“: der Browser am Ende gehört nicht zum Suchbegriff.
+    if browser.is_none() && query.len() >= 3 {
+        let (prep, name) = (normalize(query[query.len() - 2]), normalize(query[query.len() - 1]));
+        if matches!(prep.trim(), "in" | "im" | "bei") && BROWSERS.contains(&name.trim()) {
+            browser = Some(name.trim().to_string());
+            query.truncate(query.len() - 2);
+        }
+    }
+    let query = query
+        .join(" ")
+        .trim_matches(|c: char| ".,!?;:\"'„“”‚‘’".contains(c) || c.is_whitespace())
+        .to_string();
+    (!query.is_empty()).then_some(Command::Search { query, browser })
+}
+
+/// Tasten („Enter“, „kopieren“, „Strg C“, „nächster Tab“), Scrollen und „drücke Name“.
+fn key_command(tokens: &[&str]) -> Option<Command> {
+    const PRESS: &[&str] = &["druecke", "druecken", "sende", "senden", "taste"];
+    let pressing = tokens.iter().any(|t| matches!(*t, "druecke" | "druecken" | "sende" | "senden"));
+    let words: Vec<&str> = tokens
+        .iter()
+        .copied()
+        .filter(|t| !FILLERS.contains(t) && !PRESS.contains(t))
+        .collect();
+    let keys = |combo: KeyCombo, label: &str| Some(Command::Keys { combo, label: label.to_string() });
+
+    // Scrollen: „scrolle nach unten“, „ganz nach oben scrollen“.
+    if has_prefix(tokens, "scroll") {
+        let up = has(tokens, &["hoch", "oben", "rauf", "aufwaerts", "zurueck"]);
+        let amount = if has(tokens, &["ganz"]) {
+            ScrollAmount::Edge
+        } else if has(tokens, &["viel", "weit", "mehr", "weiter"]) && !has(tokens, &["etwas"]) {
+            ScrollAmount::Large
+        } else if has(tokens, &["etwas", "bisschen", "kurz", "wenig", "leicht"]) {
+            ScrollAmount::Small
+        } else {
+            ScrollAmount::Normal
+        };
+        return Some(Command::Scroll { down: !up, amount });
+    }
+
+    // Tabs im Browser.
+    if has(tokens, &["tab", "reiter"]) {
+        if has(tokens, &["taste"]) {
+            return keys(KeyCombo::key(Key::Tab), "Tab");
+        }
+        let number = words.iter().find_map(|t| match *t {
+            "eins" | "1" => Some(1),
+            "zwei" | "2" => Some(2),
+            "drei" | "3" => Some(3),
+            "vier" | "4" => Some(4),
+            "fuenf" | "5" => Some(5),
+            "sechs" | "6" => Some(6),
+            "sieben" | "7" => Some(7),
+            "acht" | "8" => Some(8),
+            "neun" | "9" => Some(9),
+            _ => None,
+        });
+        if let Some(n) = number {
+            return keys(KeyCombo::ctrl(Key::Digit(n)), &format!("Tab {n}"));
+        }
+        if has(tokens, &["naechster", "naechsten", "naechste", "naechstes", "weiter", "rechts"]) {
+            return keys(KeyCombo::ctrl(Key::Tab), "Nächster Tab");
+        }
+        if has(tokens, &["vorheriger", "vorherigen", "vorherige", "voriger", "vorigen", "vorige", "zurueck", "links"]) {
+            return keys(KeyCombo::new(true, true, false, Key::Tab), "Vorheriger Tab");
+        }
+        if has_prefix(tokens, "schliess") {
+            return keys(KeyCombo::ctrl(Key::Letter('w')), "Tab schließen");
+        }
+        if has_prefix(tokens, "neu") || has_prefix(tokens, "oeffn") {
+            return keys(KeyCombo::ctrl(Key::Letter('t')), "Neuer Tab");
+        }
+        return None;
+    }
+
+    if has(tokens, &["adressleiste", "adresszeile", "adressfeld"]) {
+        return keys(KeyCombo::ctrl(Key::Letter('l')), "Adressleiste");
+    }
+    if has(tokens, &["aktualisieren"]) || (has(tokens, &["laden"]) && has_prefix(tokens, "neu")) {
+        return keys(KeyCombo::key(Key::F(5)), "Seite neu laden");
+    }
+    if has(tokens, &["seite"]) {
+        if has(tokens, &["runter", "unten", "ab"]) {
+            return keys(KeyCombo::key(Key::PageDown), "Seite runter");
+        }
+        if has(tokens, &["hoch", "oben", "rauf", "auf"]) {
+            return keys(KeyCombo::key(Key::PageUp), "Seite hoch");
+        }
+    }
+    if has(tokens, &["pfeil"]) && !words.first().is_some_and(|w| is_modifier_word(w)) {
+        let arrow = words.iter().find_map(|t| match *t {
+            "hoch" | "rauf" | "oben" => Some((Key::Up, "Pfeil hoch")),
+            "runter" | "unten" => Some((Key::Down, "Pfeil runter")),
+            "links" => Some((Key::Left, "Pfeil links")),
+            "rechts" => Some((Key::Right, "Pfeil rechts")),
+            _ => None,
+        });
+        if let Some((key, label)) = arrow {
+            return keys(KeyCombo::key(key), label);
+        }
+    }
+
+    // Feste Wendungen (ohne Füllwörter genau diese Wörter).
+    const PHRASES: &[(&[&str], KeyCombo, &str)] = &[
+        (&["enter"], KeyCombo::key(Key::Enter), "Enter"),
+        (&["eingabe"], KeyCombo::key(Key::Enter), "Enter"),
+        (&["eingabetaste"], KeyCombo::key(Key::Enter), "Enter"),
+        (&["bestaetigen"], KeyCombo::key(Key::Enter), "Enter"),
+        (&["escape"], KeyCombo::key(Key::Escape), "Esc"),
+        (&["esc"], KeyCombo::key(Key::Escape), "Esc"),
+        (&["abbrechen"], KeyCombo::key(Key::Escape), "Esc"),
+        (&["abbruch"], KeyCombo::key(Key::Escape), "Esc"),
+        (&["kopieren"], KeyCombo::ctrl(Key::Letter('c')), "Kopieren"),
+        (&["kopiere"], KeyCombo::ctrl(Key::Letter('c')), "Kopieren"),
+        (&["einfuegen"], KeyCombo::ctrl(Key::Letter('v')), "Einfügen"),
+        (&["fuege", "ein"], KeyCombo::ctrl(Key::Letter('v')), "Einfügen"),
+        (&["ausschneiden"], KeyCombo::ctrl(Key::Letter('x')), "Ausschneiden"),
+        (&["schneide", "aus"], KeyCombo::ctrl(Key::Letter('x')), "Ausschneiden"),
+        (&["alles", "markieren"], KeyCombo::ctrl(Key::Letter('a')), "Alles markieren"),
+        (&["markiere", "alles"], KeyCombo::ctrl(Key::Letter('a')), "Alles markieren"),
+        (&["alles", "auswaehlen"], KeyCombo::ctrl(Key::Letter('a')), "Alles markieren"),
+        (&["waehle", "alles", "aus"], KeyCombo::ctrl(Key::Letter('a')), "Alles markieren"),
+        (&["rueckgaengig"], KeyCombo::ctrl(Key::Letter('z')), "Rückgängig"),
+        (&["mach", "rueckgaengig"], KeyCombo::ctrl(Key::Letter('z')), "Rückgängig"),
+        (&["wiederherstellen"], KeyCombo::ctrl(Key::Letter('y')), "Wiederherstellen"),
+        (&["speichern"], KeyCombo::ctrl(Key::Letter('s')), "Speichern"),
+    ];
+    for (phrase, combo, label) in PHRASES {
+        if words.as_slice() == *phrase {
+            return keys(*combo, label);
+        }
+    }
+
+    // Gesprochene Kombination: „Strg C“, „Strg Umschalt T“, „Alt Pfeil links“ (Zusatztaste zuerst).
+    if words.first().is_some_and(|w| is_modifier_word(w)) {
+        let spoken: Vec<&str> = words.iter().copied().filter(|w| *w != "pfeil").collect();
+        if let Some(combo) = combo_from_words(&spoken) {
+            return keys(combo, &combo.label());
+        }
+    }
+    // „drücke Enter“, „drücke F5“, sonst ein eigenes Tastenkürzel „drücke Equalizer“.
+    if pressing && !words.is_empty() {
+        if words.len() == 1 {
+            if let Some(key) = key_from_word(words[0]) {
+                let combo = KeyCombo::key(key);
+                return keys(combo, &combo.label());
+            }
+        }
+        return Some(Command::CustomKeys(words.join(" ")));
+    }
+    None
 }
 
 /// „Kellerlicht aus“, „schalte Flur an“: ein Ein-/Aus-Wort plus eine Bezeichnung.
@@ -789,6 +1018,107 @@ mod tests {
 
     fn cmds(text: &str) -> Vec<Command> {
         parse_commands(text).commands
+    }
+
+    fn key(text: &str) -> Option<(KeyCombo, String)> {
+        match cmds(text).as_slice() {
+            [Command::Keys { combo, label }] => Some((*combo, label.clone())),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn fixed_key_phrases() {
+        assert_eq!(key("Enter"), Some((KeyCombo::key(Key::Enter), "Enter".into())));
+        assert_eq!(key("bestätigen").unwrap().0, KeyCombo::key(Key::Enter));
+        assert_eq!(key("kopieren").unwrap().0, KeyCombo::ctrl(Key::Letter('c')));
+        assert_eq!(key("einfügen").unwrap().0, KeyCombo::ctrl(Key::Letter('v')));
+        assert_eq!(key("füge das ein").unwrap().0, KeyCombo::ctrl(Key::Letter('v')));
+        assert_eq!(key("ausschneiden").unwrap().0, KeyCombo::ctrl(Key::Letter('x')));
+        assert_eq!(key("alles markieren").unwrap().0, KeyCombo::ctrl(Key::Letter('a')));
+        assert_eq!(key("markiere alles").unwrap().0, KeyCombo::ctrl(Key::Letter('a')));
+        assert_eq!(key("rückgängig").unwrap().0, KeyCombo::ctrl(Key::Letter('z')));
+        assert_eq!(key("speichern").unwrap().0, KeyCombo::ctrl(Key::Letter('s')));
+        assert_eq!(key("Escape").unwrap().0, KeyCombo::key(Key::Escape));
+        assert_eq!(key("abbrechen").unwrap().0, KeyCombo::key(Key::Escape));
+        assert_eq!(key("Seite neu laden").unwrap().0, KeyCombo::key(Key::F(5)));
+        assert_eq!(key("zur Adressleiste").unwrap().0, KeyCombo::ctrl(Key::Letter('l')));
+    }
+
+    #[test]
+    fn tabs_and_arrows() {
+        assert_eq!(key("nächster Tab").unwrap().0, KeyCombo::ctrl(Key::Tab));
+        assert_eq!(key("nächster Reiter").unwrap().0, KeyCombo::ctrl(Key::Tab));
+        assert_eq!(key("vorheriger Tab").unwrap().0, KeyCombo::new(true, true, false, Key::Tab));
+        assert_eq!(key("Tab drei").unwrap().0, KeyCombo::ctrl(Key::Digit(3)));
+        assert_eq!(key("Tab 5").unwrap().0, KeyCombo::ctrl(Key::Digit(5)));
+        assert_eq!(key("neuer Tab").unwrap().0, KeyCombo::ctrl(Key::Letter('t')));
+        assert_eq!(key("Tab schließen").unwrap().0, KeyCombo::ctrl(Key::Letter('w')));
+        assert_eq!(key("Tab Taste").unwrap().0, KeyCombo::key(Key::Tab));
+        assert_eq!(key("Pfeil runter").unwrap().0, KeyCombo::key(Key::Down));
+        assert_eq!(key("Pfeil links").unwrap().0, KeyCombo::key(Key::Left));
+        assert_eq!(key("Seite runter").unwrap().0, KeyCombo::key(Key::PageDown));
+        assert_eq!(key("Seite hoch").unwrap().0, KeyCombo::key(Key::PageUp));
+    }
+
+    #[test]
+    fn spoken_combinations_and_press_verb() {
+        assert_eq!(key("Strg C"), Some((KeyCombo::ctrl(Key::Letter('c')), "Strg+C".into())));
+        assert_eq!(key("Strg+V").unwrap().0, KeyCombo::ctrl(Key::Letter('v')));
+        assert_eq!(key("Strg Umschalt T").unwrap().0, KeyCombo::new(true, true, false, Key::Letter('t')));
+        assert_eq!(key("Alt Pfeil links").unwrap().0, KeyCombo::new(false, false, true, Key::Left));
+        assert_eq!(key("drücke Enter").unwrap().0, KeyCombo::key(Key::Enter));
+        assert_eq!(key("drücke F5").unwrap().0, KeyCombo::key(Key::F(5)));
+        assert_eq!(cmds("drücke Equalizer"), vec![CustomKeys("equalizer".into())]);
+    }
+
+    #[test]
+    fn existing_words_keep_their_meaning() {
+        assert_eq!(cmds("nächstes Fenster"), vec![NextWindow]);
+        assert_eq!(cmds("nächstes Lied"), vec![MusicNext]);
+        assert_eq!(cmds("zurück"), vec![Back]);
+        assert_eq!(cmds("Timer abbrechen"), vec![TimerStop { delete: true }]);
+        assert_eq!(cmds("Firefox schließen"), vec![CloseApp(Some("firefox".into()))]);
+        assert_eq!(cmds("öffne Rechner"), vec![OpenApp("rechner".into())]);
+    }
+
+    #[test]
+    fn scrolling() {
+        assert_eq!(cmds("scrolle nach unten"), vec![Scroll { down: true, amount: ScrollAmount::Normal }]);
+        assert_eq!(cmds("scrolle nach oben"), vec![Scroll { down: false, amount: ScrollAmount::Normal }]);
+        assert_eq!(cmds("scroll runter"), vec![Scroll { down: true, amount: ScrollAmount::Normal }]);
+        assert_eq!(cmds("scrolle ganz nach oben"), vec![Scroll { down: false, amount: ScrollAmount::Edge }]);
+        assert_eq!(cmds("scrolle etwas nach unten"), vec![Scroll { down: true, amount: ScrollAmount::Small }]);
+        assert_eq!(cmds("scrolle weit nach unten"), vec![Scroll { down: true, amount: ScrollAmount::Large }]);
+        assert_eq!(cmds("scrolle"), vec![Scroll { down: true, amount: ScrollAmount::Normal }]);
+    }
+
+    fn search(query: &str, browser: Option<&str>) -> Command {
+        Search { query: query.into(), browser: browser.map(Into::into) }
+    }
+
+    #[test]
+    fn searching() {
+        assert_eq!(cmds("suche in Firefox nach Wetter in Berlin"), vec![search("Wetter in Berlin", Some("firefox"))]);
+        assert_eq!(cmds("Suche nach Äpfeln und Birnen"), vec![search("Äpfeln und Birnen", None)]);
+        assert_eq!(cmds("suche im Internet nach Katzen."), vec![search("Katzen", None)]);
+        assert_eq!(cmds("suche bei Chrome nach Größe von Hunden"), vec![search("Größe von Hunden", Some("chrome"))]);
+        assert_eq!(cmds("suche nach Katzen in Firefox"), vec![search("Katzen", Some("firefox"))]);
+        assert_eq!(
+            cmds("öffne Rechner und suche nach Katzen"),
+            vec![OpenApp("rechner".into()), search("Katzen", None)]
+        );
+        assert!(cmds("suche in Firefox nach").is_empty(), "ohne Suchbegriff kein Befehl");
+        assert_eq!(cmds("suche Wetter morgen"), vec![search("Wetter morgen", None)]);
+    }
+
+    #[test]
+    fn new_commands_are_windows_only() {
+        assert!(supported_on_windows(&search("x", None)));
+        assert!(!supported_on_android(&search("x", None)));
+        assert!(!supported_on_android(&Scroll { down: true, amount: ScrollAmount::Normal }));
+        assert!(!supported_on_android(&CustomKeys("x".into())));
+        assert_eq!(search("Katzen", None).describe(None), "Suche: Katzen");
     }
 
     fn kw(words: &[&str]) -> Vec<String> {

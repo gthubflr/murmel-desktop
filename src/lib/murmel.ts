@@ -32,6 +32,7 @@ export interface MurmelSettings {
   speech_rate: number;
   speech_pitch: number;
   speech_voice: string;
+  key_links: LinkEntry[];
 }
 
 export interface UseMurmelSettings {

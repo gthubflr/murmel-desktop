@@ -19,7 +19,7 @@ run_ps() { # $1 = Skriptname
 # Rechner entsperrt halten, solange die Tests laufen.
 powershell.exe -NoProfile -Command "Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','$WINDIR\\keep-awake.ps1','-Minutes','60'" >/dev/null 2>&1
 
-for script in test-window-commands.ps1 test-launch-commands.ps1 test-feedback.ps1 test-timers.ps1 test-backup.ps1; do
+for script in test-window-commands.ps1 test-launch-commands.ps1 test-feedback.ps1 test-key-commands.ps1 test-timers.ps1 test-backup.ps1; do
   run_ps "$script"
 done
 

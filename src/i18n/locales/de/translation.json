@@ -966,6 +966,13 @@
         "password": "Passwort (leer = keins)",
         "add": "Licht hinzufügen",
         "passwordNote": "Ein Passwort ist nur nötig, wenn du am Shelly eine Anmeldung eingeschaltet hast. Benutzer ist admin. Es wird in Klartext im Datenordner der App gespeichert."
+      },
+      "keyLinks": {
+        "title": "Eigene Tastenkürzel",
+        "description": "Sage „drücke <Name>“, um eine Tastenkombination an das vordere Fenster zu senden, zum Beispiel Equalizer = Strg+E. Alt+F4 und die Windows-Taste gibt es nicht.",
+        "name": "Name (wie gesprochen)",
+        "keys": "Tasten, z. B. Strg+E",
+        "add": "Kürzel hinzufügen"
       }
     },
     "backup": {

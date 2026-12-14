@@ -478,3 +478,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Befehlsmodus (Murmel): Aufnahmeanzeige in Blau statt Violett. */
+.ov-command {
+  --s-accent: #3b82f6;
+  --s-accent-soft: rgba(59, 130, 246, 0.2);
+}
