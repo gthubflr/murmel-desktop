@@ -37,7 +37,7 @@ function Start-TestWindow {
   @'
 Add-Type -AssemblyName System.Windows.Forms
 $f = New-Object System.Windows.Forms.Form
-$f.Text = "MurmelTest"
+$f.Text = "Zebrafenster"
 $f.Width = 400
 $f.Height = 200
 $f.ShowInTaskbar = $true
@@ -71,12 +71,12 @@ function Report([bool]$ok, [string]$name, $log = $null) {
   }
 }
 
-# 1. „schliesse MurmelTest“ schließt das Testfenster im Vordergrund.
+# 1. „schliesse Zebrafenster“ schließt das Testfenster im Vordergrund.
 Stop-TestWindow
-$out = Run-Command "schliesse MurmelTest" 12000 $true { Start-TestWindow }
+$out = Run-Command "schliesse Zebrafenster" 12000 $true { Start-TestWindow }
 Start-Sleep -Seconds 2
 $still = Get-TestWindow
-Report (-not $still) "schliesse MurmelTest schließt das Fenster" $out
+Report (-not $still) "schliesse Zebrafenster schließt das Fenster" $out
 Stop-TestWindow
 
 # 2. „schliesse Firefox“ bei anderem Fenster im Vordergrund tut nichts.
@@ -85,18 +85,18 @@ Start-Sleep -Seconds 1
 $still = Get-TestWindow
 Report ([bool]$still) "schliesse Firefox lässt das Fenster offen"
 
-# 3. „wechsle zu MurmelTest“ holt das Testfenster nach vorn, obwohl der Explorer oben liegt.
-$out = Run-Command "wechsle zu MurmelTest" 14000 $true { Start-TestWindow; Start-Process explorer.exe "C:\Windows"; Start-Sleep -Seconds 3 }
+# 3. „wechsle zu Zebrafenster“ holt das Testfenster nach vorn, obwohl der Explorer oben liegt.
+$out = Run-Command "wechsle zu Zebrafenster" 14000 $true { Start-TestWindow; Start-Process explorer.exe "C:\Windows"; Start-Sleep -Seconds 3 }
 $after = (($out | Select-String "Fenster:") -ne $null)
 Start-Sleep -Seconds 1
 $after = Get-ForegroundProcessName
 $before = "explorer"
-Report ($after -eq "powershell") "wechsle zu MurmelTest (vorher: $before, nachher: $after)" $out
+Report ($after -eq "powershell") "wechsle zu Zebrafenster (vorher: $before, nachher: $after)" $out
 
-# 3b. Mit Schlüsselwort (ohne Befehlsmodus): „Computer, wechsle zu MurmelTest“ wechselt ebenfalls.
+# 3b. Mit Schlüsselwort (ohne Befehlsmodus): „Computer, wechsle zu Zebrafenster“ wechselt ebenfalls.
 Stop-TestWindow
 Close-TestExplorer
-$out = Run-Command "Computer, wechsle zu MurmelTest" 14000 $false { Start-TestWindow; Start-Process explorer.exe "C:\Windows"; Start-Sleep -Seconds 3 }
+$out = Run-Command "Computer, wechsle zu Zebrafenster" 14000 $false { Start-TestWindow; Start-Process explorer.exe "C:\Windows"; Start-Sleep -Seconds 3 }
 Start-Sleep -Seconds 1
 $after = Get-ForegroundProcessName
 Report ($after -eq "powershell") "Schlüsselwort Computer wechselt das Fenster (nachher: $after)" $out
@@ -116,6 +116,16 @@ $out = Run-Command "Bildschirm sperren" 500
 Report ([bool]($out | Select-String "Trockenlauf: Bildschirm sperren" -Quiet)) "Sperren (Trockenlauf)"
 $out = Run-Command "Handy ausschalten" 500
 Report ([bool]($out | Select-String "Trockenlauf: Herunterfahren-Dialog" -Quiet)) "Herunterfahren-Dialog (Trockenlauf)"
+
+# 4b. Desktop-Synonyme sind Win+D (Trockenlauf), das Startmenü öffnet sich nur gemeldet.
+foreach ($phrase in "gehe zum Desktop", "gehe zum Startbildschirm", "Desktop aufrufen", "zur Startseite") {
+  $out = Run-Command $phrase 500
+  Report ([bool]($out | Select-String "Trockenlauf: Desktop zeigen" -Quiet)) "$phrase zeigt den Desktop (Trockenlauf)" $out
+}
+$out = Run-Command "Startmenü" 500
+Report ([bool]($out | Select-String "Trockenlauf: Startmen" -Quiet)) "Startmenü (Trockenlauf)" $out
+$out = Run-Command "Suche im Startmenü nach Rechner" 500
+Report ([bool]($out | Select-String "Trockenlauf: Startmen.+-Suche Rechner" -Quiet)) "Suche im Startmenü nach Rechner (Trockenlauf)" $out
 
 # 5. Lautstärke leiser und wieder lauter: Rückmeldung ok.
 $out = Run-Command "leiser" 500

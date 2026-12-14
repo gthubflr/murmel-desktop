@@ -96,7 +96,11 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
     let done = |label: String| -> Result<String, String> { Ok(label) };
     match command {
         Command::Home => {
-            keys::win_d()?;
+            if dry_run() {
+                crate::selftest_log::line("Trockenlauf: Desktop zeigen");
+            } else {
+                keys::win_d()?;
+            }
             done(command.describe(None))
         }
         Command::Back => {
@@ -115,6 +119,8 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             power_dialog()?;
             done(command.describe(None))
         }
+        // „stopp“ beendet zuerst ein klingelndes Timer-/Weckersignal, sonst pausiert es die Musik.
+        Command::MusicPause if timers::stop_ringing() => done("Klingeln gestoppt".to_string()),
         Command::MusicPlay | Command::MusicPause => {
             // Windows kennt nur eine Wiedergabe-/Pause-Taste.
             keys::media_play_pause()?;
@@ -179,6 +185,34 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
         Command::Keys { combo, label } => {
             keys::send_combo(combo)?;
             done(label.clone())
+        }
+        Command::StartMenu => {
+            if dry_run() {
+                crate::selftest_log::line("Trockenlauf: Startmenü");
+            } else {
+                keys::win_tap()?;
+            }
+            done(command.describe(None))
+        }
+        Command::StartSearch(query) => {
+            if dry_run() {
+                crate::selftest_log::line(&format!("Trockenlauf: Startmenü-Suche {query}"));
+            } else {
+                keys::win_tap()?;
+                // Das Startmenü braucht einen Moment, bis es Eingaben annimmt.
+                std::thread::sleep(Duration::from_millis(800));
+                keys::type_text(query)?;
+            }
+            done(command.describe(None))
+        }
+        Command::AlarmDeleteAll => {
+            timers::stop_ringing();
+            let count = timers::delete_all_alarms();
+            done(if count == 0 { "Kein Wecker gestellt".to_string() } else { command.describe(None) })
+        }
+        Command::ScheduleClear => {
+            let count = timers::clear_all();
+            done(if count == 0 { "Keine Timer oder Wecker".to_string() } else { command.describe(None) })
         }
         Command::ClearText => {
             keys::send_combo(&KeyCombo::ctrl(Key::Letter('a')))?;

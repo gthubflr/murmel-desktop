@@ -20,6 +20,12 @@ pub fn chirp_samples(kind: &str) -> Vec<f32> {
     }
 }
 
+/// Klingelton für Timer und Wecker: drei kurze Piepser, dann eine Pause (gut eine Sekunde).
+pub fn alarm_samples() -> Vec<f32> {
+    let beep = |ms: u32| glide(1320.0, 1320.0, ms);
+    [beep(170), silence(90), beep(170), silence(90), beep(170), silence(350)].concat()
+}
+
 const VOLUME: f64 = 0.38;
 
 fn frames(ms: u32) -> usize {
@@ -163,7 +169,17 @@ pub fn pick_voice(voices: &[VoiceCandidate], wanted: &str) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::{pick_voice, VoiceCandidate};
+    use super::{alarm_samples, pick_voice, VoiceCandidate, CHIRP_RATE};
+
+    #[test]
+    fn alarm_tone_is_audible_bounded_and_about_one_second() {
+        let samples = alarm_samples();
+        let seconds = samples.len() as f32 / CHIRP_RATE as f32;
+        assert!((0.9..1.4).contains(&seconds), "Länge {seconds} s");
+        let peak = samples.iter().fold(0.0f32, |m, s| m.max(s.abs()));
+        assert!(peak > 0.2 && peak <= 1.0, "Spitze {peak}");
+        assert!(samples.iter().rev().take(2000).all(|s| s.abs() < 0.001), "endet mit Stille");
+    }
 
     fn voice(name: &str, language: &str, female: bool) -> VoiceCandidate {
         VoiceCandidate { name: name.into(), language: language.into(), female }

@@ -66,6 +66,14 @@ pub enum Command {
     CustomKeys(String),
     /// Das Fenster unter dem Mauszeiger scrollen (nur Windows).
     Scroll { down: bool, amount: ScrollAmount },
+    /// Startmenü öffnen (nur Windows).
+    StartMenu,
+    /// Im Startmenü suchen: Startmenü öffnen und den Begriff tippen (nur Windows).
+    StartSearch(String),
+    /// Alle Wecker löschen (nur Windows; Timer und Wecker sind dort selbst verwaltet).
+    AlarmDeleteAll,
+    /// Alle Timer und alle Wecker löschen (nur Windows).
+    ScheduleClear,
     /// Im aktuellen Textfeld den ganzen Text löschen (Strg+A, Entf; nur Windows).
     ClearText,
     /// Eine bestimmte Seite der Windows-Einstellungen öffnen (nur Windows).
@@ -103,6 +111,10 @@ pub fn supported_on_android(command: &Command) -> bool {
             | Command::Scroll { .. }
             | Command::Search { .. }
             | Command::ClearText
+            | Command::StartMenu
+            | Command::StartSearch(_)
+            | Command::AlarmDeleteAll
+            | Command::ScheduleClear
             | Command::SettingsTopic { .. }
     )
 }
@@ -143,6 +155,10 @@ impl Command {
                 format!("Suche in {name}: {query}")
             }
             Command::ClearText => "Text gelöscht".into(),
+            Command::StartMenu => "Startmenü".into(),
+            Command::StartSearch(query) => format!("Startmenü: {query}"),
+            Command::AlarmDeleteAll => "Alle Wecker gelöscht".into(),
+            Command::ScheduleClear => "Alle Timer und Wecker gelöscht".into(),
             Command::SettingsTopic { label, .. } => format!("Öffne {label}"),
             Command::TimerResume => "Timer läuft weiter".into(),
             Command::TimerDeleteAll => "Alle Timer gelöscht".into(),
@@ -306,6 +322,15 @@ pub fn parse_commands(text: &str) -> Parsed {
         }
     }
     let normalized = normalize(text);
+    // „alle Timer und alle Wecker löschen“: ein Satz mit „und“, der nicht getrennt werden darf.
+    {
+        let words: Vec<&str> = normalized.split_whitespace().collect();
+        let delete = words.iter().any(|w| w.starts_with("loesch") || w.starts_with("entfern"));
+        let all = words.iter().any(|w| matches!(*w, "alle" | "alles" | "saemtliche"));
+        if delete && all && words.contains(&"timer") && words.contains(&"wecker") {
+            return Parsed { commands: vec![Command::ScheduleClear], unknown: Vec::new() };
+        }
+    }
     let mut parsed = Parsed::default();
     let mut segment: Vec<&str> = Vec::new();
     let mut flush = |segment: &mut Vec<&str>, parsed: &mut Parsed| {
@@ -589,6 +614,9 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
         return timer_seconds(tokens).map(|seconds| Command::Timer { seconds });
     }
     if has(tokens, &["wecker"]) {
+        if delete && has(tokens, &["alle", "alles", "saemtliche"]) {
+            return Some(Command::AlarmDeleteAll);
+        }
         if has(tokens, &["wann", "naechste", "naechsten", "naechster", "klingelt"]) {
             return Some(Command::NextAlarm);
         }
@@ -669,7 +697,7 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     if media_word {
         return Some(if has(tokens, OFF) { Command::MusicPause } else { Command::MusicPlay });
     }
-    if has(tokens, &["startseite", "startbildschirm", "home", "homescreen", "hauptbildschirm"]) {
+    if has(tokens, HOME_WORDS) {
         return Some(Command::Home);
     }
     if has(tokens, &["zurueck"]) && tokens.len() <= 3 {
@@ -745,9 +773,18 @@ fn parse_search(words: &[&str]) -> Option<Command> {
         // „suche in Firefox Shelly“ ohne „nach“: Präposition und Browsername, dann der Suchbegriff.
         None if rest.len() >= 3
             && matches!(normalize(rest[0]).trim(), "in" | "im" | "bei")
-            && BROWSERS.contains(&normalize(rest[1]).trim()) =>
+            && (BROWSERS.contains(&normalize(rest[1]).trim())
+                || matches!(normalize(rest[1]).trim(), "startmenue" | "startmenu")) =>
         {
             (&rest[..2], &rest[2..])
+        }
+        // „Start Menü“ in zwei Wörtern.
+        None if rest.len() >= 4
+            && matches!(normalize(rest[0]).trim(), "in" | "im" | "bei")
+            && normalize(rest[1]).trim() == "start"
+            && matches!(normalize(rest[2]).trim(), "menue" | "menu") =>
+        {
+            (&rest[..3], &rest[3..])
         }
         None => (&[], rest),
     };
@@ -758,6 +795,14 @@ fn parse_search(words: &[&str]) -> Option<Command> {
         .collect();
     if browser.len() > 3 {
         return None;
+    }
+    // „suche im Startmenü nach Rechner“: kein Browser, sondern die Startmenü-Suche.
+    if matches!(browser.join("").as_str(), "startmenue" | "startmenu") {
+        let query = query_words
+            .join(" ")
+            .trim_matches(|c: char| ".,!?;:\"'„“”‚‘’".contains(c) || c.is_whitespace())
+            .to_string();
+        return (!query.is_empty()).then_some(Command::StartSearch(query));
     }
     let mut browser = (!browser.is_empty() && !GENERIC.contains(&browser.join(" ").as_str()))
         .then(|| browser.join(" "));
@@ -787,6 +832,11 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
         .filter(|t| !FILLERS.contains(t) && !PRESS.contains(t))
         .collect();
     let keys = |combo: KeyCombo, label: &str| Some(Command::Keys { combo, label: label.to_string() });
+
+    // Startmenü öffnen: „Startmenü“, „öffne das Startmenü“, „Start Menü“.
+    if has(tokens, &["startmenue", "startmenu"]) || (has(tokens, &["start"]) && has(tokens, &["menue", "menu"])) {
+        return Some(Command::StartMenu);
+    }
 
     // Scrollen: „scrolle nach unten“, „ganz nach oben scrollen“.
     if has_prefix(tokens, "scroll") {
@@ -966,6 +1016,12 @@ fn light_command(tokens: &[&str]) -> Option<Command> {
     (!target.is_empty()).then(|| Command::Light { target: target.join(" "), on })
 }
 
+/// Wörter für „zum Desktop“ (Win+D): Startseite, Startbildschirm, Desktop, Arbeitsfläche …
+const HOME_WORDS: &[&str] = &[
+    "startseite", "startbildschirm", "home", "homescreen", "hauptbildschirm", "desktop", "arbeitsflaeche",
+    "schreibtisch",
+];
+
 const OPEN_VERBS: &[&str] = &["oeffne", "oeffnen", "oeffnet", "starte", "starten", "start", "launch", "open"];
 const FILLERS: &[&str] = &["die", "den", "das", "dem", "app", "anwendung", "applikation", "programm", "bitte", "mal"];
 
@@ -983,6 +1039,10 @@ fn switch_window_name(tokens: &[&str]) -> Option<String> {
         .copied()
         .filter(|t| !FILLERS.contains(t) && !matches!(*t, "fenster" | "programm"))
         .collect();
+    // „gehe zum Desktop“ ist Win+D, kein Fenster namens Desktop.
+    if name.len() == 1 && HOME_WORDS.contains(&name[0]) {
+        return None;
+    }
     (!name.is_empty()).then(|| name.join(" "))
 }
 
@@ -1214,6 +1274,50 @@ mod tests {
         );
         assert!(cmds("suche in Firefox nach").is_empty(), "ohne Suchbegriff kein Befehl");
         assert_eq!(cmds("suche Wetter morgen"), vec![search("Wetter morgen", None)]);
+    }
+
+    #[test]
+    fn desktop_synonyms_mean_win_d() {
+        for text in [
+            "gehe zum Desktop",
+            "gehe zum Startbildschirm",
+            "Desktop aufrufen",
+            "zeige den Desktop",
+            "Desktop anzeigen",
+            "öffne den Desktop",
+            "zur Arbeitsfläche",
+            "Startseite",
+        ] {
+            assert_eq!(cmds(text), vec![Home], "{text}");
+        }
+        assert_eq!(cmds("wechsle zu Home Assistant"), vec![SwitchWindow("home assistant".into())]);
+        assert_eq!(cmds("wechsle zu Firefox"), vec![SwitchWindow("firefox".into())]);
+    }
+
+    #[test]
+    fn start_menu_and_its_search() {
+        assert_eq!(cmds("Startmenü"), vec![StartMenu]);
+        assert_eq!(cmds("öffne das Startmenü"), vec![StartMenu]);
+        assert_eq!(cmds("Start Menü öffnen"), vec![StartMenu]);
+        assert_eq!(cmds("suche im Startmenü nach Rechner"), vec![StartSearch("Rechner".into())]);
+        assert_eq!(cmds("Suche im Start Menü nach Äpfeln und Birnen"), vec![StartSearch("Äpfeln und Birnen".into())]);
+        assert_eq!(cmds("suche im Startmenü Notepad"), vec![StartSearch("Notepad".into())]);
+        assert_eq!(cmds("suche in Firefox nach Katzen"), vec![search("Katzen", Some("firefox"))]);
+        assert!(!supported_on_android(&StartMenu));
+        assert!(!supported_on_android(&StartSearch("x".into())));
+        assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn deleting_all_timers_and_alarms() {
+        assert_eq!(cmds("alle Wecker löschen"), vec![AlarmDeleteAll]);
+        assert_eq!(cmds("lösche alle Wecker"), vec![AlarmDeleteAll]);
+        assert_eq!(cmds("alle Timer löschen"), vec![TimerDeleteAll]);
+        assert_eq!(cmds("alle Timer und alle Wecker löschen"), vec![ScheduleClear]);
+        assert_eq!(cmds("lösche alle Timer und Wecker"), vec![ScheduleClear]);
+        assert_eq!(cmds("alles Timer und Wecker löschen"), vec![ScheduleClear]);
+        assert_eq!(cmds("Wecker löschen"), vec![AlarmStop { delete: true }]);
+        assert!(!supported_on_android(&ScheduleClear));
     }
 
     #[test]

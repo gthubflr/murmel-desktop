@@ -85,8 +85,18 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "System",
-    say: ["zur Startseite", "Startbildschirm"],
+    say: ["zur Startseite", "gehe zum Desktop", "gehe zum Startbildschirm", "Desktop aufrufen", "zeige den Desktop"],
     what: "Zeigt den Desktop (Win+D).",
+  },
+  {
+    group: "System",
+    say: ["Startmenü", "öffne das Startmenü"],
+    what: "Öffnet das Startmenü.",
+  },
+  {
+    group: "System",
+    say: ["suche im Startmenü nach Rechner"],
+    what: "Öffnet das Startmenü und tippt den Suchbegriff. Du siehst die Treffer, Enter drückst du selbst (oder sagst „Enter“).",
   },
   { group: "System", say: ["zurück"], what: "Alt+Pfeil links." },
   { group: "System", say: ["Bildschirm sperren"], what: "Sperrt den Rechner." },
@@ -132,13 +142,18 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Timer und Wecker",
+    say: ["alle Wecker löschen", "alle Timer und alle Wecker löschen"],
+    what: "Löscht alle Wecker, oder alle Timer und Wecker zusammen. Die Seite Timer in der App zeigt alles und löscht einzelne.",
+  },
+  {
+    group: "Timer und Wecker",
     say: ["Wecker auf sieben Uhr dreißig", "Wecker am Mittwoch um sieben Uhr"],
     what: "Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche.",
   },
   {
     group: "Timer und Wecker",
     say: ["Wann klingelt der nächste Wecker", "Weckerliste", "Wecker löschen"],
-    what: "Zeigt den nächsten Wecker oder die Liste, löscht den nächsten Wecker. Klingelt es gerade, beendet „Timer stoppen“ bzw. „Wecker aus“ das Klingeln.",
+    what: "Zeigt den nächsten Wecker oder die Liste, löscht den nächsten Wecker. Klingelt es gerade (es endet nach der eingestellten Zahl von Wiederholungen von selbst), beendet „Stopp“, „Timer stoppen“ bzw. „Wecker aus“ das Klingeln.",
   },
   {
     group: "Lichter",

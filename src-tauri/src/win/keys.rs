@@ -60,6 +60,11 @@ pub fn volume_down() -> Result<(), String> {
     press(&[VK_VOLUME_DOWN])
 }
 /// Desktop zeigen (Win+D).
+/// Tippt die Windows-Taste (öffnet das Startmenü).
+pub fn win_tap() -> Result<(), String> {
+    press(&[VK_LWIN])
+}
+
 pub fn win_d() -> Result<(), String> {
     press(&[VK_LWIN, VK_D])
 }

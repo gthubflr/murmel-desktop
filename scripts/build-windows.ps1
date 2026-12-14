@@ -17,7 +17,19 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 bun install
 if ($LASTEXITCODE -ne 0) { throw "bun install fehlgeschlagen" }
 $mode = if ($Debug) { "--debug" } else { "" }
-$features = if ($Test) { @("--features", "selftest") } else { @() }
+# Test-Build: eigene Kennung (und damit eigener Datenordner %APPDATA%\app.murmel.desktop.test und eigene
+# Einzelinstanz), damit die Tests weder eine laufende Murmel-Instanz noch deren Daten berühren.
+$features = if ($Test) { @("--features", "selftest", "--config", "src-tauri\tauri.test.conf.json") } else { @() }
+if ($Test) {
+  $testData = Join-Path $env:APPDATA "app.murmel.desktop.test"
+  $realData = Join-Path $env:APPDATA "app.murmel.desktop"
+  New-Item -ItemType Directory -Force $testData | Out-Null
+  # Das Testprofil braucht die Handy-Grundeinstellungen (gewähltes Modell, Einrichtung erledigt).
+  $store = Join-Path $testData "settings_store.json"
+  if (-not (Test-Path $store) -and (Test-Path (Join-Path $realData "settings_store.json"))) {
+    Copy-Item (Join-Path $realData "settings_store.json") $store
+  }
+}
 bun run tauri build --no-bundle $mode @features
 if ($LASTEXITCODE -ne 0) { throw "tauri build fehlgeschlagen" }
 

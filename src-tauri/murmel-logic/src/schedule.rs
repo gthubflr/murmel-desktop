@@ -204,6 +204,27 @@ impl Schedule {
         before - self.items.len()
     }
 
+    /// Löscht einen Eintrag (Timer oder Wecker) anhand seiner Nummer. `false`, wenn es ihn nicht gibt.
+    pub fn delete_id(&mut self, id: u32) -> bool {
+        let before = self.items.len();
+        self.items.retain(|item| item.id() != id);
+        before != self.items.len()
+    }
+
+    /// Löscht alle Wecker. Liefert die Zahl.
+    pub fn delete_all_alarms(&mut self) -> usize {
+        let before = self.items.len();
+        self.items.retain(|item| !matches!(item, Item::Alarm { .. }));
+        before - self.items.len()
+    }
+
+    /// Löscht alle Timer und alle Wecker. Liefert die Zahl.
+    pub fn clear(&mut self) -> usize {
+        let count = self.items.len();
+        self.items.clear();
+        count
+    }
+
     /// Löscht den nächsten Wecker. `false`, wenn es keinen gibt.
     pub fn delete_next_alarm(&mut self) -> bool {
         let target = self
@@ -490,6 +511,24 @@ mod tests {
         assert!(next <= 3 * week + week, "und höchstens eine Woche entfernt: {next}");
         assert!(s.due(3 * week).is_empty());
         assert!(s.resume_timer(3 * week), "der pausierte Timer ist noch da");
+    }
+
+    #[test]
+    fn single_items_and_all_alarms_can_be_deleted() {
+        let mut s = Schedule::default();
+        let timer = s.add_timer(0, 60);
+        let alarm1 = s.add_alarm(0, at(WED, 6, 0, 0), 7, 0, None);
+        let _alarm2 = s.add_alarm(0, at(WED, 6, 0, 0), 8, 0, Some(WED));
+        assert!(s.delete_id(timer));
+        assert!(!s.delete_id(timer), "zweites Mal gibt es ihn nicht mehr");
+        assert!(s.delete_id(alarm1));
+        assert_eq!(s.items().len(), 1);
+        s.add_timer(0, 30);
+        assert_eq!(s.delete_all_alarms(), 1, "nur Wecker");
+        assert_eq!(s.items().len(), 1);
+        assert_eq!(s.clear(), 1);
+        assert!(s.items().is_empty());
+        assert_eq!(s.clear(), 0);
     }
 
     #[test]

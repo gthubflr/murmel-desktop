@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 $selftest = Join-Path $PSScriptRoot "selftest.ps1"
 $env:MURMEL_MUTE = "1"
-$file = Join-Path $env:APPDATA "app.murmel.desktop\timers.json"
+$file = Join-Path $env:APPDATA "app.murmel.desktop.test\timers.json"
 
 function Report([bool]$ok, [string]$name, $log = $null) {
   if ($ok) { "PASS: $name" } else {
@@ -13,7 +13,8 @@ function Report([bool]$ok, [string]$name, $log = $null) {
 }
 
 function Run-Command([string]$text, [int]$wait = 0) {
-  $json = (@{ command = $text; forced = $true; delay_ms = 2500; wait_ms = $wait } | ConvertTo-Json -Compress)
+  # Klingeln kurz einstellen: 2 Töne im Abstand von 1 s.
+  $json = (@{ command = $text; forced = $true; delay_ms = 2500; wait_ms = $wait; ring = @{ repeats = 2; gap_secs = 1 } } | ConvertTo-Json -Compress)
   & $selftest -Json $json -TimeoutSec 90
 }
 
@@ -22,8 +23,11 @@ function Has([object]$log, [string]$pattern) { [bool]($log | Select-String $patt
 Remove-Item $file -ErrorAction SilentlyContinue
 
 # 1. Ein Timer läuft ab und klingelt.
-$out = Run-Command "Timer 3 Sekunden" 6500
-Report (Has $out "ckmeldung info: Timer abgelaufen") "Timer 3 Sekunden klingelt" $out
+$out = Run-Command "Timer 3 Sekunden" 12000
+Report (Has $out "Klingeln: Timer abgelaufen") "Timer 3 Sekunden klingelt" $out
+# Das Klingeln endet von selbst nach der eingestellten Zahl (hier 2), es ist keine Endlosschleife.
+$rings = @($out | Select-String "Klingeln \d+/2").Count
+Report (($rings -eq 2) -and (Has $out "Klingeln 2/2") -and -not (Has $out "Klingeln 3/")) "Klingeln endet von selbst nach 2 Wiederholungen" $out
 $content = if (Test-Path $file) { Get-Content $file -Raw } else { "" }
 Report ($content -notmatch '"kind":"timer"') "abgelaufener Timer ist aus der Datei" $out
 
@@ -46,6 +50,18 @@ $out = Run-Command "Wecker löschen"
 Report (Has $out "Wecker gel.+scht") "Wecker löschen" $out
 $out = Run-Command "Wann klingelt der nächste Wecker"
 Report (Has $out "Kein Wecker gestellt") "danach kein Wecker mehr" $out
+
+# 4b. Alle Wecker löschen, und alle Timer und Wecker zusammen (das „und“ trennt hier nicht).
+$out = Run-Command "Wecker auf 22 Uhr 10 und Wecker auf 22 Uhr 20"
+$out = Run-Command "alle Wecker löschen"
+Report (Has $out "Alle Wecker gel") "alle Wecker löschen" $out
+$out = Run-Command "Wann klingelt der nächste Wecker"
+Report (Has $out "Kein Wecker gestellt") "danach kein Wecker mehr" $out
+$out = Run-Command "Timer 60 Sekunden und Wecker auf 21 Uhr 30"
+$out = Run-Command "alle Timer und alle Wecker löschen"
+Report (Has $out "Alle Timer und Wecker gel") "alle Timer und alle Wecker löschen" $out
+$out = Run-Command "Weckerliste"
+Report (Has $out "Keine Timer oder Wecker") "danach ist die Liste leer" $out
 
 # 5. Wecker für einen Wochentag und die Liste.
 $out = Run-Command "Wecker am Mittwoch um sieben Uhr"

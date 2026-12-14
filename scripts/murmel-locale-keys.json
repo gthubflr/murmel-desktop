@@ -2,7 +2,8 @@
   "en": {
     "sidebar": {
       "commands": "Voice commands",
-      "backup": "Backup"
+      "backup": "Backup",
+      "timers": "Timers"
     },
     "settings": {
       "general": {
@@ -121,13 +122,45 @@
         "clearAll": "Clear history",
         "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
         "clearFailed": "The history could not be cleared."
+      },
+      "timers": {
+        "running": {
+          "title": "Running timers and alarms",
+          "description": "Set them by voice, for example \"timer five minutes\" or \"alarm seven thirty\". They only ring while Murmel is running.",
+          "empty": "No timers or alarms set.",
+          "timer": "Timer, {{time}} left",
+          "paused": "paused",
+          "in": "in {{time}}",
+          "clearAll": "Delete all",
+          "stopRinging": "Stop ringing"
+        },
+        "ring": {
+          "title": "Ringing",
+          "description": "What you hear when a timer or alarm goes off. The sound ends by itself after the set number of repeats. \"Stop\" by voice or the button above ends it sooner.",
+          "sound": "Sound",
+          "soundDescription": "Beep, a spoken message, or your own sound file.",
+          "beep": "Beep",
+          "voice": "Voice message",
+          "file": "Own sound file",
+          "fileLabel": "Sound file",
+          "fileDescription": "wav, mp3, flac or ogg. If the file cannot be read, the beep plays.",
+          "noFile": "No file chosen",
+          "chooseFile": "Choose file",
+          "fileFilter": "Sound files",
+          "repeats": "Repeats",
+          "repeatsDescription": "How often the sound plays before the ringing stops by itself.",
+          "gap": "Pause between sounds",
+          "gapDescription": "Seconds between two sounds.",
+          "test": "Test the sound"
+        }
       }
     }
   },
   "de": {
     "sidebar": {
       "commands": "Sprachbefehle",
-      "backup": "Sicherung"
+      "backup": "Sicherung",
+      "timers": "Timer"
     },
     "settings": {
       "general": {
@@ -246,6 +279,37 @@
         "clearAll": "Verlauf leeren",
         "clearConfirm": "Den gesamten Verlauf löschen, auch gespeicherte Einträge und alle Aufnahmen? Das lässt sich nicht rückgängig machen.",
         "clearFailed": "Der Verlauf konnte nicht geleert werden."
+      },
+      "timers": {
+        "running": {
+          "title": "Laufende Timer und Wecker",
+          "description": "Per Sprache stellen, zum Beispiel „Timer fünf Minuten“ oder „Wecker sieben Uhr dreißig“. Sie klingeln nur, solange Murmel läuft.",
+          "empty": "Keine Timer oder Wecker gestellt.",
+          "timer": "Timer, noch {{time}}",
+          "paused": "pausiert",
+          "in": "in {{time}}",
+          "clearAll": "Alle löschen",
+          "stopRinging": "Klingeln stoppen"
+        },
+        "ring": {
+          "title": "Klingeln",
+          "description": "Was zu hören ist, wenn ein Timer oder Wecker abläuft. Der Ton endet nach der eingestellten Zahl von Wiederholungen von selbst. „Stopp“ per Sprache oder der Knopf oben beendet es früher.",
+          "sound": "Ton",
+          "soundDescription": "Piepton, eine gesprochene Ansage oder eine eigene Tondatei.",
+          "beep": "Piepton",
+          "voice": "Ansage mit Stimme",
+          "file": "Eigene Tondatei",
+          "fileLabel": "Tondatei",
+          "fileDescription": "wav, mp3, flac oder ogg. Ist die Datei nicht lesbar, klingelt der Piepton.",
+          "noFile": "Keine Datei gewählt",
+          "chooseFile": "Datei wählen",
+          "fileFilter": "Tondateien",
+          "repeats": "Wiederholungen",
+          "repeatsDescription": "Wie oft der Ton gespielt wird, bevor das Klingeln von selbst endet.",
+          "gap": "Pause zwischen den Tönen",
+          "gapDescription": "Sekunden zwischen zwei Tönen.",
+          "test": "Ton testen"
+        }
       }
     }
   }

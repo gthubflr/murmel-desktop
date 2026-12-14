@@ -16,6 +16,7 @@ export interface LinkEntry {
 }
 
 export type FeedbackMode = "off" | "tones" | "voice";
+export type RingSound = "beep" | "voice" | "file";
 
 export interface MurmelSettings {
   links: LinkEntry[];
@@ -32,6 +33,10 @@ export interface MurmelSettings {
   speech_rate: number;
   speech_pitch: number;
   speech_voice: string;
+  ring_sound: RingSound;
+  ring_file: string;
+  ring_repeats: number;
+  ring_gap_secs: number;
   key_links: LinkEntry[];
 }
 

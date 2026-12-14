@@ -1,6 +1,7 @@
 mod actions;
 mod android_bridge;
 mod android_selftest;
+mod schedule_api;
 mod selftest_log;
 #[cfg(windows)]
 mod shelly;
@@ -812,6 +813,11 @@ pub fn run(cli_args: CliArgs) {
             secure_input::run_keyboard_diagnostic,
             murmel_settings::get_murmel_settings,
             murmel_settings::list_speech_voices,
+            schedule_api::list_schedule,
+            schedule_api::delete_schedule_item,
+            schedule_api::clear_schedule,
+            schedule_api::stop_ringing,
+            schedule_api::test_ring,
             murmel_settings::set_murmel_settings,
             android_bridge::android_status,
             android_bridge::android_request,

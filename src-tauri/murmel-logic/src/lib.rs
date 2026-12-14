@@ -17,12 +17,12 @@ pub use commands::{
     ScrollAmount, SettingsPage, Switch,
 };
 pub use silence::{frames_for_secs, SilenceTimer};
-pub use selftest::{parse_request, BackupSpec, FeedbackSpec, LinkSpec, ShellySpec, Request as SelftestRequest, TranscribeRequest};
+pub use selftest::{parse_request, BackupSpec, FeedbackSpec, LinkSpec, RingSpec, ShellySpec, Request as SelftestRequest, TranscribeRequest};
 pub use windows::{close_target, ready_for_power_dialog, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
 pub use launch::{search_url, browser_command, parse_start_apps, pick_launch, settings_uri, LaunchEntry};
 pub use keycombo::{combo_from_words, is_modifier_word, key_from_word, parse_combo, Key, KeyCombo};
 pub use mode::CommandMode;
-pub use feedback::{pick_voice, VoiceCandidate, bubble_kind, chirp_samples, pick_phrase, spoken_text, wav_bytes, CHIRP_RATE};
+pub use feedback::{alarm_samples, pick_voice, VoiceCandidate, bubble_kind, chirp_samples, pick_phrase, spoken_text, wav_bytes, CHIRP_RATE};
 pub use shelly::{digest_field, digest_header, parse_status, switch_path};
 pub use schedule::{describe_alarm, seconds_until_alarm, Fired, Item, LocalTime, Schedule};
 pub use backup::{decrypt as backup_decrypt, encrypt as backup_encrypt, missing_keys, MIN_PASSWORD_CHARS};

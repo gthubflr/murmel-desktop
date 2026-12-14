@@ -21,7 +21,8 @@
     "debug": "Debug",
     "about": "Info",
     "commands": "Sprachbefehle",
-    "backup": "Sicherung"
+    "backup": "Sicherung",
+    "timers": "Timer"
   },
   "onboarding": {
     "customModelDescription": "Nicht offiziell unterstützt",
@@ -1009,6 +1010,37 @@
       "description": "Die Aufnahme endet von selbst, wenn du eine Weile nichts mehr sagst. Das Tastenkürzel beendet weiterhin sofort.",
       "silence": "Pause bis zum Ende",
       "silenceDescription": "Kurze Werte sind schnell, schneiden aber Denkpausen ab. Mit 2 bis 3 Sekunden fährt man meist gut."
+    },
+    "timers": {
+      "running": {
+        "title": "Laufende Timer und Wecker",
+        "description": "Per Sprache stellen, zum Beispiel „Timer fünf Minuten“ oder „Wecker sieben Uhr dreißig“. Sie klingeln nur, solange Murmel läuft.",
+        "empty": "Keine Timer oder Wecker gestellt.",
+        "timer": "Timer, noch {{time}}",
+        "paused": "pausiert",
+        "in": "in {{time}}",
+        "clearAll": "Alle löschen",
+        "stopRinging": "Klingeln stoppen"
+      },
+      "ring": {
+        "title": "Klingeln",
+        "description": "Was zu hören ist, wenn ein Timer oder Wecker abläuft. Der Ton endet nach der eingestellten Zahl von Wiederholungen von selbst. „Stopp“ per Sprache oder der Knopf oben beendet es früher.",
+        "sound": "Ton",
+        "soundDescription": "Piepton, eine gesprochene Ansage oder eine eigene Tondatei.",
+        "beep": "Piepton",
+        "voice": "Ansage mit Stimme",
+        "file": "Eigene Tondatei",
+        "fileLabel": "Tondatei",
+        "fileDescription": "wav, mp3, flac oder ogg. Ist die Datei nicht lesbar, klingelt der Piepton.",
+        "noFile": "Keine Datei gewählt",
+        "chooseFile": "Datei wählen",
+        "fileFilter": "Tondateien",
+        "repeats": "Wiederholungen",
+        "repeatsDescription": "Wie oft der Ton gespielt wird, bevor das Klingeln von selbst endet.",
+        "gap": "Pause zwischen den Tönen",
+        "gapDescription": "Sekunden zwischen zwei Tönen.",
+        "test": "Ton testen"
+      }
     }
   },
   "footer": {

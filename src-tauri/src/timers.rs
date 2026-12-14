@@ -2,7 +2,6 @@
 //! (Zeitrechnung, Liste, Ablauf) steckt in `murmel_logic::Schedule`; hier liegen Speichern,
 //! Zeitgeber und das Klingeln. Timer und Wecker laufen nur, solange Murmel läuft.
 
-use crate::murmel_settings::FeedbackMode;
 use murmel_logic::{describe_alarm, Fired, LocalTime, Schedule};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -85,31 +84,48 @@ fn with<R>(f: impl FnOnce(&mut Schedule) -> R) -> R {
     result
 }
 
-/// Es klingelt: Blase, Ton/Stimme, dann wiederholt der Ton, bis man stoppt.
+/// Es klingelt: Blase und Ton (Piepton, Stimme oder eigene Datei, je nach Einstellung). Der Ton
+/// wird so oft gespielt, wie eingestellt ist, dann endet das Klingeln von selbst. Früher
+/// beenden es „Timer stoppen“, „Wecker aus“, „stopp“ oder der Knopf in der Timer-Seite.
 fn ring(app: &AppHandle, fired: &Fired) {
     let text = match fired {
         Fired::Timer => "Timer abgelaufen".to_string(),
         Fired::Alarm { hour, minute } => format!("Wecker {hour:02}:{minute:02} Uhr"),
     };
-    let mut settings = crate::murmel_settings::current();
-    // Ein Wecker muss hörbar sein, auch wenn die Rückmeldung sonst aus ist.
-    if settings.feedback == FeedbackMode::Off {
-        settings.feedback = FeedbackMode::Tones;
-    }
+    let settings = crate::murmel_settings::current();
     let id = RING.fetch_add(1, Ordering::SeqCst) + 1;
     RINGING.store(id, Ordering::SeqCst);
-    crate::voice_commands::send_feedback(app, &settings, "info", &text);
+    crate::selftest_log::line(&format!("Klingeln: {text}"));
     let app = app.clone();
     std::thread::spawn(move || {
-        for _ in 0..RING_REPEATS {
-            std::thread::sleep(RING_GAP);
+        let repeats = settings.ring_repeats.max(1);
+        for round in 1..=repeats {
             if RINGING.load(Ordering::SeqCst) != id {
                 return;
             }
-            crate::voice_commands::send_feedback(&app, &settings, "ok", &text);
+            crate::selftest_log::line(&format!("Klingeln {round}/{repeats}"));
+            crate::win::bubble::show(&app, "info", &text);
+            crate::win::feedback::play_ring(&app, &settings, &text);
+            if round == repeats {
+                break;
+            }
+            // Die Pause in kurzen Schritten, damit Stoppen sofort wirkt.
+            for _ in 0..settings.ring_gap_secs.max(1) * 10 {
+                std::thread::sleep(Duration::from_millis(100));
+                if RINGING.load(Ordering::SeqCst) != id {
+                    return;
+                }
+            }
         }
         let _ = RINGING.compare_exchange(id, 0, Ordering::SeqCst, Ordering::SeqCst);
     });
+}
+
+/// Spielt den eingestellten Klingelton einmal zur Probe.
+pub fn test_ring(app: &AppHandle) {
+    let settings = crate::murmel_settings::current();
+    crate::win::bubble::show(app, "info", "Test: Timer abgelaufen");
+    crate::win::feedback::play_ring(app, &settings, "Timer abgelaufen");
 }
 
 /// Beendet das Klingeln. `true`, wenn etwas geklingelt hat.
@@ -161,4 +177,59 @@ pub fn next_alarm_text() -> String {
 pub fn summary_text() -> String {
     let local = local_time();
     with(|s| s.summary(now_unix(), local))
+}
+
+/// Ein Eintrag der Liste für die Oberfläche.
+pub struct EntryInfo {
+    pub id: u32,
+    pub is_timer: bool,
+    pub label: String,
+    pub remaining_secs: u32,
+    pub paused: bool,
+}
+
+/// Alle Timer und Wecker, der nächste zuerst.
+pub fn entries() -> Vec<EntryInfo> {
+    let now = now_unix();
+    let local = local_time();
+    let mut list: Vec<EntryInfo> = with(|s| {
+        s.items()
+            .iter()
+            .map(|item| match item {
+                murmel_logic::Item::Timer { id, end, paused } => EntryInfo {
+                    id: *id,
+                    is_timer: true,
+                    label: "Timer".to_string(),
+                    remaining_secs: paused.unwrap_or_else(|| (*end - now).max(0) as u32),
+                    paused: paused.is_some(),
+                },
+                murmel_logic::Item::Alarm { id, hour, minute, weekday, next } => EntryInfo {
+                    id: *id,
+                    is_timer: false,
+                    label: format!(
+                        "Wecker {}{}",
+                        describe_alarm(local, *hour, *minute, *weekday),
+                        if weekday.is_some() { ", jede Woche" } else { "" }
+                    ),
+                    remaining_secs: (*next - now).max(0) as u32,
+                    paused: false,
+                },
+            })
+            .collect()
+    });
+    list.sort_by_key(|e| e.remaining_secs);
+    list
+}
+
+pub fn delete_item(id: u32) -> bool {
+    with(|s| s.delete_id(id))
+}
+
+pub fn clear_all() -> usize {
+    stop_ringing();
+    with(|s| s.clear())
+}
+
+pub fn delete_all_alarms() -> usize {
+    with(|s| s.delete_all_alarms())
 }

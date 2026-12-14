@@ -4,8 +4,8 @@ $ErrorActionPreference = "Stop"
 $selftest = Join-Path $PSScriptRoot "selftest.ps1"
 $env:MURMEL_MUTE = "1"
 $file = Join-Path $env:TEMP "murmel-test-sicherung.murmelbackup"
-$settingsFile = Join-Path $env:APPDATA "app.murmel.desktop\murmel-settings.json"
-$models = Join-Path $env:APPDATA "app.murmel.desktop\models"
+$settingsFile = Join-Path $env:APPDATA "app.murmel.desktop.test\murmel-settings.json"
+$models = Join-Path $env:APPDATA "app.murmel.desktop.test\models"
 
 function Report([bool]$ok, [string]$name, $log = $null) {
   if ($ok) { "PASS: $name" } else {

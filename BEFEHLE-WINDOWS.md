@@ -18,7 +18,9 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | Fenster | „wechsle zu Firefox“, „gehe zu Notepad“ | Holt das offene Fenster nach vorn (auch ein minimiertes) |
 | Fenster | „nächstes Fenster“, „Fenster wechseln“ | Wie Alt+Tab |
 | Fenster | „App schließen“, „Firefox schließen“ | Schickt dem vorderen Fenster eine Schließen-Anfrage (die App fragt selbst nach ungespeicherten Daten). Mit Namen nur, wenn diese App vorn ist. Desktop, Taskleiste und Murmel selbst bleiben unberührt, der Taskmanager wird nur minimiert |
-| System | „zur Startseite“, „Startbildschirm“ | Desktop zeigen (Win+D) |
+| System | „zur Startseite“, „gehe zum Desktop“, „gehe zum Startbildschirm“, „Desktop aufrufen“, „zeige den Desktop“, „Arbeitsfläche“ | Desktop zeigen (Win+D) |
+| System | „Startmenü“, „öffne das Startmenü“ | Öffnet das Startmenü |
+| System | „suche im Startmenü nach Rechner“ | Öffnet das Startmenü und tippt den Suchbegriff (ohne Enter, du siehst die Treffer) |
 | System | „zurück“ | Alt+Pfeil links |
 | System | „Bildschirm sperren“ | Sperrt den Rechner |
 | System | „Screenshot“ | Ausschneiden-Werkzeug (Win+Umschalt+S) |
@@ -31,7 +33,8 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | Timer | „Timer pausieren“, „Timer fortsetzen“, „Timer löschen“, „alle Timer löschen“ | Steuert den Timer, der als Nächster abläuft |
 | Wecker | „Wecker auf sieben Uhr dreißig“, „Wecker am Mittwoch um sieben Uhr“ | Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche |
 | Wecker | „Wann klingelt der nächste Wecker“, „Weckerliste“, „Wecker löschen“ | Zeigt den nächsten Wecker bzw. die Liste, löscht den nächsten Wecker |
-| Klingeln | „Timer stoppen“, „Wecker aus“ | Beendet das Klingeln |
+| Klingeln | „Timer stoppen“, „Wecker aus“, „stopp“ | Beendet das Klingeln früher. Es endet sonst nach der eingestellten Zahl von Wiederholungen von selbst (Seite Timer: Ton, Datei, Wiederholungen, Pause) |
+| Wecker, Timer | „alle Wecker löschen“, „alle Timer löschen“, „alle Timer und alle Wecker löschen“ | Löscht sie. Die Seite Timer zeigt alle laufenden Timer und Wecker und löscht einzelne |
 | Tasten | „Enter“, „bestätigen“, „Escape“, „abbrechen“ | Sendet die Taste an das vordere Fenster |
 | Tasten | „kopieren“, „einfügen“, „ausschneiden“, „alles markieren“, „rückgängig“, „speichern“ | Strg+C, Strg+V, Strg+X, Strg+A, Strg+Z, Strg+S |
 | Tasten | „Strg C“, „Strg Umschalt T“, „Alt Pfeil links“, „drücke F5“ | Beliebige Kombination aus Strg, Umschalt, Alt und einer Taste. Alt+F4 sendet Murmel nie, die Windows-Taste gibt es nicht |

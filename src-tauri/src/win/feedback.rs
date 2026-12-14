@@ -58,6 +58,37 @@ fn speak(app: &AppHandle, kind: &str, text: &str, settings: &MurmelSettings) {
     });
 }
 
+/// Der Klingelton für Timer und Wecker: Piepton, Sprachausgabe oder eigene Tondatei. Ist die
+/// Datei nicht lesbar, klingelt der Piepton.
+pub fn play_ring(app: &AppHandle, settings: &MurmelSettings, text: &str) {
+    use crate::murmel_settings::RingSound;
+    let beep = |app: &AppHandle| {
+        play(app, wav_bytes(&murmel_logic::alarm_samples(), CHIRP_RATE), "Klingelton Piepton");
+    };
+    match settings.ring_sound {
+        RingSound::Beep => beep(app),
+        RingSound::Voice => {
+            let (rate, pitch, voice) = (settings.speech_rate, settings.speech_pitch, settings.speech_voice.clone());
+            let app = app.clone();
+            let text = text.to_string();
+            std::thread::spawn(move || match speech::synthesize(&text, rate, pitch, &voice) {
+                Ok((wav, name)) => play(&app, wav, &format!("Klingelton Stimme {name}")),
+                Err(e) => {
+                    log::warn!("{e}");
+                    play(&app, wav_bytes(&murmel_logic::alarm_samples(), CHIRP_RATE), "Klingelton Piepton");
+                }
+            });
+        }
+        RingSound::File => match std::fs::read(&settings.ring_file) {
+            Ok(bytes) if !bytes.is_empty() => play(app, bytes, "Klingelton Datei"),
+            _ => {
+                crate::selftest_log::line("Klingeldatei nicht lesbar, es klingelt der Piepton");
+                beep(app)
+            }
+        },
+    }
+}
+
 /// Zeigt die Blase und gibt je nach Einstellung Ton oder Stimme aus. `kind`: `ok`, `info`,
 /// `repeat`, `fail`.
 pub fn show(app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str) {

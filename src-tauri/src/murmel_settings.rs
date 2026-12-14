@@ -27,6 +27,19 @@ pub enum FeedbackMode {
     Voice,
 }
 
+/// Was bei einem abgelaufenen Timer oder Wecker zu hören ist.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum RingSound {
+    /// Dreifacher Piepton.
+    #[default]
+    Beep,
+    /// Sprachausgabe: „Timer abgelaufen“ bzw. die Weckzeit.
+    Voice,
+    /// Eigene Tondatei (wav, mp3, flac, ogg).
+    File,
+}
+
 /// Ein schaltbares Licht (Shelly der neuen Generation, Ausgang 0).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 #[serde(default)]
@@ -92,6 +105,14 @@ pub struct MurmelSettings {
     pub speech_pitch: f32,
     /// Gewählte Stimme der Sprachausgabe (Windows, Anzeigename); leer = deutsche weibliche Stimme.
     pub speech_voice: String,
+    /// Ton bei abgelaufenem Timer oder Wecker (Windows).
+    pub ring_sound: RingSound,
+    /// Eigene Tondatei für `RingSound::File`.
+    pub ring_file: String,
+    /// Wie oft der Ton gespielt wird, bevor das Klingeln von selbst endet (1 bis 20).
+    pub ring_repeats: u32,
+    /// Pause zwischen zwei Tönen in Sekunden (1 bis 30).
+    pub ring_gap_secs: u32,
 }
 
 impl Default for MurmelSettings {
@@ -112,6 +133,10 @@ impl Default for MurmelSettings {
             speech_rate: 1.0,
             speech_pitch: 1.0,
             speech_voice: String::new(),
+            ring_sound: RingSound::Beep,
+            ring_file: String::new(),
+            ring_repeats: 3,
+            ring_gap_secs: 4,
         }
     }
 }
@@ -128,6 +153,9 @@ impl MurmelSettings {
         };
         self.silence_secs = fix(self.silence_secs, MIN_SILENCE_SECS, MAX_SILENCE_SECS, defaults.silence_secs);
         self.speech_rate = fix(self.speech_rate, MIN_SPEECH, MAX_SPEECH, defaults.speech_rate);
+        self.ring_file = self.ring_file.trim().chars().take(500).collect();
+        self.ring_repeats = self.ring_repeats.clamp(1, 20);
+        self.ring_gap_secs = self.ring_gap_secs.clamp(1, 30);
         self.speech_voice = self.speech_voice.trim().chars().take(100).collect();
         self.speech_pitch = fix(self.speech_pitch, MIN_SPEECH, MAX_SPEECH, defaults.speech_pitch);
         for device in &mut self.shellys {

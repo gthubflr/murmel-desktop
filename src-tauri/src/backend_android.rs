@@ -135,7 +135,11 @@ fn execute(
         | Command::CustomKeys(_)
         | Command::Scroll { .. }
         | Command::Search { .. }
-        | Command::ClearText => {
+        | Command::ClearText
+        | Command::StartMenu
+        | Command::StartSearch(_)
+        | Command::AlarmDeleteAll
+        | Command::ScheduleClear => {
             Err("Das gibt es auf diesem Gerät nicht".to_string())
         }
         Command::NextAlarm => bridge::act_message(app, "nextAlarm", json!({})),

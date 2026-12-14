@@ -21,7 +21,8 @@
     "debug": "调试",
     "about": "关于",
     "commands": "Voice commands",
-    "backup": "Backup"
+    "backup": "Backup",
+    "timers": "Timers"
   },
   "onboarding": {
     "customModelDescription": "非官方支持",
@@ -1009,6 +1010,37 @@
       "description": "Recording ends by itself when you stop speaking for a while. Pressing the shortcut still ends it at once.",
       "silence": "Pause until the end",
       "silenceDescription": "Short values are fast but cut off thinking pauses. 2 to 3 seconds usually work well."
+    },
+    "timers": {
+      "running": {
+        "title": "Running timers and alarms",
+        "description": "Set them by voice, for example \"timer five minutes\" or \"alarm seven thirty\". They only ring while Murmel is running.",
+        "empty": "No timers or alarms set.",
+        "timer": "Timer, {{time}} left",
+        "paused": "paused",
+        "in": "in {{time}}",
+        "clearAll": "Delete all",
+        "stopRinging": "Stop ringing"
+      },
+      "ring": {
+        "title": "Ringing",
+        "description": "What you hear when a timer or alarm goes off. The sound ends by itself after the set number of repeats. \"Stop\" by voice or the button above ends it sooner.",
+        "sound": "Sound",
+        "soundDescription": "Beep, a spoken message, or your own sound file.",
+        "beep": "Beep",
+        "voice": "Voice message",
+        "file": "Own sound file",
+        "fileLabel": "Sound file",
+        "fileDescription": "wav, mp3, flac or ogg. If the file cannot be read, the beep plays.",
+        "noFile": "No file chosen",
+        "chooseFile": "Choose file",
+        "fileFilter": "Sound files",
+        "repeats": "Repeats",
+        "repeatsDescription": "How often the sound plays before the ringing stops by itself.",
+        "gap": "Pause between sounds",
+        "gapDescription": "Seconds between two sounds.",
+        "test": "Test the sound"
+      }
     }
   },
   "footer": {

@@ -36,6 +36,9 @@ pub struct Request {
     /// Eigene Verknüpfungen nur für diesen Test (werden nicht gespeichert).
     #[serde(default)]
     pub links: Vec<LinkSpec>,
+    /// Klingeln nur für diesen Test (Wiederholungen und Pause), damit Tests schnell bleiben.
+    #[serde(default)]
+    pub ring: Option<RingSpec>,
     /// Eigene Tastenkürzel nur für diesen Test (werden nicht gespeichert).
     #[serde(default)]
     pub key_links: Vec<LinkSpec>,
@@ -80,6 +83,12 @@ pub struct FeedbackSpec {
     /// `off`, `tones` oder `voice`.
     #[serde(default)]
     pub mode: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct RingSpec {
+    pub repeats: u32,
+    pub gap_secs: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -142,6 +151,13 @@ mod tests {
         assert_eq!(t.model_id, "a/b.gguf");
         assert_eq!(t.wav, "C:\\x.wav");
         assert_eq!(t.device.as_deref(), Some("cpu"));
+    }
+
+    #[test]
+    fn ring_can_be_shortened_for_the_test() {
+        let r = parse_request(r#"{"command":"Timer 2 Sekunden","ring":{"repeats":2,"gap_secs":1}}"#).unwrap();
+        assert_eq!(r.ring, Some(RingSpec { repeats: 2, gap_secs: 1 }));
+        assert_eq!(parse_request(r#"{"command":"x"}"#).unwrap().ring, None);
     }
 
     #[test]

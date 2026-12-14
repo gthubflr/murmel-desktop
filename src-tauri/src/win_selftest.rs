@@ -42,6 +42,13 @@ pub fn spawn_if_requested(app: &AppHandle) {
             .collect();
         crate::murmel_settings::override_current(settings);
     }
+    // Kurzes Klingeln für den Test (nur im Speicher).
+    if let Some(ring) = &request.ring {
+        let mut settings = crate::murmel_settings::current();
+        settings.ring_repeats = ring.repeats;
+        settings.ring_gap_secs = ring.gap_secs;
+        crate::murmel_settings::override_current(settings);
+    }
     // Eigene Tastenkürzel für den Test (nur im Speicher).
     if !request.key_links.is_empty() {
         let mut settings = crate::murmel_settings::current();
