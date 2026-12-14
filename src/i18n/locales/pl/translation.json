@@ -724,7 +724,10 @@
       "showMore": "Pokaż więcej",
       "showLess": "Pokaż mniej",
       "dropTitle": "Upuść, aby transkrybować",
-      "dropDescription": "Pojawi się w historii."
+      "dropDescription": "Pojawi się w historii.",
+      "clearAll": "Clear history",
+      "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+      "clearFailed": "The history could not be cleared."
     },
     "debug": {
       "title": "Debugowanie",

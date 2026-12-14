@@ -724,7 +724,10 @@
       "showMore": "Visa mer",
       "showLess": "Visa mindre",
       "dropTitle": "Släpp för att transkribera",
-      "dropDescription": "Den visas i historiken."
+      "dropDescription": "Den visas i historiken.",
+      "clearAll": "Clear history",
+      "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+      "clearFailed": "The history could not be cleared."
     },
     "debug": {
       "title": "Felsökning",

@@ -84,7 +84,11 @@ fn search(query: &str, browser: Option<&str>) -> Result<(), String> {
     keys::send_combo(&KeyCombo::ctrl(Key::Letter('l')))?;
     std::thread::sleep(Duration::from_millis(200));
     keys::type_text(query)?;
-    std::thread::sleep(Duration::from_millis(150));
+    std::thread::sleep(Duration::from_millis(250));
+    // Browser hängen beim Tippen eine Autovervollständigung an (etwa eine Webadresse, die mit dem
+    // Suchbegriff beginnt). Entf entfernt sie, damit Enter wirklich nach dem Begriff sucht.
+    keys::send_combo(&KeyCombo::key(Key::Delete))?;
+    std::thread::sleep(Duration::from_millis(100));
     keys::send_combo(&KeyCombo::key(Key::Enter))
 }
 
@@ -175,6 +179,16 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
         Command::Keys { combo, label } => {
             keys::send_combo(combo)?;
             done(label.clone())
+        }
+        Command::ClearText => {
+            keys::send_combo(&KeyCombo::ctrl(Key::Letter('a')))?;
+            std::thread::sleep(Duration::from_millis(80));
+            keys::send_combo(&KeyCombo::key(Key::Delete))?;
+            done(command.describe(None))
+        }
+        Command::SettingsTopic { uri, .. } => {
+            launch::open(uri, None)?;
+            done(command.describe(None))
         }
         Command::CustomKeys(name) => {
             let combo = custom_keys(settings, name)

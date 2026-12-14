@@ -724,7 +724,10 @@
       "showMore": "Xem thêm",
       "showLess": "Thu gọn",
       "dropTitle": "Thả để chép lời",
-      "dropDescription": "Nó sẽ xuất hiện trong Lịch sử."
+      "dropDescription": "Nó sẽ xuất hiện trong Lịch sử.",
+      "clearAll": "Clear history",
+      "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+      "clearFailed": "The history could not be cleared."
     },
     "debug": {
       "title": "Gỡ lỗi",

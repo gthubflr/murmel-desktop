@@ -60,6 +60,16 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Tasten",
+    say: ["Text löschen", "Entf", "Backspace", "Wort löschen", "Leertaste", "neue Zeile"],
+    what: "Bearbeitet das aktuelle Textfeld. „Text löschen“ markiert alles und löscht es (Strg+A, Entf).",
+  },
+  {
+    group: "Tasten",
+    say: ["nächstes Feld", "vorheriges Feld"],
+    what: "Springt zum nächsten oder vorherigen Textfeld (Tab, Umschalt+Tab).",
+  },
+  {
+    group: "Tasten",
     say: ["drücke Equalizer"],
     what: "Sendet ein eigenes Tastenkürzel (Einstellungen, Sprachbefehle, Eigene Tastenkürzel), z. B. Strg+E für ein Programm, das Murmel sonst nicht kennt.",
   },
@@ -70,8 +80,8 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Web",
-    say: ["suche in Firefox nach Wetter Berlin", "suche nach Katzen"],
-    what: "Holt den Browser nach vorn, springt in die Adressleiste, tippt den Suchbegriff und drückt Enter (mit deiner Standardsuche). Der Suchbegriff geht bis zum Satzende. Läuft der Browser nicht, öffnet Murmel eine Google-Suche.",
+    say: ["suche in Firefox nach Wetter Berlin", "suche in Firefox Wetter Berlin", "suche nach Katzen"],
+    what: "Holt den Browser nach vorn, springt in die Adressleiste, tippt den Suchbegriff, entfernt eine Autovervollständigung und drückt Enter (mit deiner Standardsuche). Der Suchbegriff geht bis zum Satzende. Läuft der Browser nicht, öffnet Murmel eine Google-Suche.",
   },
   {
     group: "System",
@@ -93,7 +103,12 @@ export const COMMANDS: CommandHelp[] = [
   {
     group: "System",
     say: ["Einstellungen öffnen", "WLAN-Einstellungen", "Bluetooth-Einstellungen"],
-    what: "Öffnet die Windows-Einstellungsseite.",
+    what: "Öffnet die Windows-Einstellungen, WLAN oder Bluetooth.",
+  },
+  {
+    group: "System",
+    say: ["öffne Windows Update", "Einstellungen Bildschirm", "Soundeinstellungen", "Datenschutz Einstellungen"],
+    what: "Öffnet eine bestimmte Einstellungsseite: Windows Update, Anzeige, Sound, Apps, Netzwerk, Personalisierung, Konto, Datenschutz, Energie, Speicher, Standard-Apps, Datum und Uhrzeit, Sprache, Drucker, Maus, Tastatur, Benachrichtigungen, Taskleiste, Autostart, Wiederherstellung, VPN, Hotspot, Flugmodus, Nachtlicht, Systeminfo, Windows-Sicherheit.",
   },
   {
     group: "Musik und Lautstärke",

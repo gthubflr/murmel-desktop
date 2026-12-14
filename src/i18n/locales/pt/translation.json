@@ -724,7 +724,10 @@
       "showMore": "Mostrar mais",
       "showLess": "Mostrar menos",
       "dropTitle": "Solte para transcrever",
-      "dropDescription": "Ele aparecerá no histórico."
+      "dropDescription": "Ele aparecerá no histórico.",
+      "clearAll": "Clear history",
+      "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+      "clearFailed": "The history could not be cleared."
     },
     "debug": {
       "title": "Depuração",

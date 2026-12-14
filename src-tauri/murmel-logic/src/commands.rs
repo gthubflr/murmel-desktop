@@ -66,6 +66,10 @@ pub enum Command {
     CustomKeys(String),
     /// Das Fenster unter dem Mauszeiger scrollen (nur Windows).
     Scroll { down: bool, amount: ScrollAmount },
+    /// Im aktuellen Textfeld den ganzen Text löschen (Strg+A, Entf; nur Windows).
+    ClearText,
+    /// Eine bestimmte Seite der Windows-Einstellungen öffnen (nur Windows).
+    SettingsTopic { uri: &'static str, label: &'static str },
     /// Im Browser suchen (nur Windows): Adressleiste, Suchbegriff, Enter. `browser`: Name wie
     /// gesprochen, `None` = der gerade vordere Browser oder der Standardbrowser.
     Search { query: String, browser: Option<String> },
@@ -98,6 +102,8 @@ pub fn supported_on_android(command: &Command) -> bool {
             | Command::CustomKeys(_)
             | Command::Scroll { .. }
             | Command::Search { .. }
+            | Command::ClearText
+            | Command::SettingsTopic { .. }
     )
 }
 
@@ -130,7 +136,14 @@ impl Command {
             Command::Scroll { down: false, amount: ScrollAmount::Edge } => "Ganz nach oben".into(),
             Command::Scroll { down: true, .. } => "Nach unten".into(),
             Command::Scroll { down: false, .. } => "Nach oben".into(),
-            Command::Search { query, .. } => format!("Suche: {query}"),
+            Command::Search { query, browser: None } => format!("Suche: {query}"),
+            Command::Search { query, browser: Some(browser) } => {
+                let mut name = browser.chars();
+                let name: String = name.next().map(|c| c.to_uppercase().chain(name).collect()).unwrap_or_default();
+                format!("Suche in {name}: {query}")
+            }
+            Command::ClearText => "Text gelöscht".into(),
+            Command::SettingsTopic { label, .. } => format!("Öffne {label}"),
             Command::TimerResume => "Timer läuft weiter".into(),
             Command::TimerDeleteAll => "Alle Timer gelöscht".into(),
             Command::Light { on: true, .. } => "Licht an".into(),
@@ -612,6 +625,9 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     if joined.contains("bluetooth") {
         return Some(Command::OpenSettings(SettingsPage::Bluetooth));
     }
+    if let Some((uri, label)) = settings_topic(tokens) {
+        return Some(Command::SettingsTopic { uri, label });
+    }
     if has(tokens, &["einstellungen", "einstellung"]) {
         return Some(Command::OpenSettings(SettingsPage::General));
     }
@@ -665,6 +681,57 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     open_app_name(tokens).map(Command::OpenApp)
 }
 
+/// Seiten der Windows-Einstellungen: (Wörter, Adresse, Beschriftung, auch ohne „Einstellungen“).
+const SETTINGS_TOPICS: &[(&[&str], &str, &str, bool)] = &[
+    (&["update", "updates", "aktualisierung", "aktualisierungen", "windowsupdate"], "ms-settings:windowsupdate", "Windows Update", true),
+    (&["bildschirm", "anzeige", "display", "monitor"], "ms-settings:display", "Anzeige", false),
+    (&["sound", "ton", "audio", "klang"], "ms-settings:sound", "Sound", false),
+    (&["apps", "anwendungen", "programme"], "ms-settings:appsfeatures", "Apps", false),
+    (&["netzwerk", "internet"], "ms-settings:network", "Netzwerk", false),
+    (&["personalisierung", "hintergrund", "farben", "design", "themes"], "ms-settings:personalization", "Personalisierung", false),
+    (&["konto", "konten", "benutzerkonto", "benutzerkonten"], "ms-settings:yourinfo", "Konto", false),
+    (&["datenschutz"], "ms-settings:privacy", "Datenschutz", false),
+    (&["akku", "energie", "energiesparen", "energieoptionen", "strom"], "ms-settings:powersleep", "Energie", false),
+    (&["speicher", "speicherplatz"], "ms-settings:storagesense", "Speicher", false),
+    (&["standardapps", "standardprogramme"], "ms-settings:defaultapps", "Standard-Apps", false),
+    (&["datum", "uhrzeit", "zeit"], "ms-settings:dateandtime", "Datum und Uhrzeit", false),
+    (&["sprache", "region", "spracheinstellungen"], "ms-settings:regionlanguage", "Sprache und Region", false),
+    (&["drucker", "scanner"], "ms-settings:printers", "Drucker", false),
+    (&["maus", "touchpad"], "ms-settings:mousetouchpad", "Maus", false),
+    (&["tastatur", "eingabe"], "ms-settings:typing", "Eingabe", false),
+    (&["benachrichtigungen", "mitteilungen"], "ms-settings:notifications", "Benachrichtigungen", false),
+    (&["taskleiste"], "ms-settings:taskbar", "Taskleiste", false),
+    (&["autostart"], "ms-settings:startupapps", "Autostart", false),
+    (&["wiederherstellung", "zuruecksetzen"], "ms-settings:recovery", "Wiederherstellung", false),
+    (&["barrierefreiheit"], "ms-settings:easeofaccess", "Barrierefreiheit", false),
+    (&["vpn"], "ms-settings:network-vpn", "VPN", false),
+    (&["hotspot"], "ms-settings:network-mobilehotspot", "Hotspot", false),
+    (&["flugmodus"], "ms-settings:network-airplanemode", "Flugmodus", false),
+    (&["nachtlicht", "nachtmodus"], "ms-settings:nightlight", "Nachtlicht", false),
+    (&["systeminfo", "systeminformationen", "geraeteinformationen"], "ms-settings:about", "Systeminfo", false),
+    (&["defender", "windowssicherheit", "sicherheit"], "windowsdefender:", "Windows-Sicherheit", false),
+];
+
+/// „Einstellungen Bildschirm“, „Soundeinstellungen“, „Windows Update“: die passende Seite.
+fn settings_topic(tokens: &[&str]) -> Option<(&'static str, &'static str)> {
+    // „Soundeinstellungen“ in „sound“ und „einstellungen“ zerlegen.
+    let mut words: Vec<&str> = Vec::new();
+    for token in tokens {
+        match token.strip_suffix("einstellungen").or_else(|| token.strip_suffix("einstellung")) {
+            Some(prefix) if !prefix.is_empty() => {
+                words.push(prefix);
+                words.push("einstellungen");
+            }
+            _ => words.push(token),
+        }
+    }
+    let wants_settings = has(&words, &["einstellungen", "einstellung"]);
+    SETTINGS_TOPICS
+        .iter()
+        .find(|(keys, _, _, bare)| has(&words, keys) && (wants_settings || *bare))
+        .map(|(_, uri, label, _)| (*uri, *label))
+}
+
 const BROWSERS: &[&str] = &["firefox", "chrome", "edge", "brave", "opera", "vivaldi"];
 
 /// „suche in Firefox nach Wetter“ aus den Originalwörtern (ab „suche“ bis zum Satzende).
@@ -675,6 +742,13 @@ fn parse_search(words: &[&str]) -> Option<Command> {
     let nach = rest.iter().position(|w| normalize(w).trim() == "nach");
     let (browser_words, query_words): (&[&str], &[&str]) = match nach {
         Some(n) => (&rest[..n], &rest[n + 1..]),
+        // „suche in Firefox Shelly“ ohne „nach“: Präposition und Browsername, dann der Suchbegriff.
+        None if rest.len() >= 3
+            && matches!(normalize(rest[0]).trim(), "in" | "im" | "bei")
+            && BROWSERS.contains(&normalize(rest[1]).trim()) =>
+        {
+            (&rest[..2], &rest[2..])
+        }
         None => (&[], rest),
     };
     let browser: Vec<String> = browser_words
@@ -791,6 +865,24 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
         }
     }
 
+    // Textfelder wechseln: „nächstes Feld“ (Tab), „vorheriges Feld“ (Umschalt+Tab).
+    if has(tokens, &["feld", "textfeld", "eingabefeld"]) {
+        if has(tokens, &["naechstes", "naechste", "naechsten", "weiter"]) {
+            return keys(KeyCombo::key(Key::Tab), "Nächstes Feld");
+        }
+        if has(tokens, &["vorheriges", "voriges", "vorherige", "vorige", "zurueck"]) {
+            return keys(KeyCombo::new(false, true, false, Key::Tab), "Vorheriges Feld");
+        }
+    }
+    // Text im aktuellen Feld ganz löschen.
+    if has_prefix(tokens, "loesch") || has_prefix(tokens, "entfern") || has_prefix(tokens, "leer") {
+        let whole = has(tokens, &["text", "alles", "feld", "textfeld", "eingabefeld", "inhalt"]);
+        let part = has(tokens, &["zeichen", "wort", "buchstabe", "buchstaben"]);
+        if whole && !part {
+            return Some(Command::ClearText);
+        }
+    }
+
     // Feste Wendungen (ohne Füllwörter genau diese Wörter).
     const PHRASES: &[(&[&str], KeyCombo, &str)] = &[
         (&["enter"], KeyCombo::key(Key::Enter), "Enter"),
@@ -815,6 +907,18 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
         (&["mach", "rueckgaengig"], KeyCombo::ctrl(Key::Letter('z')), "Rückgängig"),
         (&["wiederherstellen"], KeyCombo::ctrl(Key::Letter('y')), "Wiederherstellen"),
         (&["speichern"], KeyCombo::ctrl(Key::Letter('s')), "Speichern"),
+        (&["entf"], KeyCombo::key(Key::Delete), "Entf"),
+        (&["delete"], KeyCombo::key(Key::Delete), "Entf"),
+        (&["backspace"], KeyCombo::key(Key::Backspace), "Rücktaste"),
+        (&["rueck"], KeyCombo::key(Key::Backspace), "Rücktaste"),
+        (&["ruecktaste"], KeyCombo::key(Key::Backspace), "Rücktaste"),
+        (&["zeichen", "loeschen"], KeyCombo::key(Key::Backspace), "Zeichen gelöscht"),
+        (&["letztes", "zeichen", "loeschen"], KeyCombo::key(Key::Backspace), "Zeichen gelöscht"),
+        (&["wort", "loeschen"], KeyCombo::ctrl(Key::Backspace), "Wort gelöscht"),
+        (&["leertaste"], KeyCombo::key(Key::Space), "Leertaste"),
+        (&["leerzeichen"], KeyCombo::key(Key::Space), "Leertaste"),
+        (&["neue", "zeile"], KeyCombo::key(Key::Enter), "Neue Zeile"),
+        (&["zeilenumbruch"], KeyCombo::key(Key::Enter), "Neue Zeile"),
     ];
     for (phrase, combo, label) in PHRASES {
         if words.as_slice() == *phrase {
@@ -1110,6 +1214,63 @@ mod tests {
         );
         assert!(cmds("suche in Firefox nach").is_empty(), "ohne Suchbegriff kein Befehl");
         assert_eq!(cmds("suche Wetter morgen"), vec![search("Wetter morgen", None)]);
+    }
+
+    #[test]
+    fn text_editing_keys() {
+        assert_eq!(cmds("Text löschen"), vec![ClearText]);
+        assert_eq!(cmds("den ganzen Text löschen"), vec![ClearText]);
+        assert_eq!(cmds("alles löschen"), vec![ClearText]);
+        assert_eq!(key("Entf").unwrap().0, KeyCombo::key(Key::Delete));
+        assert_eq!(key("Backspace").unwrap().0, KeyCombo::key(Key::Backspace));
+        assert_eq!(key("Rücktaste").unwrap().0, KeyCombo::key(Key::Backspace));
+        assert_eq!(key("Zeichen löschen").unwrap().0, KeyCombo::key(Key::Backspace));
+        assert_eq!(key("Wort löschen").unwrap().0, KeyCombo::ctrl(Key::Backspace));
+        assert_eq!(key("Leertaste").unwrap().0, KeyCombo::key(Key::Space));
+        assert_eq!(key("neue Zeile").unwrap().0, KeyCombo::key(Key::Enter));
+        // Bestehende Löschbefehle bleiben.
+        assert_eq!(cmds("Timer löschen"), vec![TimerStop { delete: true }]);
+        assert_eq!(cmds("alle Timer löschen"), vec![TimerDeleteAll]);
+    }
+
+    #[test]
+    fn switching_the_text_field() {
+        assert_eq!(key("nächstes Feld").unwrap().0, KeyCombo::key(Key::Tab));
+        assert_eq!(key("nächstes Textfeld").unwrap().0, KeyCombo::key(Key::Tab));
+        assert_eq!(key("vorheriges Feld").unwrap().0, KeyCombo::new(false, true, false, Key::Tab));
+        assert_eq!(key("voriges Textfeld").unwrap().0, KeyCombo::new(false, true, false, Key::Tab));
+    }
+
+    #[test]
+    fn search_without_the_word_nach() {
+        assert_eq!(cmds("suche in Firefox Shelly"), vec![search("Shelly", Some("firefox"))]);
+        assert_eq!(cmds("Suche bei Chrome Wetter morgen."), vec![search("Wetter morgen", Some("chrome"))]);
+        assert_eq!(cmds("suche in Berlin Wetter"), vec![search("in Berlin Wetter", None)]);
+        assert_eq!(search("Shelly", Some("firefox")).describe(None), "Suche in Firefox: Shelly");
+    }
+
+    fn topic(text: &str) -> Option<&'static str> {
+        match cmds(text).as_slice() {
+            [SettingsTopic { uri, .. }] => Some(*uri),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn settings_topic_pages() {
+        assert_eq!(topic("öffne Windows Update"), Some("ms-settings:windowsupdate"));
+        assert_eq!(topic("öffne Einstellungen Windows Update"), Some("ms-settings:windowsupdate"));
+        assert_eq!(topic("Updates"), Some("ms-settings:windowsupdate"));
+        assert_eq!(topic("Einstellungen Bildschirm"), Some("ms-settings:display"));
+        assert_eq!(topic("öffne die Soundeinstellungen"), Some("ms-settings:sound"));
+        assert_eq!(topic("Datenschutz Einstellungen"), Some("ms-settings:privacy"));
+        assert_eq!(topic("öffne die Einstellungen für Apps"), Some("ms-settings:appsfeatures"));
+        assert_eq!(topic("Energiespar Einstellungen"), None, "unbekannt bleibt allgemein");
+        assert_eq!(cmds("öffne Einstellungen"), vec![OpenSettings(SettingsPage::General)]);
+        assert_eq!(cmds("WLAN Einstellungen"), vec![OpenSettings(SettingsPage::Wifi)]);
+        assert_eq!(cmds("Bluetooth-Einstellungen"), vec![OpenSettings(SettingsPage::Bluetooth)]);
+        assert_eq!(cmds("öffne Rechner"), vec![OpenApp("rechner".into())]);
+        assert!(!supported_on_android(&SettingsTopic { uri: "ms-settings:display", label: "Anzeige" }));
     }
 
     #[test]

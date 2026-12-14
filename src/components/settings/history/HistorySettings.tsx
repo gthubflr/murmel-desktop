@@ -5,7 +5,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { ask } from "@tauri-apps/plugin-dialog";
 import { readFile } from "@tauri-apps/plugin-fs";
 import {
   Check,
@@ -283,6 +284,22 @@ export const HistorySettings: React.FC = () => {
     }
   };
 
+  const clearHistory = async () => {
+    const confirmed = await ask(t("settings.history.clearConfirm"), {
+      title: t("settings.history.clearAll"),
+      kind: "warning",
+    });
+    if (!confirmed) return;
+    try {
+      await invoke("clear_history");
+      setEntries([]);
+    } catch (error) {
+      console.error("Failed to clear history:", error);
+      notify({ title: t("settings.history.clearFailed") });
+      loadPage();
+    }
+  };
+
   const transcribeFile = async () => {
     try {
       await pickAndTranscribeFiles();
@@ -360,6 +377,11 @@ export const HistorySettings: React.FC = () => {
               onClick={transcribeFile}
               label={t("settings.history.transcribeFile")}
               icon={FilePlus}
+            />
+            <HeaderButton
+              onClick={clearHistory}
+              label={t("settings.history.clearAll")}
+              icon={Trash2}
             />
             <HeaderButton
               onClick={openRecordingsFolder}

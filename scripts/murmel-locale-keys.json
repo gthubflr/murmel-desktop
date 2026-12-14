@@ -116,6 +116,11 @@
         "description": "Recording ends by itself when you stop speaking for a while. Pressing the shortcut still ends it at once.",
         "silence": "Pause until the end",
         "silenceDescription": "Short values are fast but cut off thinking pauses. 2 to 3 seconds usually work well."
+      },
+      "history": {
+        "clearAll": "Clear history",
+        "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+        "clearFailed": "The history could not be cleared."
       }
     }
   },
@@ -236,6 +241,11 @@
         "description": "Die Aufnahme endet von selbst, wenn du eine Weile nichts mehr sagst. Das Tastenkürzel beendet weiterhin sofort.",
         "silence": "Pause bis zum Ende",
         "silenceDescription": "Kurze Werte sind schnell, schneiden aber Denkpausen ab. Mit 2 bis 3 Sekunden fährt man meist gut."
+      },
+      "history": {
+        "clearAll": "Verlauf leeren",
+        "clearConfirm": "Den gesamten Verlauf löschen, auch gespeicherte Einträge und alle Aufnahmen? Das lässt sich nicht rückgängig machen.",
+        "clearFailed": "Der Verlauf konnte nicht geleert werden."
       }
     }
   }

@@ -724,7 +724,10 @@
       "showMore": "عرض المزيد",
       "showLess": "عرض أقل",
       "dropTitle": "أفلت الملف لنسخه",
-      "dropDescription": "سيظهر في السجل."
+      "dropDescription": "سيظهر في السجل.",
+      "clearAll": "Clear history",
+      "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+      "clearFailed": "The history could not be cleared."
     },
     "debug": {
       "title": "تصحيح الأخطاء",

@@ -724,7 +724,10 @@
       "showMore": "Mehr anzeigen",
       "showLess": "Weniger anzeigen",
       "dropTitle": "Zum Transkribieren ablegen",
-      "dropDescription": "Es erscheint im Verlauf."
+      "dropDescription": "Es erscheint im Verlauf.",
+      "clearAll": "Verlauf leeren",
+      "clearConfirm": "Den gesamten Verlauf löschen, auch gespeicherte Einträge und alle Aufnahmen? Das lässt sich nicht rückgängig machen.",
+      "clearFailed": "Der Verlauf konnte nicht geleert werden."
     },
     "debug": {
       "title": "Debug",

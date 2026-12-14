@@ -52,6 +52,13 @@ $p = Wait-Process-Named "SystemSettings"
 Report ([bool]$p) "WLAN Einstellungen oeffnet die Einstellungen" $out
 Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
 
+# 3b. Bestimmte Einstellungsseite: "öffne Windows Update" meldet die Seite und startet die Einstellungen.
+Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
+$out = Run-Command "öffne Windows Update"
+$p = Wait-Process-Named "SystemSettings"
+Report (([bool]$p) -and [bool]($out | Select-String "ckmeldung ok: .ffne Windows Update" -Quiet)) "oeffne Windows Update oeffnet die Update-Seite" $out
+Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
+
 # 4. Webadresse im Standardbrowser (Trockenlauf, öffnet nichts).
 $out = Run-Command "oeffne URL golem punkt de"
 Report ([bool]($out | Select-String "Trockenlauf: .+ffne https://golem.de" -Quiet)) "oeffne URL golem punkt de (Trockenlauf)" $out

@@ -23,7 +23,8 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | System | „Bildschirm sperren“ | Sperrt den Rechner |
 | System | „Screenshot“ | Ausschneiden-Werkzeug (Win+Umschalt+S) |
 | System | „Rechner herunterfahren“, „Handy ausschalten“ | Öffnet nur den Herunterfahren-Dialog, du bestätigst selbst |
-| System | „Einstellungen öffnen“, „WLAN-Einstellungen“, „Bluetooth-Einstellungen“ | Öffnet die Windows-Einstellungsseite |
+| System | „Einstellungen öffnen“, „WLAN-Einstellungen“, „Bluetooth-Einstellungen“ | Öffnet die Windows-Einstellungen, WLAN oder Bluetooth |
+| System | „öffne Windows Update“, „Einstellungen Bildschirm“, „Soundeinstellungen“, „Datenschutz Einstellungen“ | Öffnet eine bestimmte Einstellungsseite: Windows Update, Anzeige, Sound, Apps, Netzwerk, Personalisierung, Konto, Datenschutz, Energie, Speicher, Standard-Apps, Datum und Uhrzeit, Sprache, Drucker, Maus, Tastatur, Benachrichtigungen, Taskleiste, Autostart, Wiederherstellung, VPN, Hotspot, Flugmodus, Nachtlicht, Systeminfo, Windows-Sicherheit |
 | Musik | „spiele Musik“, „Pause“, „nächstes Lied“, „vorheriges Lied“ | Medientasten (Wiedergabe und Pause sind bei Windows dieselbe Taste) |
 | Lautstärke | „lauter“, „leiser“ | Eine Stufe |
 | Timer | „Timer auf fünf Minuten“, „Timer 30 Sekunden“, „Timer eine Stunde“ | Stellt einen Timer (läuft in Murmel) |
@@ -36,9 +37,11 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | Tasten | „Strg C“, „Strg Umschalt T“, „Alt Pfeil links“, „drücke F5“ | Beliebige Kombination aus Strg, Umschalt, Alt und einer Taste. Alt+F4 sendet Murmel nie, die Windows-Taste gibt es nicht |
 | Tasten | „nächster Tab“, „vorheriger Tab“, „Tab drei“, „neuer Tab“, „Tab schließen“ | Tabs im Browser (Strg+Tab, Strg+Umschalt+Tab, Strg+3, Strg+T, Strg+W) |
 | Tasten | „Pfeil runter“, „Seite runter“, „Seite hoch“, „zur Adressleiste“, „Seite neu laden“ | Pfeiltasten, Bild hoch/runter, Strg+L, F5 |
+| Tasten | „Text löschen“, „Entf“, „Backspace“, „Wort löschen“, „Leertaste“, „neue Zeile“ | Bearbeitet das aktuelle Textfeld. „Text löschen“ markiert alles und löscht es (Strg+A, Entf) |
+| Tasten | „nächstes Feld“, „vorheriges Feld“ | Springt zum nächsten oder vorherigen Textfeld (Tab, Umschalt+Tab) |
 | Tasten | „drücke Equalizer“ | Eigenes Tastenkürzel (Einstellungen → Sprachbefehle → Eigene Tastenkürzel), z. B. Strg+E für ein Programm, das Murmel sonst nicht kennt |
 | Scrollen | „scrolle nach unten“, „scrolle nach oben“, „scrolle etwas nach unten“, „scrolle weit nach unten“, „scrolle ganz nach oben“ | Dreht das Mausrad. Es scrollt das Fenster, über dem der Mauszeiger steht (ganz nach oben/unten: Strg+Pos1/Ende) |
-| Web | „suche in Firefox nach Wetter Berlin“, „suche nach Katzen“ | Holt den Browser nach vorn, Adressleiste (Strg+L), tippt den Suchbegriff, Enter. Der Suchbegriff geht bis zum Satzende („und“ trennt hier nicht). Mit der Standardsuche des Browsers. Läuft der Browser nicht, öffnet Murmel eine Google-Suche |
+| Web | „suche in Firefox nach Wetter Berlin“, „suche in Firefox Wetter Berlin“, „suche nach Katzen“ | Holt den Browser nach vorn, Adressleiste (Strg+L), tippt den Suchbegriff, entfernt eine Autovervollständigung (Entf) und drückt Enter. Der Suchbegriff geht bis zum Satzende („und“ trennt hier nicht). Mit der Standardsuche des Browsers. Läuft der Browser nicht, öffnet Murmel eine Google-Suche |
 | Lichter | „Flur an“, „schalte Kellerlicht aus“, „alle Lichter aus“ | Schaltet Shelly-Lichter aus der Liste. Trifft ein Wort mehrere Lichter („Keller“), gehen alle an oder aus. Nur im Heimnetz |
 | Web | „öffne URL www.golem.de in Firefox“, „öffne golem punkt de“ | Öffnet die Seite im genannten Browser, sonst im Standardbrowser (Endung wie .de/.com nötig) |
 

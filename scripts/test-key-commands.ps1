@@ -37,6 +37,13 @@ $tb.Text = ((1..200) -join "`r`n")
 $f.Controls.Add($tb)
 $f.Add_KeyDown({ param($s, $e)
   Add-Content -Path $log -Value ("KEY:{0} C={1} S={2} A={3}" -f $e.KeyCode, [int]$e.Control, [int]$e.Shift, [int]$e.Alt) -Encoding UTF8 })
+# Strg+A kennt ein mehrzeiliges WinForms-Textfeld nicht von selbst (Word, Browser schon).
+$tb.Add_KeyDown({ param($s, $e) if ($e.Control -and $e.KeyCode -eq "A") { $tb.SelectAll(); $e.SuppressKeyPress = $true } })
+# Tab verarbeitet WinForms vor KeyDown: nur über PreviewKeyDown zu sehen.
+$tb.Add_PreviewKeyDown({ param($s, $e)
+  if ($e.KeyCode -eq "Tab" -and -not $e.Control) {
+    Add-Content -Path $log -Value ("KEY:Tab C=0 S={0} A=0" -f [int]$e.Shift) -Encoding UTF8
+  } })
 $tb.Add_MouseWheel({ param($s, $e) Add-Content -Path $log -Value ("WHEEL:{0}" -f $e.Delta) -Encoding UTF8 })
 $tb.Add_TextChanged({ [IO.File]::WriteAllText($textFile, $tb.Text, [Text.Encoding]::UTF8) })
 $f.Add_Shown({
@@ -61,7 +68,7 @@ function Run-Case([string]$text, $extra = @{}) {
 }
 
 function Get-Log { if (Test-Path $keyLog) { Get-Content $keyLog -Encoding UTF8 } else { @() } }
-function Get-Text { if (Test-Path $keyText) { Get-Content $keyText -Raw -Encoding UTF8 } else { "" } }
+function Get-Text { if (Test-Path $keyText) { [string](Get-Content $keyText -Raw -Encoding UTF8) } else { "" } }
 function Report([bool]$ok, [string]$name, $detail = $null) {
   if ($ok) { "PASS: $name" } else {
     "FAIL: $name"
@@ -96,6 +103,32 @@ try {
   Report ((Get-Log) -contains "KEY:E C=1 S=0 A=0") "eigenes Tastenkürzel Equalizer sendet Strg+E" $out
   Stop-KeyWindow
 
+  $out = Run-Case "Text löschen"
+  $keys = Get-Log
+  $left = "" + (Get-Text)
+  Report (($keys -contains "KEY:A C=1 S=0 A=0") -and ($keys -contains "KEY:Delete C=0 S=0 A=0") -and ($left.Trim().Length -eq 0)) "Text löschen leert das Textfeld (Strg+A, Entf)" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "Entf"
+  Report ((Get-Log) -contains "KEY:Delete C=0 S=0 A=0") "Entf sendet die Entf-Taste" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "Backspace"
+  Report ((Get-Log) -contains "KEY:Back C=0 S=0 A=0") "Backspace sendet die Rücktaste" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "Wort löschen"
+  Report ((Get-Log) -contains "KEY:Back C=1 S=0 A=0") "Wort löschen sendet Strg+Rücktaste" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "nächstes Feld"
+  Report ((Get-Log) -contains "KEY:Tab C=0 S=0 A=0") "nächstes Feld sendet Tab" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "vorheriges Feld"
+  Report ((Get-Log) -contains "KEY:Tab C=0 S=1 A=0") "vorheriges Feld sendet Umschalt+Tab" $out
+  Stop-KeyWindow
+
   # Alt+F4 darf nie gesendet werden: das Fenster bleibt offen und bekommt kein F4.
   $out = Run-Case "Alt F4"
   $alive = [bool](Get-KeyWindow)
@@ -114,6 +147,14 @@ try {
   $text = Get-Text
   $keys = Get-Log
   Report (($keys -contains "KEY:L C=1 S=0 A=0") -and ($keys -contains "KEY:Return C=0 S=0 A=0") -and $text.Contains("Äpfel und Birnen")) "Suche: Strg+L, Suchbegriff mit Umlaut getippt, Enter" $out
+  Stop-KeyWindow
+
+  # Die Autovervollständigung wird vor Enter mit Entf entfernt.
+  $out = Run-Case "suche in powershell nach Shelly"
+  $keys = @(Get-Log)
+  $iDel = [array]::IndexOf($keys, "KEY:Delete C=0 S=0 A=0")
+  $iEnter = [array]::IndexOf($keys, "KEY:Return C=0 S=0 A=0")
+  Report ((Get-Text).StartsWith("Shelly") -and ($iDel -ge 0) -and ($iEnter -gt $iDel)) "Suche: genau Shelly getippt, Entf (Autovervollständigung) vor Enter" $out
   Stop-KeyWindow
 }
 finally {

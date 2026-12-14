@@ -724,7 +724,10 @@
       "showMore": "Ցույց տալ ավելին",
       "showLess": "Ցույց տալ ավելի քիչ",
       "dropTitle": "Բաց թողեք՝ տառադարձելու համար",
-      "dropDescription": "Այն կհայտնվի Պատմությունում։"
+      "dropDescription": "Այն կհայտնվի Պատմությունում։",
+      "clearAll": "Clear history",
+      "clearConfirm": "Delete the entire history, including saved entries and all recordings? This cannot be undone.",
+      "clearFailed": "The history could not be cleared."
     },
     "debug": {
       "title": "Վրիպազերծում",

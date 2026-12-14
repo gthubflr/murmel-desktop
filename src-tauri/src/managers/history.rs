@@ -688,6 +688,43 @@ impl HistoryManager {
         Ok(entry)
     }
 
+    /// Ids aller Einträge (um laufende Erkennungen vor dem Leeren abzubrechen).
+    pub fn all_ids(&self) -> Result<Vec<i64>> {
+        let conn = self.get_connection()?;
+        let mut stmt = conn.prepare("SELECT id FROM transcription_history")?;
+        let ids = stmt.query_map([], |row| row.get::<_, i64>(0))?;
+        Ok(ids.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Leert den ganzen Verlauf: alle Einträge (auch gespeicherte) und alle Aufnahmedateien.
+    pub fn clear_all(&self) -> Result<usize> {
+        let conn = self.get_connection()?;
+        let removed = clear_all_rows(&conn)?;
+        for (_, file_name) in &removed {
+            let path = self.get_audio_file_path(file_name);
+            if let Err(e) = fs::remove_file(&path) {
+                if path.exists() {
+                    error!("Failed to delete audio file {}: {}", file_name, e);
+                }
+            }
+        }
+        // Übrig gebliebene Aufnahmen ohne Eintrag ebenfalls entfernen.
+        if let Ok(dir) = fs::read_dir(&self.recordings_dir) {
+            for item in dir.flatten() {
+                let path = item.path();
+                if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")) {
+                    let _ = fs::remove_file(path);
+                }
+            }
+        }
+        for (id, _) in &removed {
+            if let Err(e) = (HistoryUpdatePayload::Deleted { id: *id }).emit(&self.app_handle) {
+                error!("Failed to emit history-updated event: {}", e);
+            }
+        }
+        Ok(removed.len())
+    }
+
     pub async fn delete_entry(&self, id: i64) -> Result<()> {
         let conn = self.get_connection()?;
 
@@ -728,6 +765,17 @@ impl HistoryManager {
             format!("Recording {}", timestamp)
         }
     }
+}
+
+/// Löscht alle Zeilen des Verlaufs und liefert (id, Dateiname) der gelöschten Einträge.
+fn clear_all_rows(conn: &Connection) -> Result<Vec<(i64, String)>> {
+    let removed: Vec<(i64, String)> = {
+        let mut stmt = conn.prepare("SELECT id, file_name FROM transcription_history")?;
+        let rows = stmt.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?;
+        rows.collect::<rusqlite::Result<_>>()?
+    };
+    conn.execute("DELETE FROM transcription_history", [])?;
+    Ok(removed)
 }
 
 #[cfg(test)]
@@ -781,6 +829,24 @@ mod tests {
             ],
         )
         .expect("insert history entry");
+    }
+
+    #[test]
+    fn clear_all_rows_removes_everything_including_saved_and_reports_the_entries() {
+        let conn = setup_conn();
+        insert_entry(&conn, 1, "eins", None);
+        insert_entry(&conn, 2, "zwei", None);
+        insert_entry(&conn, 3, "drei", None);
+        conn.execute("UPDATE transcription_history SET saved = 1 WHERE id = 2", [])
+            .expect("mark saved");
+        let removed = clear_all_rows(&conn).expect("clear");
+        assert_eq!(removed.len(), 3, "auch gespeicherte Einträge werden gelöscht");
+        assert!(removed.iter().any(|(id, name)| *id == 2 && name == "handy-2.wav"));
+        let left: i64 = conn
+            .query_row("SELECT COUNT(*) FROM transcription_history", [], |r| r.get(0))
+            .expect("count");
+        assert_eq!(left, 0);
+        assert!(clear_all_rows(&conn).expect("clear again").is_empty());
     }
 
     fn user_version(conn: &Connection) -> i32 {

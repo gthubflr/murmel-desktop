@@ -46,6 +46,22 @@ pub async fn get_audio_file_path(
         .map(|s| s.to_string())
 }
 
+/// Leert den ganzen Verlauf (Murmel). Laufende Erkennungen werden abgebrochen.
+#[tauri::command]
+#[specta::specta]
+pub async fn clear_history(
+    history_manager: State<'_, Arc<HistoryManager>>,
+    jobs: State<'_, Arc<TranscriptionJobManager>>,
+) -> Result<u32, String> {
+    for id in history_manager.all_ids().map_err(|e| e.to_string())? {
+        jobs.cancel(id);
+    }
+    history_manager
+        .clear_all()
+        .map(|n| n as u32)
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn delete_history_entry(

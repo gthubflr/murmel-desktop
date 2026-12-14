@@ -134,7 +134,8 @@ fn execute(
         | Command::Keys { .. }
         | Command::CustomKeys(_)
         | Command::Scroll { .. }
-        | Command::Search { .. } => {
+        | Command::Search { .. }
+        | Command::ClearText => {
             Err("Das gibt es auf diesem Gerät nicht".to_string())
         }
         Command::NextAlarm => bridge::act_message(app, "nextAlarm", json!({})),
@@ -192,6 +193,11 @@ fn execute(
         Command::Alarm { hour, minute } => {
             bridge::act(app, "alarm", json!({ "hour": hour, "minute": minute }))?;
             ok(command.describe(None))
+        }
+        Command::SettingsTopic { .. } => {
+            // Windows-Seiten gibt es hier nicht: die allgemeinen Einstellungen öffnen.
+            bridge::act(app, "openSettings", json!({ "page": "general" }))?;
+            ok("Einstellungen".to_string())
         }
         Command::OpenSettings(page) => {
             let page = match page {
