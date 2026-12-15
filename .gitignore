@@ -51,7 +51,6 @@ src-tauri/gen/android/app/src/main/assets/resources/
 src-tauri/gen/android/app/src/main/jniLibs/
 
 # Handys CI und Vorlagen werden hier nicht verwendet
-.github/workflows/
 .github/ISSUE_TEMPLATE/
 .github/PULL_REQUEST_TEMPLATE.md
 paket
