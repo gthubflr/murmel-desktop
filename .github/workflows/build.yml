@@ -49,16 +49,24 @@ jobs:
           workspaces: src-tauri
 
       # Die Spracherkennung rechnet auf Wunsch über Vulkan (Grafikkarte): das SDK wird zum Bauen gebraucht.
-      # Ab dieser Version enthält es die CMake-Konfiguration von SPIRV-Headers (ältere Versionen nicht).
+      # Der offizielle Installer von LunarG läuft im stillen Modus (wie auf einem normalen Rechner). Ab dieser
+      # Version enthält das SDK auch die CMake-Konfiguration von SPIRV-Headers.
       - name: Vulkan-SDK installieren
-        uses: humbletim/install-vulkan-sdk@v1.2
-        with:
-          version: 1.4.363.0
-          cache: true
-
-      - name: Vulkan-SDK für CMake auffindbar machen
-        shell: bash
-        run: echo "CMAKE_PREFIX_PATH=$VULKAN_SDK" >> "$GITHUB_ENV"
+        shell: pwsh
+        run: |
+          $version = "1.4.363.0"
+          $installer = Join-Path $env:RUNNER_TEMP "vulkan_sdk.exe"
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$version/windows/vulkan_sdk.exe?Human=true" -OutFile $installer
+          $p = Start-Process -FilePath $installer -ArgumentList "--accept-licenses","--default-answer","--confirm-command","install" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Vulkan-SDK-Installer endete mit $($p.ExitCode)" }
+          $sdk = "C:\VulkanSDK\$version"
+          foreach ($need in "Lib\vulkan-1.lib", "Include\vulkan\vulkan.h", "Bin\glslc.exe", "Lib\cmake\SPIRV-Headers\SPIRV-HeadersConfig.cmake") {
+            if (-not (Test-Path (Join-Path $sdk $need))) { Get-ChildItem $sdk | Format-Table Name; throw "Im Vulkan-SDK fehlt $need" }
+          }
+          "VULKAN_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CMAKE_PREFIX_PATH=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "$sdk\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          Write-Host "Vulkan-SDK bereit: $sdk"
 
       - name: Pakete installieren
         run: bun install --frozen-lockfile
