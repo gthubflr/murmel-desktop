@@ -32,7 +32,13 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Wecker | „Wecker am Mittwoch um sieben Uhr“, „Wecker auf Montag 6 Uhr 15“ | Wecker für einen Wochentag |
 | Wecker | „Wann klingelt der nächste Wecker“ | Zeigt (und liest vor), wann der nächste Wecker klingelt |
 | Wecker | „Welche Wecker habe ich“, „zeige meine Wecker“ | Öffnet die Weckerliste (Android gibt nur den nächsten Wecker heraus) |
-| Lichter | „Flur an“, „schalte Kellerlicht aus“, „Wohnzimmer Lampe an“, „alle Lichter aus“ | Schaltet Shelly-Lichter aus der Liste in den Einstellungen. Trifft ein Wort mehrere Lichter („Keller“), gehen alle an/aus. Nur im Heim-WLAN |
+| Lichter | „Flur an“, „schalte Kellerlicht aus“, „Wohnzimmer Lampe an“, „alle Lichter aus“ | Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Trifft ein Wort mehrere Geräte („Keller“), gehen alle an/aus. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Ebene 10 Autorisation, Stehlampe an“. Nur im Heim-WLAN |
+| Text | „alles markieren“, „kopieren“, „einfügen“, „ausschneiden“ | Wirkt im Eingabefeld mit Fokus (braucht die Bedienungshilfe) |
+| Text | „Backspace“, „Entf“, „Wort löschen“, „die letzten drei Wörter löschen“, „lösche die nächsten zwei Wörter“, „lösche Zeile“, „Text löschen“ | Löscht im aktuellen Feld: ein Zeichen, Wörter links oder rechts vom Cursor, die Zeile oder alles |
+| Text | „Leertaste“, „neue Zeile“, „Enter“ | Leerzeichen, Zeilenumbruch oder Bestätigen |
+| Text | „Cursor ans Ende“, „Cursor an den Anfang“, „Zeilenanfang“, „Zeilenende“, „Cursor drei Zeichen nach links“ | Bewegt den Cursor im aktuellen Feld |
+| Scrollen | „scrolle nach unten“, „scrolle ganz nach oben“, „scrolle etwas nach unten“ | Wischt über den Bildschirm und scrollt die App im Vordergrund |
+| Web | „suche in Firefox nach Wetter Berlin“, „suche nach Katzen“ | Öffnet den Browser mit einer Google-Suche (ohne Browsernamen der Standardbrowser) |
 | Web | „öffne URL www.golem.de in Firefox“, „öffne golem punkt de“ | Öffnet die Seite im genannten Browser, sonst im Standardbrowser (Endung wie .de/.com nötig) |
 | System | „Handy ausschalten“, „schalte das Smartphone aus“, „Handy neu starten“ | Öffnet nur das Ausschaltmenü |
 | System | „Einstellungen“, „WLAN-Einstellungen“, „Bluetooth-Einstellungen“ | Öffnet die Seite, Schalten tippst du selbst |

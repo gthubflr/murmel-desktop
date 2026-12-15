@@ -4,7 +4,9 @@ Murmel Desktop ist die Windows-11-Version von Murmel, einem Fork von [Handy](htt
 
 Alles läuft auf dem Rechner. Es gibt keine Cloud und keinen externen KI-Dienst. Netzwerk wird nur für den Download der Sprachmodelle benutzt (und für Shelly-Lichter im eigenen WLAN, wenn du sie einrichtest).
 
-*Dies ist ein privates Hobbyprojekt ohne Garantie. Der Quelltext ist noch nicht veröffentlicht.*
+*Dies ist ein privates Hobbyprojekt ohne Garantie, MIT-lizenziert (siehe unten).*
+
+**Ein Quelltext, zwei Apps:** Dieses Repository enthält Murmel Desktop (Windows 11) und Murmel für Android. Beide benutzen dieselbe Logik (`src-tauri/murmel-logic`). Die Android-App und ihr Bau stehen in [ANDROID.md](ANDROID.md). Der Quelltext liegt auch unter [gthubflr/murmel](https://github.com/gthubflr/murmel) (Android) und [gthubflr/murmel-desktop](https://github.com/gthubflr/murmel-desktop) (Desktop).
 
 ## Was neu ist gegenüber Handy
 
