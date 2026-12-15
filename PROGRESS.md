@@ -32,7 +32,7 @@ Kein PowerShell-Aufruf zur Laufzeit. Start aus einem frisch kopierten Ordner gep
 | Gerät | Lauf 1 | Lauf 2–4 |
 |---|---|---|
 | Prozessor | 0,56 s | 0,42 bis 0,50 s |
-| Vulkan (RTX 4070 Laptop) | 9,1 s (Start der Grafikkarten-Berechnung) | 0,26 bis 0,27 s |
+| Vulkan (Laptop-Grafikkarte) | 9,1 s (Start der Grafikkarten-Berechnung) | 0,26 bis 0,27 s |
 
 Für dieses kleine Modell ist der Prozessor fast so schnell. Die Grafikkarte lohnt sich bei größeren Modellen.
 Das Vulkan-Aufwärmen kostet einmalig rund 9 Sekunden bei der ersten Erkennung nach dem Programmstart.

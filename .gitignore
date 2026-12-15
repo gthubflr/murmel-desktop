@@ -56,3 +56,12 @@ src-tauri/gen/android/app/src/main/jniLibs/
 .github/PULL_REQUEST_TEMPLATE.md
 paket
 web-build
+
+# Nie einchecken: Zugangsdaten und Signierschluessel
+gh_token*
+*.keystore
+*.jks
+keystore.properties
+.env
+.env.*
+*.pem
