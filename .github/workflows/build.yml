@@ -1,7 +1,8 @@
 # Baut Murmel: das Windows-Paket (ZIP) und die Android-APKs, und veröffentlicht sie bei einem Versions-Tag.
 #
 # Von Hand starten: Actions -> "Murmel bauen" -> Run workflow (die Ergebnisse stehen dann als Artefakte am Lauf).
-# Veröffentlichen: einen Tag wie v0.9.0 pushen; dann entsteht ein GitHub-Release mit ZIP, APKs und SHA256SUMS.
+# Veröffentlichen: einen Tag wie v0.9.0 pushen; dann entsteht ein GitHub-Release mit ZIP, APKs und SHA256SUMS,
+# aber nur, wenn die Signier-Secrets (unten) gesetzt sind.
 #
 # Für installierbare Android-APKs braucht das Repository diese Secrets (Settings -> Secrets and variables -> Actions):
 #   ANDROID_KEYSTORE_BASE64    der Signierschlüssel (.keystore), base64-kodiert:  base64 -w0 murmel.keystore
@@ -233,14 +234,22 @@ jobs:
           path: artefakte
           merge-multiple: true
 
+      # Ohne Signier-Secrets entstehen nur nicht signierte APKs: die werden nie veröffentlicht.
       - name: Prüfsummen
+        id: sums
         working-directory: artefakte
         run: |
           ls -la
+          if ls *.unsigned > /dev/null 2>&1; then
+            echo "::warning::Es gibt nicht signierte APKs (Signier-Secrets fehlen): kein Release. Die Dateien hängen als Artefakte am Lauf."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           sha256sum * > SHA256SUMS
           cat SHA256SUMS
 
       - uses: softprops/action-gh-release@v2
+        if: steps.sums.outputs.skip != 'true'
         with:
           files: artefakte/*
           generate_release_notes: true
