@@ -48,6 +48,14 @@ scripts\package-windows.ps1      # portables Paket und ZIP in paket\
 
 Aus WSL lassen sich beide Skripte mit `powershell.exe -ExecutionPolicy Bypass -File …` starten.
 
+## Automatisch bauen (GitHub Actions)
+
+Der Workflow `.github/workflows/build.yml` baut das Windows-Paket (ZIP) und beide Android-APKs.
+Starten: Reiter Actions → „Murmel bauen“ → Run workflow. Die Ergebnisse hängen dann als Artefakte am Lauf.
+Ein Tag wie `v0.9.0` startet den Bau ebenfalls und legt zusätzlich ein Release mit ZIP, APKs und
+`SHA256SUMS` an. Für installierbare APKs braucht das Repository die vier Secrets, die am Kopf der Datei stehen
+(der Signierschlüssel gehört nie ins Repository). Ohne sie entstehen nur nicht signierte APKs.
+
 ## Prüfen
 
 ```bash
