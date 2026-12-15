@@ -126,6 +126,29 @@ try {
   Report ($backs -eq 2) "die letzten zwei Wörter löschen sendet zweimal Strg+Rücktaste" $out
   Stop-KeyWindow
 
+  $out = Run-Case "Cursor ans Ende"
+  Report ((Get-Log) -contains "KEY:End C=1 S=0 A=0") "Cursor ans Ende sendet Strg+Ende" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "Cursor an den Anfang"
+  Report ((Get-Log) -contains "KEY:Home C=1 S=0 A=0") "Cursor an den Anfang sendet Strg+Pos1" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "Cursor drei Zeichen nach links"
+  $lefts = @(Get-Log | Where-Object { $_ -eq "KEY:Left C=0 S=0 A=0" }).Count
+  Report ($lefts -eq 3) "Cursor drei Zeichen nach links sendet dreimal Pfeil links" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "lösche Zeile"
+  $keys = @(Get-Log)
+  Report (($keys -contains "KEY:Home C=0 S=0 A=0") -and ($keys -contains "KEY:Down C=0 S=1 A=0") -and ($keys -contains "KEY:Delete C=0 S=0 A=0")) "lösche Zeile sendet Pos1, Umschalt+Runter, Entf" $out
+  Stop-KeyWindow
+
+  $out = Run-Case "lösche die nächsten zwei Wörter"
+  $dels = @(Get-Log | Where-Object { $_ -eq "KEY:Delete C=1 S=0 A=0" }).Count
+  Report ($dels -eq 2) "lösche die nächsten zwei Wörter sendet zweimal Strg+Entf" $out
+  Stop-KeyWindow
+
   $out = Run-Case "nächstes Feld"
   Report ((Get-Log) -contains "KEY:Tab C=0 S=0 A=0") "nächstes Feld sendet Tab" $out
   Stop-KeyWindow

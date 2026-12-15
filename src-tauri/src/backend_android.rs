@@ -130,6 +130,9 @@ fn execute(
         | Command::NextWindow
         | Command::Keys { .. }
         | Command::DeleteWords(_)
+        | Command::DeleteNextWords(_)
+        | Command::DeleteLine
+        | Command::MoveCursor(_)
         | Command::ClearText
         | Command::CustomKeys(_)
         | Command::StartMenu

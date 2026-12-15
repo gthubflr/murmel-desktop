@@ -29,6 +29,16 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Text",
+    say: ["Cursor ans Ende", "Cursor an den Anfang", "Zeilenanfang", "Zeilenende", "Cursor drei Zeichen nach links", "Cursor 5 Zeichen nach rechts"],
+    what: "Bewegt den Cursor im aktuellen Eingabefeld: ans Ende oder an den Anfang des Textes oder der Zeile, oder um Zeichen nach links oder rechts.",
+  },
+  {
+    group: "Text",
+    say: ["lösche Zeile", "lösche die nächsten zwei Wörter", "nächstes Wort löschen"],
+    what: "Löscht die Zeile mit dem Cursor samt Umbruch, oder die Wörter rechts vom Cursor. Die Wörter links davon löschst du mit „die letzten drei Wörter löschen“.",
+  },
+  {
+    group: "Text",
     say: ["Leertaste", "neue Zeile", "Enter"],
     what: "Fügt ein Leerzeichen oder einen Zeilenumbruch ein, oder bestätigt (Enter).",
   },

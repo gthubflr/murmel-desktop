@@ -133,20 +133,20 @@ class PasteAccessibilityService : AccessibilityService() {
       return PASSWORD
     }
 
+    // Den Knoten frisch holen: Cursor und Auswahl kommen sonst aus dem Zwischenspeicher von Android
+    // und können veraltet sein (z. B. 0..0). Dann stünde der Text vorn und der Cursor direkt dahinter.
+    field.refresh()
     // Platzhaltertext ("Suchen …") zählt nicht als Inhalt.
     val current = if (field.isShowingHintText) "" else field.text?.toString() ?: ""
+    android.util.Log.i("MurmelField", "Einfügen: ${current.length} Zeichen, Auswahl ${field.textSelectionStart}..${field.textSelectionEnd}")
     val (newText, cursor) = spliced(current, field.textSelectionStart, field.textSelectionEnd, text)
 
     val set = Bundle().apply {
       putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, newText)
     }
     if (method != "ime" && field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, set)) {
-      val sel = Bundle().apply {
-        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, cursor)
-        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, cursor)
-      }
-      field.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, sel)
-      lastDetail = "Eingefügt"
+      val placed = placeCursor(field, cursor)
+      lastDetail = if (placed) "Eingefügt" else "Eingefügt (Cursor ließ sich nicht setzen)"
       return INSERTED
     }
 
@@ -165,6 +165,38 @@ class PasteAccessibilityService : AccessibilityService() {
     }
     lastDetail = "Die App erlaubt kein Einfügen von außen (${describe(field)})"
     return CLIPBOARD
+  }
+
+  /** Setzt den Cursor (Anfang = Ende) und prüft nach. */
+  private fun placeCursor(field: AccessibilityNodeInfo, cursor: Int): Boolean =
+    placeSelection(field, cursor, cursor)
+
+  /**
+   * Setzt die Auswahl und prüft nach. Manche Apps (Browser-Felder, Chat-Apps) übernehmen eine
+   * Änderung erst etwas später und springen dabei an den Anfang oder Ende. Darum wird die Auswahl
+   * nach kurzer Pause geprüft und bei Bedarf noch einmal gesetzt.
+   */
+  private fun placeSelection(field: AccessibilityNodeInfo, start: Int, end: Int): Boolean {
+    val sel = Bundle().apply {
+      putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, start)
+      putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, end)
+    }
+    for (attempt in 0 until 4) {
+      val done = field.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, sel)
+      Thread.sleep(if (attempt == 0) 60L else 130L)
+      field.refresh()
+      android.util.Log.i("MurmelField", "Auswahl setzen $start..$end: Aktion=$done, jetzt ${field.textSelectionStart}..${field.textSelectionEnd} (Versuch $attempt)")
+      if (field.textSelectionStart == start && field.textSelectionEnd == end) return true
+    }
+    // Letzter Versuch über die Eingabemethode (Android 13).
+    val connection = inputMethod?.currentInputConnection
+    if (connection != null) {
+      connection.setSelection(start, end)
+      Thread.sleep(80L)
+      field.refresh()
+      return field.textSelectionStart == start && field.textSelectionEnd == end
+    }
+    return false
   }
 
   /** `true`, wenn der Text per AccessibilityInputConnection eingegeben wurde. */
@@ -193,7 +225,11 @@ class PasteAccessibilityService : AccessibilityService() {
   private fun readField(): JSObject {
     val field = findField() ?: return fail("Kein Eingabefeld mit Fokus gefunden")
     if (field.isPassword) return fail("Passwortfeld: nichts geändert")
+    // Den Knoten frisch holen: Cursor und Auswahl melden sich sonst aus dem Zwischenspeicher von Android
+    // (veraltet, wenn gerade ein Befehl den Cursor bewegt hat).
+    field.refresh()
     val text = if (field.isShowingHintText) "" else field.text?.toString() ?: ""
+    android.util.Log.i("MurmelField", "Feld lesen: ${text.length} Zeichen, Auswahl ${field.textSelectionStart}..${field.textSelectionEnd}")
     return ok()
       .put("text", text)
       .put("start", field.textSelectionStart)
@@ -203,17 +239,19 @@ class PasteAccessibilityService : AccessibilityService() {
   private fun writeField(text: String, start: Int, end: Int): JSObject {
     val field = findField() ?: return fail("Kein Eingabefeld mit Fokus gefunden")
     if (field.isPassword) return fail("Passwortfeld: nichts geändert")
-    val set = Bundle().apply {
-      putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+    // Den Text nur schreiben, wenn er sich ändert: manche Felder setzen den Cursor zurück, sobald
+    // ihnen derselbe Text noch einmal gegeben wird (reine Cursor-Bewegung, "alles markieren").
+    val current = if (field.isShowingHintText) "" else field.text?.toString() ?: ""
+    if (current != text) {
+      val set = Bundle().apply {
+        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+      }
+      if (!field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, set)) {
+        return fail("Die App erlaubt keine Textänderung von außen")
+      }
     }
-    if (!field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, set)) {
-      return fail("Die App erlaubt keine Textänderung von außen")
-    }
-    val selection = Bundle().apply {
-      putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, start)
-      putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, end)
-    }
-    field.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selection)
+    val placed = placeSelection(field, start, end)
+    lastDetail = if (placed) "Geändert" else "Geändert (Cursor ließ sich nicht setzen)"
     return ok()
   }
 

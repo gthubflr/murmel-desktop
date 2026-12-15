@@ -78,6 +78,12 @@ pub enum Command {
     ScheduleClear,
     /// Die letzten Wörter im aktuellen Textfeld löschen (Strg+Rücktaste bzw. Textbearbeitung).
     DeleteWords(u32),
+    /// Den Cursor im aktuellen Textfeld bewegen.
+    MoveCursor(TextNav),
+    /// Die Zeile mit dem Cursor löschen (samt Zeilenumbruch).
+    DeleteLine,
+    /// Die nächsten Wörter rechts vom Cursor löschen.
+    DeleteNextWords(u32),
     /// Im aktuellen Textfeld den ganzen Text löschen (Strg+A, Entf; nur Windows).
     ClearText,
     /// Eine bestimmte Seite der Windows-Einstellungen öffnen (nur Windows).
@@ -85,6 +91,21 @@ pub enum Command {
     /// Im Browser suchen (nur Windows): Adressleiste, Suchbegriff, Enter. `browser`: Name wie
     /// gesprochen, `None` = der gerade vordere Browser oder der Standardbrowser.
     Search { query: String, browser: Option<String> },
+}
+
+/// Wohin der Cursor springt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TextNav {
+    /// Ganz an den Anfang des Textes.
+    TextStart,
+    /// Ganz ans Ende des Textes.
+    TextEnd,
+    /// An den Anfang der Zeile.
+    LineStart,
+    /// Ans Ende der Zeile.
+    LineEnd,
+    /// So viele Zeichen verschieben: negativ nach links, positiv nach rechts.
+    Chars(i32),
 }
 
 /// Wie weit gescrollt wird.
@@ -156,6 +177,15 @@ impl Command {
                 format!("Suche in {name}: {query}")
             }
             Command::ClearText => "Text gelöscht".into(),
+            Command::MoveCursor(TextNav::TextStart) => "Cursor am Anfang".into(),
+            Command::MoveCursor(TextNav::TextEnd) => "Cursor am Ende".into(),
+            Command::MoveCursor(TextNav::LineStart) => "Cursor am Zeilenanfang".into(),
+            Command::MoveCursor(TextNav::LineEnd) => "Cursor am Zeilenende".into(),
+            Command::MoveCursor(TextNav::Chars(n)) if *n < 0 => format!("Cursor {} links", n.unsigned_abs()),
+            Command::MoveCursor(TextNav::Chars(n)) => format!("Cursor {n} rechts"),
+            Command::DeleteLine => "Zeile gelöscht".into(),
+            Command::DeleteNextWords(1) => "Nächstes Wort gelöscht".into(),
+            Command::DeleteNextWords(n) => format!("Nächste {n} Wörter gelöscht"),
             Command::DeleteWords(1) => "Wort gelöscht".into(),
             Command::DeleteWords(n) => format!("{n} Wörter gelöscht"),
             Command::StartMenu => "Startmenü".into(),
@@ -841,6 +871,34 @@ fn settings_topic(tokens: &[&str]) -> Option<(&'static str, &'static str)> {
         .map(|(_, uri, label, _)| (*uri, *label))
 }
 
+/// „Cursor ans Ende“, „Cursor an den Anfang“, „Zeilenende“, „Cursor drei Zeichen nach links“.
+fn cursor_move(tokens: &[&str]) -> Option<TextNav> {
+    let cursor = has(tokens, &["cursor", "zeiger", "einfuegemarke", "textcursor"]);
+    if has(tokens, &["zeilenanfang", "zeilenstart", "zeilenbeginn"]) {
+        return Some(TextNav::LineStart);
+    }
+    if has(tokens, &["zeilenende"]) {
+        return Some(TextNav::LineEnd);
+    }
+    if has(tokens, &["textanfang", "textbeginn"]) {
+        return Some(TextNav::TextStart);
+    }
+    if has(tokens, &["textende"]) {
+        return Some(TextNav::TextEnd);
+    }
+    if cursor && has(tokens, &["ende", "schluss"]) {
+        return Some(TextNav::TextEnd);
+    }
+    if cursor && has(tokens, &["anfang", "beginn"]) {
+        return Some(TextNav::TextStart);
+    }
+    if (cursor || has(tokens, &["zeichen"])) && has(tokens, &["links", "rechts"]) {
+        let count = tokens.iter().find_map(|t| number_word(t)).unwrap_or(1).clamp(1, 200) as i32;
+        return Some(TextNav::Chars(if has(tokens, &["links"]) { -count } else { count }));
+    }
+    None
+}
+
 /// „drei“ oder „3“ als Zahl (bis zwölf als Wort).
 fn number_word(word: &str) -> Option<u32> {
     if let Ok(n) = word.parse::<u32>() {
@@ -1026,6 +1084,23 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
         if has(tokens, &["vorheriges", "voriges", "vorherige", "vorige", "zurueck"]) {
             return keys(KeyCombo::new(false, true, false, Key::Tab), "Vorheriges Feld");
         }
+    }
+    // Cursor bewegen: „Cursor ans Ende“, „Cursor drei Zeichen nach links“.
+    if let Some(nav) = cursor_move(tokens) {
+        return Some(Command::MoveCursor(nav));
+    }
+    let deleting = has_prefix(tokens, "loesch") || has_prefix(tokens, "entfern");
+    // Zeile löschen.
+    if deleting && has(tokens, &["zeile", "zeilen"]) {
+        return Some(Command::DeleteLine);
+    }
+    // Die nächsten Wörter rechts vom Cursor löschen: „lösche die nächsten zwei Wörter“.
+    if deleting
+        && tokens.iter().any(|t| t.starts_with("wort") || t.starts_with("woert"))
+        && has(tokens, &["naechsten", "naechste", "naechstes", "folgenden", "folgende", "folgendes"])
+    {
+        let count = tokens.iter().find_map(|t| number_word(t)).unwrap_or(1);
+        return Some(Command::DeleteNextWords(count.clamp(1, 50)));
     }
     // Wörter löschen: „Wort löschen“, „die letzten drei Wörter löschen“.
     if (has_prefix(tokens, "loesch") || has_prefix(tokens, "entfern"))
@@ -1500,6 +1575,46 @@ mod tests {
         // Bestehende Löschbefehle bleiben.
         assert_eq!(cmds("Timer löschen"), vec![TimerStop { delete: true }]);
         assert_eq!(cmds("alle Timer löschen"), vec![TimerDeleteAll]);
+    }
+
+    #[test]
+    fn cursor_movement_commands() {
+        assert_eq!(cmds("Cursor ans Ende"), vec![MoveCursor(TextNav::TextEnd)]);
+        assert_eq!(cmds("Cursor an das Ende"), vec![MoveCursor(TextNav::TextEnd)]);
+        assert_eq!(cmds("Cursor an den Anfang"), vec![MoveCursor(TextNav::TextStart)]);
+        assert_eq!(cmds("Cursor zum Anfang"), vec![MoveCursor(TextNav::TextStart)]);
+        assert_eq!(cmds("Zeilenende"), vec![MoveCursor(TextNav::LineEnd)]);
+        assert_eq!(cmds("Cursor ans Zeilenende"), vec![MoveCursor(TextNav::LineEnd)]);
+        assert_eq!(cmds("Zeilenanfang"), vec![MoveCursor(TextNav::LineStart)]);
+        assert_eq!(cmds("Gehe Cursor drei Zeichen nach links"), vec![MoveCursor(TextNav::Chars(-3))]);
+        assert_eq!(cmds("Cursor 5 Zeichen nach rechts"), vec![MoveCursor(TextNav::Chars(5))]);
+        assert_eq!(cmds("gehe ein Zeichen nach links"), vec![MoveCursor(TextNav::Chars(-1))]);
+        assert_eq!(cmds("Cursor nach rechts"), vec![MoveCursor(TextNav::Chars(1))]);
+        assert_eq!(cmds("Cursor 1000 Zeichen nach links"), vec![MoveCursor(TextNav::Chars(-200))], "gedeckelt");
+        assert_eq!(MoveCursor(TextNav::Chars(-3)).describe(None), "Cursor 3 links");
+        assert_eq!(MoveCursor(TextNav::TextEnd).describe(None), "Cursor am Ende");
+        // Nicht verwechseln:
+        assert_eq!(cmds("zurück"), vec![Back]);
+        assert_eq!(key("Pfeil links").unwrap().0, KeyCombo::key(Key::Left));
+    }
+
+    #[test]
+    fn deleting_lines_and_the_next_words() {
+        assert_eq!(cmds("lösche Zeile"), vec![DeleteLine]);
+        assert_eq!(cmds("Zeile löschen"), vec![DeleteLine]);
+        assert_eq!(cmds("die Zeile löschen"), vec![DeleteLine]);
+        assert_eq!(cmds("lösche die nächsten zwei Wörter"), vec![DeleteNextWords(2)]);
+        assert_eq!(cmds("nächstes Wort löschen"), vec![DeleteNextWords(1)]);
+        assert_eq!(cmds("lösche die nächsten 4 Wörter"), vec![DeleteNextWords(4)]);
+        assert_eq!(cmds("die nächsten drei Wörter löschen"), vec![DeleteNextWords(3)]);
+        // Die letzten Wörter (links vom Cursor) bleiben wie sie waren.
+        assert_eq!(cmds("die letzten drei Wörter löschen"), vec![DeleteWords(3)]);
+        assert_eq!(cmds("neue Zeile"), vec![Keys { combo: KeyCombo::key(Key::Enter), label: "Neue Zeile".into() }]);
+        assert_eq!(DeleteLine.describe(None), "Zeile gelöscht");
+        assert_eq!(DeleteNextWords(2).describe(None), "Nächste 2 Wörter gelöscht");
+        assert!(supported_on_android(&DeleteLine));
+        assert!(supported_on_android(&MoveCursor(TextNav::TextEnd)));
+        assert!(supported_on_android(&DeleteNextWords(1)));
     }
 
     #[test]

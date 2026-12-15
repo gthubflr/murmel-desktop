@@ -6,7 +6,7 @@ use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
 use murmel_logic::{
     browser_command, close_target, pick_launch, pick_window, settings_uri, supported_on_windows,
-    CloseDecision, Command, Key, KeyCombo, LaunchEntry, ScrollAmount,
+    CloseDecision, Command, Key, KeyCombo, LaunchEntry, ScrollAmount, TextNav,
 };
 use std::time::Duration;
 use tauri::AppHandle;
@@ -213,6 +213,38 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
         Command::ScheduleClear => {
             let count = timers::clear_all();
             done(if count == 0 { "Keine Timer oder Wecker".to_string() } else { command.describe(None) })
+        }
+        Command::MoveCursor(nav) => {
+            match nav {
+                TextNav::TextStart => keys::send_combo(&KeyCombo::ctrl(Key::Home))?,
+                TextNav::TextEnd => keys::send_combo(&KeyCombo::ctrl(Key::End))?,
+                TextNav::LineStart => keys::send_combo(&KeyCombo::key(Key::Home))?,
+                TextNav::LineEnd => keys::send_combo(&KeyCombo::key(Key::End))?,
+                TextNav::Chars(n) => {
+                    let key = if *n < 0 { Key::Left } else { Key::Right };
+                    for _ in 0..n.unsigned_abs() {
+                        keys::send_combo(&KeyCombo::key(key))?;
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
+                }
+            }
+            done(command.describe(None))
+        }
+        Command::DeleteLine => {
+            // Zeilenanfang, bis zum Anfang der nächsten Zeile markieren, löschen: samt Umbruch.
+            keys::send_combo(&KeyCombo::key(Key::Home))?;
+            std::thread::sleep(Duration::from_millis(40));
+            keys::send_combo(&KeyCombo::new(false, true, false, Key::Down))?;
+            std::thread::sleep(Duration::from_millis(40));
+            keys::send_combo(&KeyCombo::key(Key::Delete))?;
+            done(command.describe(None))
+        }
+        Command::DeleteNextWords(count) => {
+            for _ in 0..*count {
+                keys::send_combo(&KeyCombo::new(true, false, false, Key::Delete))?;
+                std::thread::sleep(Duration::from_millis(30));
+            }
+            done(command.describe(None))
         }
         Command::DeleteWords(count) => {
             for _ in 0..*count {

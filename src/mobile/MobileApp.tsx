@@ -4,9 +4,10 @@ import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
 import { S } from "./strings";
 import { COMMANDS } from "./commandsHelp";
-import tauriConf from "../../src-tauri/tauri.conf.json";
+import androidConf from "../../src-tauri/tauri.android.conf.json";
 
-const APP_VERSION: string = tauriConf.version;
+// Die Android-Version steht in tauri.android.conf.json (der Desktop hat eine eigene Version).
+const APP_VERSION: string = androidConf.version;
 import "./mobile.css";
 
 /** Murmel-Logo: lila Kreis, weißes Mikrofon mit Schallwellen. */

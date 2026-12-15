@@ -2,7 +2,7 @@
 //! Auswahl den neuen Text berechnen. Alle Positionen sind UTF-16-Einheiten, wie sie Android
 //! meldet; Umlaute und Emojis bleiben dadurch heil.
 
-use crate::commands::Command;
+use crate::commands::{Command, TextNav};
 use crate::keycombo::{Key, KeyCombo};
 
 /// Was mit dem Textfeld geschehen soll.
@@ -25,6 +25,12 @@ pub enum TextAction {
     Enter,
     /// Den ganzen Text löschen.
     Clear,
+    /// Den Cursor bewegen.
+    MoveCursor(TextNav),
+    /// Die Zeile mit dem Cursor löschen.
+    DeleteLine,
+    /// Die nächsten `n` Wörter rechts vom Cursor löschen.
+    DeleteNextWords(u32),
 }
 
 /// Welche Textaktion ein Befehl auf Android ist. `None`, wenn er keine ist.
@@ -32,6 +38,9 @@ pub fn text_action(command: &Command) -> Option<TextAction> {
     match command {
         Command::ClearText => Some(TextAction::Clear),
         Command::DeleteWords(n) => Some(TextAction::DeleteWords(*n)),
+        Command::DeleteNextWords(n) => Some(TextAction::DeleteNextWords(*n)),
+        Command::DeleteLine => Some(TextAction::DeleteLine),
+        Command::MoveCursor(nav) => Some(TextAction::MoveCursor(*nav)),
         Command::Keys { combo, label } => {
             let KeyCombo { ctrl, shift, alt, key } = *combo;
             if shift || alt {
@@ -76,6 +85,36 @@ fn is_low(unit: u16) -> bool {
     (0xDC00..0xE000).contains(&unit)
 }
 
+fn line_start(units: &[u16], pos: usize) -> usize {
+    units[..pos].iter().rposition(|&u| u == u16::from(b'\n')).map_or(0, |i| i + 1)
+}
+
+fn line_end(units: &[u16], pos: usize) -> usize {
+    units[pos..].iter().position(|&u| u == u16::from(b'\n')).map_or(units.len(), |i| pos + i)
+}
+
+fn step_left(units: &[u16], pos: usize) -> usize {
+    if pos == 0 {
+        return 0;
+    }
+    let mut p = pos - 1;
+    if is_low(units[p]) && p > 0 && is_high(units[p - 1]) {
+        p -= 1;
+    }
+    p
+}
+
+fn step_right(units: &[u16], pos: usize) -> usize {
+    if pos >= units.len() {
+        return units.len();
+    }
+    let mut p = pos + 1;
+    if is_high(units[pos]) && p < units.len() && is_low(units[p]) {
+        p += 1;
+    }
+    p
+}
+
 fn finish(units: Vec<u16>, cursor: usize) -> Edit {
     Edit { text: String::from_utf16_lossy(&units), start: cursor, end: cursor }
 }
@@ -106,6 +145,55 @@ pub fn edit_text(action: TextAction, text: &str, start: i32, end: i32) -> Option
         TextAction::SelectAll => Some(Edit { text: text.to_string(), start: 0, end: len }),
         TextAction::Copy | TextAction::Paste | TextAction::Cut | TextAction::Enter => None,
         TextAction::Clear => Some(finish(Vec::new(), 0)),
+        TextAction::MoveCursor(nav) => {
+            let pos = match nav {
+                TextNav::TextStart => 0,
+                TextNav::TextEnd => len,
+                TextNav::LineStart => line_start(&units, from),
+                TextNav::LineEnd => line_end(&units, to),
+                TextNav::Chars(n) => {
+                    let mut p = if n < 0 { from } else { to };
+                    for _ in 0..n.unsigned_abs() {
+                        p = if n < 0 { step_left(&units, p) } else { step_right(&units, p) };
+                    }
+                    p
+                }
+            };
+            Some(Edit { text: text.to_string(), start: pos, end: pos })
+        }
+        TextAction::DeleteLine => {
+            let start = line_start(&units, from);
+            let end = line_end(&units, from);
+            // Mit dem folgenden Zeilenumbruch; in der letzten Zeile mit dem davor.
+            let (cut_from, cut_to) = if end < len {
+                (start, end + 1)
+            } else if start > 0 {
+                (start - 1, len)
+            } else {
+                (0, len)
+            };
+            Some(cut(cut_from, cut_to))
+        }
+        TextAction::DeleteNextWords(n) => {
+            let mut words = n.max(1);
+            // Eine Auswahl zählt als ein Wort.
+            let mut pos = to;
+            if from != to {
+                words -= 1;
+            }
+            while words > 0 && pos < len {
+                while pos < len && is_space(units[pos]) {
+                    pos += 1;
+                }
+                while pos < len && !is_space(units[pos]) {
+                    pos += 1;
+                }
+                words -= 1;
+            }
+            let mut out = units[..from].to_vec();
+            out.extend_from_slice(&units[pos..]);
+            Some(finish(out, from))
+        }
         TextAction::Space => Some(replace(&[u16::from(b' ')])),
         TextAction::NewLine => Some(replace(&[u16::from(b'\n')])),
         TextAction::Backspace => {
@@ -223,6 +311,51 @@ mod tests {
     }
 
     #[test]
+    fn the_cursor_moves_to_the_ends_and_by_characters() {
+        let m = |nav, text: &str, s: i32, e: i32| edit(TextAction::MoveCursor(nav), text, s, e);
+        assert_eq!(m(TextNav::TextEnd, "eins zwei", 0, 0), ("eins zwei".into(), 9, 9));
+        assert_eq!(m(TextNav::TextStart, "eins zwei", 9, 9), ("eins zwei".into(), 0, 0));
+        assert_eq!(m(TextNav::Chars(-3), "eins zwei", 9, 9), ("eins zwei".into(), 6, 6));
+        assert_eq!(m(TextNav::Chars(3), "eins zwei", 0, 0), ("eins zwei".into(), 3, 3));
+        assert_eq!(m(TextNav::Chars(-99), "abc", 2, 2), ("abc".into(), 0, 0), "nicht über den Anfang");
+        assert_eq!(m(TextNav::Chars(99), "abc", 1, 1), ("abc".into(), 3, 3), "nicht über das Ende");
+        assert_eq!(m(TextNav::Chars(-1), "a😀", 3, 3), ("a😀".into(), 1, 1), "ein Emoji ist ein Zeichen");
+        assert_eq!(m(TextNav::Chars(1), "😀b", 0, 0), ("😀b".into(), 2, 2));
+        // Mit Auswahl: nach links ab ihrem Anfang, nach rechts ab ihrem Ende.
+        assert_eq!(m(TextNav::Chars(-1), "abcdef", 2, 4), ("abcdef".into(), 1, 1));
+        assert_eq!(m(TextNav::Chars(1), "abcdef", 2, 4), ("abcdef".into(), 5, 5));
+        // Zeilen.
+        assert_eq!(m(TextNav::LineStart, "eins\nzwei\ndrei", 7, 7), ("eins\nzwei\ndrei".into(), 5, 5));
+        assert_eq!(m(TextNav::LineEnd, "eins\nzwei\ndrei", 7, 7), ("eins\nzwei\ndrei".into(), 9, 9));
+        assert_eq!(m(TextNav::LineStart, "eins", 3, 3), ("eins".into(), 0, 0));
+        assert_eq!(m(TextNav::LineEnd, "eins", 1, 1), ("eins".into(), 4, 4));
+    }
+
+    #[test]
+    fn a_line_is_deleted_with_its_line_break() {
+        let d = |text: &str, c: i32| edit(TextAction::DeleteLine, text, c, c);
+        assert_eq!(d("eins\nzwei\ndrei", 7), ("eins\ndrei".into(), 5, 5), "mittlere Zeile");
+        assert_eq!(d("eins\nzwei\ndrei", 0), ("zwei\ndrei".into(), 0, 0), "erste Zeile");
+        assert_eq!(d("eins\nzwei\ndrei", 14), ("eins\nzwei".into(), 9, 9), "letzte Zeile samt Umbruch davor");
+        assert_eq!(d("nur eine Zeile", 4), ("".into(), 0, 0));
+        assert_eq!(d("", 0), ("".into(), 0, 0));
+        assert_eq!(d("eins\n\ndrei", 5), ("eins\ndrei".into(), 5, 5), "leere Zeile");
+    }
+
+    #[test]
+    fn the_next_words_right_of_the_cursor_are_deleted() {
+        let d = |n, text: &str, s: i32, e: i32| edit(TextAction::DeleteNextWords(n), text, s, e);
+        assert_eq!(d(1, "eins zwei drei", 0, 0), (" zwei drei".into(), 0, 0));
+        assert_eq!(d(2, "eins zwei drei", 0, 0), (" drei".into(), 0, 0));
+        assert_eq!(d(9, "eins zwei drei", 5, 5), ("eins ".into(), 5, 5), "mehr als da sind");
+        assert_eq!(d(1, "eins zwei drei", 2, 2), ("ei zwei drei".into(), 2, 2), "mitten im Wort: der Rest des Wortes");
+        assert_eq!(d(1, "eins zwei drei", 14, 14), ("eins zwei drei".into(), 14, 14), "am Ende nichts");
+        assert_eq!(d(1, "eins   zwei", 4, 4), ("eins".into(), 4, 4), "Leerräume mit");
+        assert_eq!(d(2, "eins zwei drei", 0, 4), (" drei".into(), 0, 0), "Auswahl zählt als ein Wort");
+        assert_eq!(d(1, "Äpfel und Größe", 0, 0), (" und Größe".into(), 0, 0));
+    }
+
+    #[test]
     fn clipboard_actions_do_not_change_text() {
         for action in [TextAction::Copy, TextAction::Paste, TextAction::Cut, TextAction::Enter] {
             assert_eq!(edit_text(action, "x", 0, 1), None);
@@ -252,6 +385,11 @@ mod tests {
         assert_eq!(action("die letzten drei Wörter löschen"), Some(TextAction::DeleteWords(3)));
         assert_eq!(action("letzte 5 Wörter löschen"), Some(TextAction::DeleteWords(5)));
         assert_eq!(action("letztes Wort löschen"), Some(TextAction::DeleteWords(1)));
+        assert_eq!(action("lösche Zeile"), Some(TextAction::DeleteLine));
+        assert_eq!(action("lösche die nächsten zwei Wörter"), Some(TextAction::DeleteNextWords(2)));
+        assert_eq!(action("Cursor ans Ende"), Some(TextAction::MoveCursor(TextNav::TextEnd)));
+        assert_eq!(action("Cursor an den Anfang"), Some(TextAction::MoveCursor(TextNav::TextStart)));
+        assert_eq!(action("Cursor drei Zeichen nach links"), Some(TextAction::MoveCursor(TextNav::Chars(-3))));
         // Nicht auf Android machbar:
         assert_eq!(action("nächster Tab"), None);
         assert_eq!(action("Strg Umschalt T"), None);

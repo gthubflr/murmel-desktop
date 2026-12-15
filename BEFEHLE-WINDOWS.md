@@ -41,6 +41,8 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | Tasten | „nächster Tab“, „vorheriger Tab“, „Tab drei“, „neuer Tab“, „Tab schließen“ | Tabs im Browser (Strg+Tab, Strg+Umschalt+Tab, Strg+3, Strg+T, Strg+W) |
 | Tasten | „Pfeil runter“, „Seite runter“, „Seite hoch“, „zur Adressleiste“, „Seite neu laden“ | Pfeiltasten, Bild hoch/runter, Strg+L, F5 |
 | Tasten | „Text löschen“, „Entf“, „Backspace“, „Wort löschen“, „die letzten drei Wörter löschen“, „Leertaste“, „neue Zeile“ | Bearbeitet das aktuelle Textfeld. „Text löschen“ markiert alles und löscht es (Strg+A, Entf) |
+| Tasten | „Cursor ans Ende“, „Cursor an den Anfang“, „Zeilenanfang“, „Zeilenende“, „Cursor drei Zeichen nach links“, „Cursor 5 Zeichen nach rechts“ | Bewegt den Cursor im aktuellen Textfeld (Strg+Ende, Strg+Pos1, Pos1, Ende, Pfeiltasten) |
+| Tasten | „lösche Zeile“, „lösche die nächsten zwei Wörter“, „nächstes Wort löschen“ | Löscht die Zeile mit dem Cursor samt Umbruch (Pos1, Umschalt+Runter, Entf), oder die Wörter rechts vom Cursor (Strg+Entf) |
 | Tasten | „nächstes Feld“, „vorheriges Feld“ | Springt zum nächsten oder vorherigen Textfeld (Tab, Umschalt+Tab) |
 | Tasten | „drücke Equalizer“ | Eigenes Tastenkürzel (Einstellungen → Sprachbefehle → Eigene Tastenkürzel), z. B. Strg+E für ein Programm, das Murmel sonst nicht kennt |
 | Scrollen | „scrolle nach unten“, „scrolle nach oben“, „scrolle etwas nach unten“, „scrolle weit nach unten“, „scrolle ganz nach oben“ | Dreht das Mausrad. Es scrollt das Fenster, über dem der Mauszeiger steht (ganz nach oben/unten: Strg+Pos1/Ende) |
