@@ -1,7 +1,7 @@
 # Baut Murmel: das Windows-Paket (ZIP) und die Android-APKs, und veröffentlicht sie bei einem Versions-Tag.
 #
 # Von Hand starten: Actions -> "Murmel bauen" -> Run workflow (die Ergebnisse stehen dann als Artefakte am Lauf).
-# Veröffentlichen: einen Tag wie v0.9.0 pushen; dann entsteht ein GitHub-Release mit ZIP, APKs und SHA256SUMS,
+# Veröffentlichen: einen Tag wie v0.10.0 pushen; dann entsteht ein GitHub-Release mit ZIP, APKs und SHA256SUMS,
 # aber nur, wenn die Signier-Secrets (unten) gesetzt sind.
 #
 # Für installierbare Android-APKs braucht das Repository diese Secrets (Settings -> Secrets and variables -> Actions):

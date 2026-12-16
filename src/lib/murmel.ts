@@ -27,6 +27,9 @@ export type RingSound = "beep" | "voice" | "file";
 export interface MurmelSettings {
   links: LinkEntry[];
   clock_app: string;
+  calendar_app: string;
+  calendar_shift: boolean;
+  phone_app: string;
   shellys: ShellyDevice[];
   auto_stop: boolean;
   silence_secs: number;

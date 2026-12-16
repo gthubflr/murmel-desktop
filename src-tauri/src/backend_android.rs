@@ -3,7 +3,7 @@
 use crate::android_bridge as bridge;
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::{mode_str, CommandBackend};
-use murmel_logic::{best_app_match, Command, ScrollAmount, SettingsPage, Switch, TextAction};
+use murmel_logic::{best_app_match, Command, DateSpec, ScrollAmount, SettingsPage, Switch, TextAction};
 use serde_json::json;
 use tauri::AppHandle;
 
@@ -22,6 +22,10 @@ impl CommandBackend for AndroidBackend {
 
     fn take_command_flag(&self, app: &AppHandle) -> bool {
         bridge::take_command_flag(app)
+    }
+
+    fn awaiting_choice(&self, app: &AppHandle) -> bool {
+        bridge::act(app, "callPending", json!({})).is_ok()
     }
 
     fn send_feedback(&self, app: &AppHandle, s: &MurmelSettings, kind: &str, text: &str) {
@@ -126,6 +130,12 @@ fn execute(
             })?;
             ok(message)
         }
+        // „speichern“ und „abbrechen“ sind Tasten (Strg+S, Esc); hier gelten sie dem offenen Termin.
+        Command::Keys { label, .. } if label == "Speichern" || label == "Esc" => {
+            let save = label == "Speichern";
+            bridge::act(app, "calendarFinish", json!({ "save": save }))?;
+            ok(if save { "Termin gespeichert".into() } else { "Termin verworfen".into() })
+        }
         Command::SwitchWindow(_)
         | Command::NextWindow
         | Command::Keys { .. }
@@ -141,6 +151,50 @@ fn execute(
         | Command::ScheduleClear => {
             Err("Das gibt es auf diesem Gerät nicht".to_string())
         }
+        Command::CalendarOpen => {
+            bridge::act(app, "calendarOpen", json!({}))?;
+            ok(command.describe(None))
+        }
+        Command::CalendarEvent { title, date, hour, minute, duration_min, app: calendar } => {
+            let (kind, value, month) = match date {
+                DateSpec::None => ("none", 0, 0),
+                DateSpec::Today => ("today", 0, 0),
+                DateSpec::Tomorrow => ("tomorrow", 0, 0),
+                DateSpec::DayAfterTomorrow => ("dayAfter", 0, 0),
+                DateSpec::Weekday(day) => ("weekday", *day as u32, 0),
+                DateSpec::Date { day, month } => ("date", *day as u32, *month as u32),
+            };
+            let mut pkg = String::new();
+            if let Some(name) = calendar {
+                if apps.is_none() {
+                    *apps = Some(bridge::list_apps(app)?);
+                }
+                let entries = apps.as_deref().unwrap_or(&[]);
+                let labels: Vec<String> = entries.iter().map(|e| e.label.clone()).collect();
+                pkg = best_app_match(name, &labels)
+                    .map(|i| entries[i].pkg.clone())
+                    .ok_or_else(|| format!("App „{name}“ nicht gefunden"))?;
+            }
+            bridge::act(
+                app,
+                "calendarEvent",
+                json!({
+                    "title": title, "kind": kind, "value": value, "month": month,
+                    "hour": hour, "minute": minute, "durationMin": duration_min, "pkg": pkg
+                }),
+            )?;
+            ok(command.describe(None))
+        }
+        Command::CalendarSave => {
+            bridge::act(app, "calendarFinish", json!({ "save": true }))?;
+            ok(command.describe(None))
+        }
+        Command::CalendarCancel => {
+            bridge::act(app, "calendarFinish", json!({ "save": false }))?;
+            ok(command.describe(None))
+        }
+        Command::Call(name) => bridge::act_message(app, "call", json!({ "name": name })),
+        Command::CallChoice(n) => bridge::act_message(app, "callChoice", json!({ "n": n })),
         Command::NextAlarm => bridge::act_message(app, "nextAlarm", json!({})),
         Command::ShowAlarms => {
             bridge::act(app, "showAlarms", json!({}))?;

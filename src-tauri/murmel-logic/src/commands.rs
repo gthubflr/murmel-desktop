@@ -19,6 +19,25 @@ pub enum SettingsPage {
 /// Ein ausführbarer Befehl.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
+    /// Die Standard-Kalender-App öffnen (nur Android).
+    CalendarOpen,
+    /// Einen neuen Termin vorbereiten (nur Android). `app`: Kalender-App wie gesprochen.
+    CalendarEvent {
+        title: String,
+        date: crate::calendar::DateSpec,
+        hour: u8,
+        minute: u8,
+        duration_min: u32,
+        app: Option<String>,
+    },
+    /// Den vorbereiteten Termin in der Kalender-App speichern (nur Android).
+    CalendarSave,
+    /// Den vorbereiteten Termin verwerfen, ohne zu speichern (nur Android).
+    CalendarCancel,
+    /// Einen Kontakt anrufen (nur Android). Name wie gesprochen.
+    Call(String),
+    /// Bei mehreren Nummern: die gewählte (1-basiert).
+    CallChoice(u32),
     OpenApp(String),
     Home,
     Back,
@@ -122,7 +141,16 @@ use crate::keycombo::{combo_from_words, is_modifier_word, key_from_word, Key, Ke
 
 /// Gibt es den Befehl unter Windows? (Taschenlampe nicht.)
 pub fn supported_on_windows(command: &Command) -> bool {
-    !matches!(command, Command::Torch(_))
+    !matches!(
+        command,
+        Command::Torch(_)
+            | Command::CalendarOpen
+            | Command::CalendarEvent { .. }
+            | Command::CalendarSave
+            | Command::CalendarCancel
+            | Command::Call(_)
+            | Command::CallChoice(_)
+    )
 }
 
 /// Gibt es den Befehl unter Android? Fenster, Startmenü und Tastenkürzel nicht; Textbearbeitung
@@ -145,6 +173,14 @@ impl Command {
     /// Kurze Beschriftung für die Rückmeldung. `app_label`: der echte Name der App.
     pub fn describe(&self, app_label: Option<&str>) -> String {
         match self {
+            Command::CalendarOpen => "Kalender".into(),
+            Command::CalendarEvent { title, hour, minute, .. } => {
+                format!("Termin {title} um {hour}:{minute:02}")
+            }
+            Command::CalendarSave => "Termin gespeichert".into(),
+            Command::CalendarCancel => "Termin verworfen".into(),
+            Command::Call(name) => format!("Anruf: {name}"),
+            Command::CallChoice(n) => format!("Nummer {n}"),
             Command::OpenApp(name) => format!("Öffne {}", app_label.unwrap_or(name)),
             Command::Home => "Startseite".into(),
             Command::Back => "Zurück".into(),
@@ -318,7 +354,7 @@ pub struct RouteConfig {
     /// Bezeichnungen schaltbarer Geräte (Lichter). „Flur an“ gilt per Schlüsselwort nur
     /// als Befehl, wenn es dazu ein Gerät gibt.
     pub devices: Vec<String>,
-    /// Autorisierungswort für Steckdosen (z. B. „Ebene 10 Autorisation“): muss im selben Satz
+    /// Autorisierungswort für Steckdosen (z. B. „Stufe 7 Freigabe“): muss im selben Satz
     /// vorkommen, sonst schaltet Murmel keine Steckdose. `None` = nie freigegeben.
     pub auth_phrase: Option<String>,
 }
@@ -390,6 +426,12 @@ pub fn strip_keyword(text: &str, keywords: &[String]) -> Option<String> {
 
 /// Zerlegt einen Satz (ohne Schlüsselwort) an „und“ / „dann“ in einzelne Befehle.
 pub fn parse_commands(text: &str) -> Parsed {
+    // Termine und Anrufe lesen Titel und Namen aus dem Originaltext und nehmen den ganzen Satz.
+    if let Some(command) = crate::calendar::parse_event(text)
+        .or_else(|| crate::calendar::parse_event_finish(text))
+        .or_else(|| crate::calendar::parse_call(text)) {
+        return Parsed { commands: vec![command], unknown: Vec::new() };
+    }
     // Die Suche nimmt den Rest des Satzes als Suchbegriff mit (ein „und“ darin trennt nicht)
     // und behält Groß-/Kleinschreibung und Umlaute: deshalb aus dem Originaltext gelesen.
     let words: Vec<&str> = text.split_whitespace().collect();
@@ -817,7 +859,13 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     if let Some(light) = light_command(tokens) {
         return Some(light);
     }
-    open_app_name(tokens).map(Command::OpenApp)
+    open_app_name(tokens).map(|name| {
+        if name == "kalender" {
+            Command::CalendarOpen
+        } else {
+            Command::OpenApp(name)
+        }
+    })
 }
 
 /// Seiten der Windows-Einstellungen: (Wörter, Adresse, Beschriftung, auch ohne „Einstellungen“).
@@ -1128,6 +1176,7 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
         (&["esc"], KeyCombo::key(Key::Escape), "Esc"),
         (&["abbrechen"], KeyCombo::key(Key::Escape), "Esc"),
         (&["abbruch"], KeyCombo::key(Key::Escape), "Esc"),
+        (&["verwerfen"], KeyCombo::key(Key::Escape), "Esc"),
         (&["kopieren"], KeyCombo::ctrl(Key::Letter('c')), "Kopieren"),
         (&["kopiere"], KeyCombo::ctrl(Key::Letter('c')), "Kopieren"),
         (&["einfuegen"], KeyCombo::ctrl(Key::Letter('v')), "Einfügen"),
@@ -1262,7 +1311,7 @@ fn open_app_name(tokens: &[&str]) -> Option<String> {
 }
 
 /// Zahl aus Ziffern oder deutschem Zahlwort (0 bis 99, auch „fünfundzwanzig“).
-fn parse_number(token: &str) -> Option<u32> {
+pub(crate) fn parse_number(token: &str) -> Option<u32> {
     if let Ok(n) = token.parse::<u32>() {
         return Some(n);
     }
@@ -1362,6 +1411,171 @@ fn alarm_time(tokens: &[&str]) -> Option<(u8, u8)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::calendar::DateSpec;
+
+    // ---- Kalender-Termin und Anruf ----
+    fn event(text: &str) -> Option<Command> {
+        cmds(text).into_iter().next().filter(|c| matches!(c, Command::CalendarEvent { .. }))
+    }
+
+    #[test]
+    fn calendar_event_with_tomorrow_time_and_duration() {
+        assert_eq!(
+            event("Neuer Termin morgen um 15 Uhr für eine Stunde Zahnarzt"),
+            Some(Command::CalendarEvent {
+                title: "Zahnarzt".into(), date: DateSpec::Tomorrow, hour: 15, minute: 0,
+                duration_min: 60, app: None
+            })
+        );
+    }
+
+    #[test]
+    fn calendar_event_with_weekday_half_hour_and_minutes() {
+        assert_eq!(
+            event("Termin am Montag um halb vier für 90 Minuten Besprechung mit Müller"),
+            Some(Command::CalendarEvent {
+                title: "Besprechung mit Müller".into(), date: DateSpec::Weekday(2), hour: 15, minute: 30,
+                duration_min: 90, app: None
+            })
+        );
+        // Stunden 1 bis 6 ohne „morgens/nachts“ sind nachmittags gemeint, „morgens“ bleibt.
+        assert_eq!(
+            event("Termin Montag um drei Uhr nachmittags").map(|c| match c {
+                Command::CalendarEvent { hour, .. } => hour,
+                _ => 0,
+            }),
+            Some(15)
+        );
+        assert_eq!(
+            event("Termin Montag um sechs Uhr morgens").map(|c| match c {
+                Command::CalendarEvent { hour, .. } => hour,
+                _ => 0,
+            }),
+            Some(6)
+        );
+    }
+
+    #[test]
+    fn calendar_event_with_date_digits_and_ordinals() {
+        let date = |t: &str| match event(t) {
+            Some(Command::CalendarEvent { date, .. }) => Some(date),
+            _ => None,
+        };
+        assert_eq!(date("Termin am 3. Januar um 9:30 Uhr"), Some(DateSpec::Date { day: 3, month: 1 }));
+        assert_eq!(date("Termin am dritten Januar um 9 Uhr"), Some(DateSpec::Date { day: 3, month: 1 }));
+        assert_eq!(date("Termin am zwanzigsten März um 9 Uhr"), Some(DateSpec::Date { day: 20, month: 3 }));
+        assert_eq!(date("Termin am 1. Dezember um 9 Uhr"), Some(DateSpec::Date { day: 1, month: 12 }));
+        assert_eq!(date("Termin übermorgen um 9 Uhr"), Some(DateSpec::DayAfterTomorrow));
+        assert_eq!(date("Termin heute um 18 Uhr"), Some(DateSpec::Today));
+        assert_eq!(date("Termin um 18 Uhr"), Some(DateSpec::None));
+    }
+
+    #[test]
+    fn calendar_event_defaults_and_app() {
+        match event("Neuer Termin in A-Kalender morgen um 8 Uhr Arzt") {
+            Some(Command::CalendarEvent { title, duration_min, hour, app, .. }) => {
+                assert_eq!((title.as_str(), duration_min, hour), ("Arzt", 60, 8));
+                assert_eq!(app.as_deref(), Some("a kalender"));
+            }
+            other => panic!("{other:?}"),
+        }
+        match event("Termin morgen um 8 Uhr") {
+            Some(Command::CalendarEvent { title, .. }) => assert_eq!(title, "Termin"),
+            other => panic!("{other:?}"),
+        }
+        // Ohne Uhrzeit ist es kein vollständiger Termin.
+        assert!(event("Neuer Termin morgen Zahnarzt").is_none());
+    }
+
+    #[test]
+    fn explicit_title_keyword_sets_the_title() {
+        let title = |t: &str| match event(t) {
+            Some(Command::CalendarEvent { title, .. }) => title,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(title("Neuer Termin morgen um 15 Uhr Titel Zahnarzt bei Müller"), "Zahnarzt bei Müller");
+        assert_eq!(title("Neuer Termin Betreff ist Projektbesprechung morgen um 9 Uhr"), "Projektbesprechung");
+        assert_eq!(title("Termin am Montag um 10 Uhr für eine Stunde Titel: Die Besprechung"), "Die Besprechung");
+    }
+
+    #[test]
+    fn calendar_event_understands_more_clock_forms() {
+        let at = |t: &str| match event(t) {
+            Some(Command::CalendarEvent { hour, minute, .. }) => (hour, minute),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(at("Termin morgen um Viertel nach drei"), (15, 15));
+        assert_eq!(at("Termin morgen um Viertel vor acht abends"), (19, 45));
+        assert_eq!(at("Termin morgen um zehn vor neun morgens"), (8, 50));
+    }
+
+    #[test]
+    fn finish_commands_need_the_word_termin() {
+        assert_eq!(cmds("Termin speichern"), vec![Command::CalendarSave]);
+        assert_eq!(cmds("Speichere den Termin"), vec![Command::CalendarSave]);
+        assert_eq!(cmds("Termin verwerfen"), vec![Command::CalendarCancel]);
+        assert_eq!(cmds("Termin abbrechen"), vec![Command::CalendarCancel]);
+        // Ohne „Termin“ bleibt es die Taste (Windows: Strg+S, Esc).
+        assert!(matches!(cmds("speichern").as_slice(), [Command::Keys { .. }]));
+        assert!(matches!(cmds("abbrechen").as_slice(), [Command::Keys { .. }]));
+        assert!(matches!(cmds("verwerfen").as_slice(), [Command::Keys { .. }]));
+    }
+
+    #[test]
+    fn calendar_event_from_to_and_start_duration() {
+        let ev = |t: &str| match event(t) {
+            Some(Command::CalendarEvent { title, date, hour, minute, duration_min, .. }) => {
+                (title, date, hour, minute, duration_min)
+            }
+            other => panic!("{t}: {other:?}"),
+        };
+        assert_eq!(
+            ev("Neuer Termin am 17. Dezember von 14:30 Uhr bis 15:45 Uhr Zahnarzt"),
+            ("Zahnarzt".to_string(), DateSpec::Date { day: 17, month: 12 }, 14, 30, 75)
+        );
+        assert_eq!(
+            ev("Neuer Termin morgen von 9 bis 11 Uhr Besprechung"),
+            ("Besprechung".to_string(), DateSpec::Tomorrow, 9, 0, 120)
+        );
+        assert_eq!(
+            ev("Stelle neuen Termin am 3.1. ein, Start 15:30 Uhr, Dauer 2 Stunden"),
+            ("Termin".to_string(), DateSpec::Date { day: 3, month: 1 }, 15, 30, 120)
+        );
+        assert_eq!(
+            ev("Termin am 17.12.2026 Start 8 Uhr Dauer 45 Minuten Titel Arzt"),
+            ("Arzt".to_string(), DateSpec::Date { day: 17, month: 12 }, 8, 0, 45)
+        );
+        assert_eq!(ev("Termin heute von 22 bis 1 Uhr Nachtschicht").4, 180);
+        let afternoon = ev("Termin morgen von 3 bis 5 Uhr");
+        assert_eq!((afternoon.2, afternoon.4), (15, 120));
+        assert_eq!(ev("Termin morgen um 9 Uhr Dauer eine halbe Stunde").4, 30);
+        // Mit Jahr im Datum und Titel nach dem Stichwort.
+        assert_eq!(
+            ev("Neuer Termin am 20. März 2027 von 10 bis 12 Uhr Titel Projekt bis Freitag").0,
+            "Projekt bis Freitag"
+        );
+    }
+
+    #[test]
+    fn open_calendar_uses_the_default_app() {
+        assert_eq!(cmds("Öffne Kalender"), vec![Command::CalendarOpen]);
+        assert_eq!(cmds("Kalender öffnen"), vec![Command::CalendarOpen]);
+        assert_eq!(cmds("Öffne A-Kalender"), vec![Command::OpenApp("a kalender".into())]);
+    }
+
+    #[test]
+    fn call_commands() {
+        let call = |t: &str| cmds(t);
+        assert_eq!(call("Rufe Kontakt Anna Müller an"), vec![Command::Call("Anna Müller".into())]);
+        assert_eq!(call("Rufe Anna an"), vec![Command::Call("Anna".into())]);
+        assert_eq!(call("Ruf Papa an"), vec![Command::Call("Papa".into())]);
+        assert_eq!(call("Anna anrufen"), vec![Command::Call("Anna".into())]);
+        assert_eq!(call("Rufe den Kontakt Hans Meier an"), vec![Command::Call("Hans Meier".into())]);
+        assert_eq!(call("Nummer 2"), vec![Command::CallChoice(2)]);
+        assert_eq!(call("Nummer zwei anrufen"), vec![Command::CallChoice(2)]);
+        assert_eq!(call("Die erste Nummer"), vec![Command::CallChoice(1)]);
+        assert_eq!(call("Rufe die Nummer 1 an"), vec![Command::CallChoice(1)]);
+    }
     use Command::*;
 
     fn cmds(text: &str) -> Vec<Command> {
@@ -1477,16 +1691,16 @@ mod tests {
     #[test]
     fn the_authorization_phrase_marks_light_commands_as_authorized() {
         let ok = vec![LightAuthorized { target: "stehlampe".into(), on: true }];
-        assert_eq!(routed("Computer Ebene 10 Autorisation Stehlampe an", false, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
-        assert_eq!(routed("Ebene 10 Autorisation Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Computer Stufe 7 Freigabe Stehlampe an", false, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Stufe 7 Freigabe Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
         // Zehn als Wort oder Ziffer, Satzzeichen und Groß-/Kleinschreibung egal.
-        assert_eq!(routed("Computer, Ebene zehn, Autorisation. Stehlampe an", false, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
-        assert_eq!(routed("ebene 10 autorisation, dann Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Computer, Stufe sieben, Freigabe. Stehlampe an", false, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
+        assert_eq!(routed("stufe 7 freigabe, dann Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
         // Die Phrase darf auch hinter dem Befehl stehen.
-        assert_eq!(routed("Stehlampe an Ebene 10 Autorisation", true, "Ebene 10 Autorisation"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Stehlampe an Stufe 7 Freigabe", true, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
         // Andere Befehle im selben Satz bleiben normal.
         assert_eq!(
-            routed("Ebene 10 Autorisation Stehlampe an und leiser", true, "Ebene 10 Autorisation"),
+            routed("Stufe 7 Freigabe Stehlampe an und leiser", true, "Stufe 7 Freigabe"),
             Route::Commands(vec![LightAuthorized { target: "stehlampe".into(), on: true }, VolumeDown])
         );
     }
@@ -1494,20 +1708,20 @@ mod tests {
     #[test]
     fn without_the_phrase_lights_stay_unauthorized() {
         let plain = vec![Light { target: "stehlampe".into(), on: true }];
-        assert_eq!(routed("Computer Stehlampe an", false, "Ebene 10 Autorisation"), Route::Commands(plain.clone()));
-        assert_eq!(routed("Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(plain.clone()));
+        assert_eq!(routed("Computer Stehlampe an", false, "Stufe 7 Freigabe"), Route::Commands(plain.clone()));
+        assert_eq!(routed("Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(plain.clone()));
         // Falsche Zahl oder unvollständige Phrase gelten nicht.
-        assert_eq!(routed("Ebene 9 Autorisation Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(vec![Light { target: "ebene 9 autorisation stehlampe".into(), on: true }]));
-        assert_eq!(routed("Ebene 10 Stehlampe an", true, "Ebene 10 Autorisation"), Route::Commands(vec![Light { target: "ebene 10 stehlampe".into(), on: true }]));
-        // Ohne eingestellte Phrase gibt es nie eine Freigabe, auch wenn jemand „Autorisation“ sagt.
-        assert_eq!(routed("Ebene 10 Autorisation Stehlampe an", true, ""), Route::Commands(vec![Light { target: "ebene 10 autorisation stehlampe".into(), on: true }]));
+        assert_eq!(routed("Stufe 8 Freigabe Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(vec![Light { target: "stufe 8 freigabe stehlampe".into(), on: true }]));
+        assert_eq!(routed("Stufe 7 Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(vec![Light { target: "stufe 7 stehlampe".into(), on: true }]));
+        // Ohne eingestellte Phrase gibt es nie eine Freigabe, auch wenn jemand „Freigabe“ sagt.
+        assert_eq!(routed("Stufe 7 Freigabe Stehlampe an", true, ""), Route::Commands(vec![Light { target: "stufe 7 freigabe stehlampe".into(), on: true }]));
     }
 
     #[test]
     fn the_phrase_alone_is_not_a_command_and_does_not_leak_into_dictation() {
-        assert_eq!(routed("Ebene 10 Autorisation", true, "Ebene 10 Autorisation"), Route::NotUnderstood("Ebene 10 Autorisation".into()));
+        assert_eq!(routed("Stufe 7 Freigabe", true, "Stufe 7 Freigabe"), Route::NotUnderstood("Stufe 7 Freigabe".into()));
         // Ohne Befehlsmodus und ohne Schlüsselwort bleibt alles Diktat.
-        assert_eq!(routed("Ebene 10 Autorisation Stehlampe an", false, "Ebene 10 Autorisation"), Route::Dictation);
+        assert_eq!(routed("Stufe 7 Freigabe Stehlampe an", false, "Stufe 7 Freigabe"), Route::Dictation);
     }
 
     #[test]
@@ -1987,12 +2201,12 @@ mod tests {
             keyword_enabled: true,
             keywords: kw(&["Computer"]),
             devices: sockets(),
-            auth_phrase: Some("Ebene 10 Autorisation".into()),
+            auth_phrase: Some("Stufe 7 Freigabe".into()),
         };
         let go = |text: &str| route(text, true, &cfg);
         assert_eq!(go("Fernseher aus"), Route::Commands(vec![Light { target: "fernseher".into(), on: false }]));
         assert_eq!(
-            go("Ebene 10 Autorisation Gästezimmer Fernseher an"),
+            go("Stufe 7 Freigabe Gästezimmer Fernseher an"),
             Route::Commands(vec![LightAuthorized { target: "gaestezimmer fernseher".into(), on: true }])
         );
     }

@@ -70,6 +70,15 @@ export const S = {
   backupMismatch: "Die beiden Passwörter sind verschieden",
   backupSaved: "Sicherung gespeichert",
   backupLoaded: "Einstellungen übernommen",
+  appDefault: "Standard-App des Handys",
+  calendarAppTitle: "Kalender-App für Termine",
+  calendarAppHint:
+    "Hier öffnen „Neuer Termin …“ und „öffne Kalender“. Nennst du im Satz eine App („in A-Kalender“), gilt diese.",
+  calendarShift: "Zeit ausgleichen (Termin eine Stunde zu spät)",
+  calendarShiftHint:
+    "Einschalten, wenn die Kalender-App den Termin später anzeigt als gesagt (z. B. A-Kalender). Murmel schiebt den Beginn dann um den Zeitzonen-Versatz zurück.",
+  phoneAppTitle: "Telefon-App für Anrufe",
+  phoneAppHint: "Mit dieser App ruft „Rufe Anna an“ an. Nimmt sie keine Anrufe an, nimmt Murmel die Standard-App.",
   clockTitle: "Uhr-App für Timer und Wecker",
   clockHint:
     "Timer und Wecker müssen in derselben Uhr-App gestellt und gelöscht werden. Wähle hier die App, die du benutzt, dann fragt Android nicht mehr.",
@@ -93,7 +102,7 @@ export const S = {
   kasaAdd: "Steckdose hinzufügen",
   kasaAuth: "Autorisierungswort (nötig)",
   kasaAuthHint:
-    "Muss im selben Satz gesagt werden, z. B. „Computer, Ebene 10 Autorisation, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. „Alle Lichter aus“ lässt Steckdosen ohne das Wort aus.",
+    "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. „Alle Lichter aus“ lässt Steckdosen ohne das Wort aus.",
   kasaNote:
     "Funktioniert nur im Heim-WLAN und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
   versionLabel: "Version",
@@ -140,6 +149,11 @@ export const S = {
   done: "Erledigt",
   permMicrophone: "Mikrofon",
   permMicrophoneHint: "Zum Aufnehmen deiner Sprache.",
+  settingsSearchPlaceholder: "Einstellungen durchsuchen",
+  settingsNoMatch: "Nichts gefunden.",
+  permCalls: "Anrufe und Kontakte",
+  permCallsHint:
+    "Für „Rufe Anna an“. Kontakte werden nur auf dem Handy gelesen, nie gesendet.",
   permNotifications: "Benachrichtigungen",
   permNotificationsHint: "Zeigt an, dass Murmel im Hintergrund bereit ist.",
   permOverlay: "Über anderen Apps anzeigen",

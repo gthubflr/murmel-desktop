@@ -17,6 +17,9 @@ pub struct AndroidStatus {
     pub accessibility: bool,
     /// Von der Akku-Optimierung ausgenommen
     pub battery: bool,
+    /// Kontakte lesen und anrufen erlaubt
+    #[serde(default)]
+    pub calls: bool,
     /// Der schwebende Knopf (Vordergrunddienst) läuft
     pub running: bool,
     /// Ergebnis des letzten Einfügeversuchs, als Text (leer, wenn noch keiner lief)
@@ -267,14 +270,19 @@ pub fn take_command_flag(app: &AppHandle) -> bool {
 }
 
 /// Sagt dem Knopf, ob ein langer Druck als Befehl gilt.
-pub fn configure(app: &AppHandle, longpress: bool, clock_app: &str) {
+pub fn configure(app: &AppHandle, longpress: bool, clock_app: &str, calendar_app: &str, phone_app: &str, calendar_shift: bool) {
     let app = app.clone();
     let clock_app = clock_app.to_string();
+    let calendar_app = calendar_app.to_string();
+    let phone_app = phone_app.to_string();
     std::thread::spawn(move || {
         let _ignored: Result<serde_json::Value, String> = call(
             &app,
             "configure",
-            serde_json::json!({ "longpress": longpress, "clockApp": clock_app }),
+            serde_json::json!({
+                "longpress": longpress, "clockApp": clock_app,
+                "calendarApp": calendar_app, "phoneApp": phone_app, "calendarShift": calendar_shift
+            }),
         );
     });
 }
@@ -289,6 +297,22 @@ pub async fn android_clock_apps(app: AppHandle) -> Result<Vec<(String, String)>,
             apps: Vec<AppEntry>,
         }
         let response: Response = call(&app, "clockApps", serde_json::json!({}))?;
+        Ok(response.apps.into_iter().map(|a| (a.label, a.pkg)).collect())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Apps für Kalender-Termine (`calendar`) bzw. Anrufe (`phone`): Name, Paketname.
+#[tauri::command]
+#[specta::specta]
+pub async fn android_intent_apps(app: AppHandle, kind: String) -> Result<Vec<(String, String)>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        #[derive(Deserialize)]
+        struct Response {
+            apps: Vec<AppEntry>,
+        }
+        let response: Response = call(&app, "intentApps", serde_json::json!({ "kind": kind }))?;
         Ok(response.apps.into_iter().map(|a| (a.label, a.pkg)).collect())
     })
     .await

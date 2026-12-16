@@ -29,46 +29,46 @@ run() { # $1 = JSON-Anfrage
 
 # 1. Ohne IP: Murmel sucht das Gerät per UDP über die MAC-Adresse und schaltet es per TCP.
 start_mock
-out=$(run '{"command":"Ebene 10 Autorisation Stehlampe an","kasa_auth":"Ebene 10 Autorisation","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"aa-bb-cc-dd-ee-ff"}]}')
+out=$(run '{"command":"Stufe 7 Freigabe Stehlampe an","kasa_auth":"Stufe 7 Freigabe","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"aa-bb-cc-dd-ee-ff"}]}')
 if grep -aq "ckmeldung ok: Stehlampe an" <<<"$out" && grep -q "^udp sysinfo" "$LOG" && grep -q "^tcp relay 1" "$LOG"; then report ok "Stehlampe an: gefunden über MAC, geschaltet"; else report no "Stehlampe an: gefunden über MAC, geschaltet" "$(tail -3 "$LOG"; echo "$out" | grep -a selftest | tail -3)"; fi
 
 # 2. Ausschalten.
-out=$(run '{"command":"Ebene zehn Autorisation Stehlampe aus","kasa_auth":"Ebene 10 Autorisation","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF"}]}')
+out=$(run '{"command":"Stufe sieben Freigabe Stehlampe aus","kasa_auth":"Stufe 7 Freigabe","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF"}]}')
 if grep -aq "ckmeldung ok: Stehlampe aus" <<<"$out" && grep -q "^tcp relay 0" "$LOG"; then report ok "Stehlampe aus"; else report no "Stehlampe aus" "$(tail -3 "$LOG")"; fi
 
 # 3. Mit fester IP: keine Suche nötig.
 : > "$LOG"
-out=$(run '{"command":"Ebene 10 Autorisation Stehlampe an","kasa_auth":"Ebene 10 Autorisation","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"Stufe 7 Freigabe Stehlampe an","kasa_auth":"Stufe 7 Freigabe","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if grep -aq "ckmeldung ok: Stehlampe an" <<<"$out" && grep -q "^tcp relay 1" "$LOG" && ! grep -q "^udp" "$LOG"; then report ok "feste IP: ohne Suche geschaltet"; else report no "feste IP: ohne Suche geschaltet" "$(cat "$LOG")"; fi
 
 # 4. „alle Lichter aus“ trifft auch Steckdosen.
-out=$(run '{"command":"Ebene 10 Autorisation alle Lichter aus","kasa_auth":"Ebene 10 Autorisation","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"Stufe 7 Freigabe alle Lichter aus","kasa_auth":"Stufe 7 Freigabe","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if grep -aq "ckmeldung ok: Stehlampe aus" <<<"$out" && grep -q "^tcp relay 0" "$LOG"; then report ok "alle Lichter aus schaltet die Steckdose"; else report no "alle Lichter aus schaltet die Steckdose" "$(tail -2 "$LOG")"; fi
 
 # 5. Fremde MAC-Adresse: nicht gefunden, rote Meldung.
-out=$(run '{"command":"Ebene 10 Autorisation Stehlampe an","kasa_auth":"Ebene 10 Autorisation","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"11:22:33:44:55:66"}]}')
+out=$(run '{"command":"Stufe 7 Freigabe Stehlampe an","kasa_auth":"Stufe 7 Freigabe","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"11:22:33:44:55:66"}]}')
 if grep -aq "ckmeldung fail: Stehlampe nicht erreichbar" <<<"$out"; then report ok "fremde MAC: nicht erreichbar gemeldet"; else report no "fremde MAC: nicht erreichbar gemeldet" "$(echo "$out" | grep -a selftest | tail -3)"; fi
 stop_mock
 
 # 6. Keine Steckdose läuft (feste IP, nichts hört zu).
-out=$(run '{"command":"Ebene 10 Autorisation Stehlampe an","kasa_auth":"Ebene 10 Autorisation","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"Stufe 7 Freigabe Stehlampe an","kasa_auth":"Stufe 7 Freigabe","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if grep -aq "ckmeldung fail: Stehlampe nicht erreichbar" <<<"$out"; then report ok "Gerät aus: nicht erreichbar gemeldet"; else report no "Gerät aus: nicht erreichbar gemeldet" "$(echo "$out" | grep -a selftest | tail -3)"; fi
 
 # 7. Ohne Autorisierungswort im Satz schaltet Murmel die Steckdose nicht.
 start_mock
-out=$(run '{"command":"Stehlampe an","forced":true,"delay_ms":2000,"kasa_auth":"Ebene 10 Autorisation","kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"Stehlampe an","forced":true,"delay_ms":2000,"kasa_auth":"Stufe 7 Freigabe","kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if grep -aq "ckmeldung fail: Steckdose braucht das Autorisierungswort" <<<"$out" && ! grep -q "relay" "$LOG"; then report ok "ohne Autorisierungswort: nicht geschaltet"; else report no "ohne Autorisierungswort: nicht geschaltet" "$(cat "$LOG"; echo "$out" | grep -a selftest | tail -3)"; fi
 
 # 8. Falsche Zahl im Autorisierungswort: nicht geschaltet.
-out=$(run '{"command":"Ebene 9 Autorisation Stehlampe an","forced":true,"delay_ms":2000,"kasa_auth":"Ebene 10 Autorisation","kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"Stufe 8 Freigabe Stehlampe an","forced":true,"delay_ms":2000,"kasa_auth":"Stufe 7 Freigabe","kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if ! grep -q "relay" "$LOG"; then report ok "falsches Autorisierungswort: nicht geschaltet"; else report no "falsches Autorisierungswort: nicht geschaltet" "$(cat "$LOG")"; fi
 
 # 9. „alle Lichter aus“ ohne Autorisierungswort lässt die Steckdose in Ruhe.
-out=$(run '{"command":"alle Lichter aus","forced":true,"delay_ms":2000,"kasa_auth":"Ebene 10 Autorisation","kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"alle Lichter aus","forced":true,"delay_ms":2000,"kasa_auth":"Stufe 7 Freigabe","kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if ! grep -q "relay" "$LOG"; then report ok "alle Lichter aus ohne Wort: Steckdose bleibt unberührt"; else report no "alle Lichter aus ohne Wort: Steckdose bleibt unberührt" "$(cat "$LOG")"; fi
 
 # 10. Ohne eingestelltes Wort lässt sich nie eine Steckdose schalten, auch nicht mit dem Satz.
-out=$(run '{"command":"Ebene 10 Autorisation Stehlampe an","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
+out=$(run '{"command":"Stufe 7 Freigabe Stehlampe an","forced":true,"delay_ms":2000,"kasas":[{"name":"Stehlampe","mac":"AA:BB:CC:DD:EE:FF","ip":"127.0.0.1"}]}')
 if ! grep -q "relay" "$LOG"; then report ok "kein Wort eingestellt: nie geschaltet"; else report no "kein Wort eingestellt: nie geschaltet" "$(cat "$LOG")"; fi
 stop_mock
 

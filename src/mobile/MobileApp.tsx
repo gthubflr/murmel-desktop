@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
@@ -397,6 +397,9 @@ interface KasaDevice {
 
 interface MurmelSettings {
   clock_app: string;
+  calendar_app: string;
+  calendar_shift: boolean;
+  phone_app: string;
   shellys: ShellyDevice[];
   kasas: KasaDevice[];
   kasa_auth: string;
@@ -421,6 +424,24 @@ function SettingsTab() {
       .then(setSettings)
       .catch((e) => setError(String(e)));
   }, []);
+
+  // Suche: blendet alle Karten aus, in deren Text der Suchbegriff nicht vorkommt.
+  const [filter, setFilter] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const [noMatch, setNoMatch] = useState(false);
+  useEffect(() => {
+    const root = listRef.current;
+    if (!root) return;
+    const needle = filter.trim().toLowerCase();
+    let shown = 0;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>(":scope > .m-card"));
+    for (const card of cards) {
+      const hit = !needle || (card.textContent ?? "").toLowerCase().includes(needle);
+      card.style.display = hit ? "" : "none";
+      if (hit) shown += 1;
+    }
+    setNoMatch(needle !== "" && shown === 0);
+  });
 
   const [backupPw, setBackupPw] = useState("");
   const [backupPw2, setBackupPw2] = useState("");
@@ -466,6 +487,16 @@ function SettingsTab() {
     }
   };
 
+  const [calendarApps, setCalendarApps] = useState<[string, string][]>([]);
+  const [phoneApps, setPhoneApps] = useState<[string, string][]>([]);
+  useEffect(() => {
+    invoke<[string, string][]>("android_intent_apps", { kind: "calendar" })
+      .then(setCalendarApps)
+      .catch(() => undefined);
+    invoke<[string, string][]>("android_intent_apps", { kind: "phone" })
+      .then(setPhoneApps)
+      .catch(() => undefined);
+  }, []);
   const [clockApps, setClockApps] = useState<[string, string][]>([]);
   useEffect(() => {
     invoke<[string, string][]>("android_clock_apps")
@@ -496,6 +527,18 @@ function SettingsTab() {
 
   return (
     <>
+      <input
+        className="m-search"
+        type="search"
+        placeholder={S.settingsSearchPlaceholder}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+      />
+      {noMatch && <p className="m-note">{S.settingsNoMatch}</p>}
+      <div ref={listRef}>
       <div className="m-card">
         <h3>{S.modeTitle}</h3>
         <label className={`m-choice${!settings.auto_stop ? " on" : ""}`}>
@@ -623,6 +666,71 @@ function SettingsTab() {
                 name="clock"
                 checked={settings.clock_app === option.pkg}
                 onChange={() => void save({ ...settings, clock_app: option.pkg })}
+              />
+              <span>
+                <strong>{option.name}</strong>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      {settings.commands_enabled && (
+        <div className="m-card">
+          <h3>{S.calendarAppTitle}</h3>
+          <p className="m-note">{S.calendarAppHint}</p>
+          {[
+            { pkg: "", name: S.appDefault },
+            ...calendarApps.map(([name, pkg]) => ({ pkg, name })),
+          ].map((option) => (
+            <label
+              key={option.pkg || "auto"}
+              className={`m-choice${settings.calendar_app === option.pkg ? " on" : ""}`}
+            >
+              <input
+                type="radio"
+                name="calendar"
+                checked={settings.calendar_app === option.pkg}
+                onChange={() => void save({ ...settings, calendar_app: option.pkg })}
+              />
+              <span>
+                <strong>{option.name}</strong>
+              </span>
+            </label>
+          ))}
+          <label className="m-choice">
+            <input
+              type="checkbox"
+              checked={settings.calendar_shift}
+              onChange={(e) =>
+                void save({ ...settings, calendar_shift: e.target.checked })
+              }
+            />
+            <span>
+              <strong>{S.calendarShift}</strong>
+              <small>{S.calendarShiftHint}</small>
+            </span>
+          </label>
+        </div>
+      )}
+
+      {settings.commands_enabled && (
+        <div className="m-card">
+          <h3>{S.phoneAppTitle}</h3>
+          <p className="m-note">{S.phoneAppHint}</p>
+          {[
+            { pkg: "", name: S.appDefault },
+            ...phoneApps.map(([name, pkg]) => ({ pkg, name })),
+          ].map((option) => (
+            <label
+              key={option.pkg || "auto"}
+              className={`m-choice${settings.phone_app === option.pkg ? " on" : ""}`}
+            >
+              <input
+                type="radio"
+                name="phone"
+                checked={settings.phone_app === option.pkg}
+                onChange={() => void save({ ...settings, phone_app: option.pkg })}
               />
               <span>
                 <strong>{option.name}</strong>
@@ -913,6 +1021,7 @@ function SettingsTab() {
           </div>
         )}
       </div>
+      </div>
       {error && <div className="m-result bad">{error}</div>}
     </>
   );
@@ -924,6 +1033,7 @@ interface AndroidStatus {
   overlay: boolean;
   accessibility: boolean;
   battery: boolean;
+  calls?: boolean;
   running: boolean;
   last_insert?: string | null;
 }
@@ -1071,6 +1181,14 @@ function StartTab() {
             hint={S.permNotificationsHint}
             ok={status.notifications}
             kind="notifications"
+            onRequest={request}
+          />
+          <StepRow
+            title={S.permCalls}
+            hint={S.permCallsHint}
+            ok={!!status.calls}
+            kind="calls"
+            optional
             onRequest={request}
           />
           <StepRow

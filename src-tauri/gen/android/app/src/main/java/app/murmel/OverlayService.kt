@@ -64,6 +64,23 @@ class OverlayService : Service() {
       return value
     }
 
+    /**
+     * Startet nach kurzer Pause selbst eine Aufnahme im Befehlsmodus (nach einer Rückfrage wie
+     * „Nummer 1 oder 2?“), als hätte man lange auf den Knopf gedrückt.
+     */
+    fun listenSoon(delayMs: Long) {
+      instance?.let { svc ->
+        svc.main.postDelayed({
+          val view = svc.button
+          if (view != null && view.state == "idle") {
+            commandPending = true
+            view.commandMode = true
+            Process.sendSignal(Process.myPid(), OsConstants.SIGUSR2)
+          }
+        }, delayMs)
+      }
+    }
+
     /** Zeigt eine kurze Blase neben dem Knopf. `kind`: ok, repeat, fail. */
     fun showBubble(text: String, kind: String) {
       instance?.let { svc -> svc.main.post { svc.addBubble(text, kind) } }

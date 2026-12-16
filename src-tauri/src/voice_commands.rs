@@ -45,6 +45,12 @@ pub trait CommandBackend: Sync {
     /// Merker zurück.
     fn take_command_flag(&self, app: &AppHandle) -> bool;
 
+    /// Wartet eine Rückfrage (z. B. „Nummer 1 oder 2?“) auf Antwort? Dann zählt „Nummer 2“
+    /// auch ohne Schlüsselwort.
+    fn awaiting_choice(&self, _app: &AppHandle) -> bool {
+        false
+    }
+
     /// Rückmeldung zeigen. `kind`: `ok`, `info`, `repeat`, `fail`.
     fn send_feedback(&self, app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str);
 }
@@ -99,7 +105,9 @@ pub fn handle_text(app: &AppHandle, text: &str) -> bool {
     if !settings.commands_enabled {
         return false;
     }
-    let forced = settings.cmd_longpress && backend().take_command_flag(app);
+    // Der Merker kommt vom langen Druck, oder vom automatischen Zuhören nach einer Rückfrage.
+    let flagged = backend().take_command_flag(app);
+    let forced = flagged && (settings.cmd_longpress || backend().awaiting_choice(app));
     handle_with(app, text, forced, settings)
 }
 
@@ -110,7 +118,20 @@ pub fn handle_text_selftest(app: &AppHandle, text: &str, forced: bool) -> bool {
     handle_with(app, text, forced, settings)
 }
 
+/// Antworten, die ohne Schlüsselwort gelten, solange eine Rückfrage oder ein offener Termin wartet:
+/// „Nummer 2“, „speichern“, „abbrechen“, „Termin verwerfen“.
+fn is_followup(commands: &[Command]) -> bool {
+    match commands {
+        [Command::CallChoice(_) | Command::CalendarSave | Command::CalendarCancel] => true,
+        [Command::Keys { label, .. }] => label == "Speichern" || label == "Esc",
+        _ => false,
+    }
+}
+
 fn handle_with(app: &AppHandle, text: &str, forced: bool, settings: MurmelSettings) -> bool {
+    // Antwort auf eine Rückfrage („Nummer 2“) gilt ohne Schlüsselwort.
+    let forced = forced
+        || (is_followup(&murmel_logic::parse_commands(text).commands) && backend().awaiting_choice(app));
     let cfg = RouteConfig {
         commands_enabled: true,
         keyword_enabled: settings.cmd_keyword,
@@ -164,7 +185,10 @@ fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
     done.retain(|label| !label.is_empty());
     if !done.is_empty() {
         // Antworten wie „Nächster Wecker: …“ werden bei Sprachausgabe auch vorgelesen.
-        let kind = if commands.iter().any(|c| matches!(c, Command::NextAlarm | Command::ShowAlarms)) {
+        // Auch die Rückfrage bei mehreren Nummern und „Rufe … an“ werden vorgelesen (mit Namen).
+        let kind = if commands.iter().any(|c| {
+            matches!(c, Command::NextAlarm | Command::ShowAlarms | Command::Call(_) | Command::CallChoice(_))
+        }) {
             "info"
         } else {
             "ok"

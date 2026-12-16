@@ -13,6 +13,39 @@ export const COMMANDS: CommandHelp[] = [
     what: "Öffnet die App. Der Name darf ungefähr stimmen.",
   },
   {
+    group: "Kalender",
+    say: ["öffne Kalender", "öffne A-Kalender"],
+    what: "„Kalender“ öffnet die Standard-Kalender-App, sonst die App mit dem genannten Namen.",
+  },
+  {
+    group: "Kalender",
+    say: [
+      "neuer Termin morgen um 15 Uhr für eine Stunde Zahnarzt",
+      "Termin am Montag um halb vier für 90 Minuten Besprechung",
+      "Termin am 3. Januar um 9:30 Uhr",
+      "Termin in A-Kalender übermorgen um 8 Uhr Arzt",
+      "Termin morgen um Viertel nach drei Titel Zahnarzt bei Müller",
+      "Neuer Termin am 17. Dezember von 14:30 Uhr bis 15:45 Uhr",
+      "Stelle neuen Termin am 3.1. ein, Start 15:30 Uhr, Dauer 2 Stunden",
+    ],
+    what: "Öffnet den neuen Termin vorausgefüllt (Titel, Datum, Beginn, Ende) in der Kalender-App. Sagst du „Titel“ oder „Betreff“, wird alles danach der Titel. Das Ende geht mit „von … bis …“ oder „Dauer …“; ohne beides: eine Stunde. Das Datum geht auch als „17.12.“. Uhrzeiten von 1 bis 6 gelten nachmittags, außer du sagst „morgens“. Ohne Tag: heute, oder morgen, wenn die Zeit vorbei ist.",
+  },
+  {
+    group: "Kalender",
+    say: ["speichern", "Termin speichern", "abbrechen", "Abbruch", "verwerfen", "Termin verwerfen"],
+    what: "Solange der neue Termin offen ist (15 Minuten), ohne Schlüsselwort: „speichern“ tippt auf Speichern in der Kalender-App, „abbrechen“, „Abbruch“ oder „verwerfen“ schließt ihn, ohne zu speichern. Braucht die Bedienungshilfe.",
+  },
+  {
+    group: "Telefon",
+    say: ["rufe Kontakt Anna an", "Anna Müller anrufen", "rufe Papa an"],
+    what: "Ruft den Kontakt direkt an. Vor- oder Nachname allein genügt, ähnlich klingende Schreibweisen (Meier, Mayer) werden gefunden. Braucht die Berechtigung „Anrufe und Kontakte“ (Start, Einrichtung). Bei mehreren Nummern oder Treffern nennt Murmel sie, auch gesprochen, und hört danach selbst wieder zu (der Knopf wird blau): einfach „Nummer 2“ sagen.",
+  },
+  {
+    group: "Telefon",
+    say: ["Nummer 1", "Nummer 2 anrufen", "die zweite Nummer"],
+    what: "Antwort auf die Rückfrage, 45 Sekunden lang, ohne Schlüsselwort. Murmel hört nach der Rückfrage von selbst zu. Ruft diese Nummer an.",
+  },
+  {
     group: "Apps",
     say: ["App schließen", "Aimp schließen", "schließe die App"],
     what: "Zeigt die Startseite, aber nur wenn die App im Vordergrund ist. Sonst passiert nichts.",
@@ -136,7 +169,7 @@ export const COMMANDS: CommandHelp[] = [
   {
     group: "Lichter",
     say: ["Flur an", "schalte Kellerlicht aus", "Wohnzimmer Lampe an", "alle Lichter aus"],
-    what: "Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Ebene 10 Autorisation, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heim-WLAN.",
+    what: "Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Stufe 7 Freigabe, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heim-WLAN.",
   },
   {
     group: "Web",

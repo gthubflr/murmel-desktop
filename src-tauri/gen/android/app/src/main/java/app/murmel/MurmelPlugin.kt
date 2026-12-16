@@ -101,6 +101,29 @@ class BackupArgs {
 }
 
 @InvokeArg
+class EventArgs {
+  var title: String = "Termin"
+  var kind: String = "none"
+  var value: Int = 0
+  var month: Int = 0
+  var hour: Int = 0
+  var minute: Int = 0
+  var durationMin: Int = 60
+  var pkg: String = ""
+}
+
+@InvokeArg
+class FinishArgs {
+  var save: Boolean = true
+}
+
+@InvokeArg
+class CallArgs {
+  var name: String = ""
+  var n: Int = 0
+}
+
+@InvokeArg
 class ShellyDev {
   var id: String = ""
   var password: String = ""
@@ -133,6 +156,14 @@ class PageArgs {
 class ConfigArgs {
   var longpress: Boolean = false
   var clockApp: String = ""
+  var calendarApp: String = ""
+  var phoneApp: String = ""
+  var calendarShift: Boolean = false
+}
+
+@InvokeArg
+class KindOnlyArgs {
+  var kind: String = "calendar"
 }
 
 @InvokeArg
@@ -186,6 +217,10 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     ret.put("overlay", Settings.canDrawOverlays(activity))
     ret.put("accessibility", accessibilityEnabled() && PasteAccessibilityService.instance != null)
     ret.put("battery", power.isIgnoringBatteryOptimizations(activity.packageName))
+    ret.put(
+      "calls",
+      granted(Manifest.permission.READ_CONTACTS) && granted(Manifest.permission.CALL_PHONE)
+    )
     ret.put("running", OverlayService.isRunning())
     ret.put("last_insert", PasteAccessibilityService.lastDetail)
     invoke.resolve(ret)
@@ -202,6 +237,12 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
       "notifications" ->
         ActivityCompat.requestPermissions(
           activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2
+        )
+      "calls" ->
+        ActivityCompat.requestPermissions(
+          activity,
+          arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE),
+          3
         )
       "overlay" ->
         activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
@@ -252,7 +293,20 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     val args = invoke.parseArgs(ConfigArgs::class.java)
     OverlayService.commandsLongPress = args.longpress
     CommandActions.clockPackage = args.clockApp
+    ContactActions.calendarPackage = args.calendarApp
+    ContactActions.phonePackage = args.phoneApp
+    ContactActions.calendarShift = args.calendarShift
     invoke.resolve()
+  }
+
+  @Command
+  fun intentApps(invoke: Invoke) {
+    val kind = invoke.parseArgs(KindOnlyArgs::class.java).kind
+    val apps = JSArray()
+    for ((label, pkg) in ContactActions.apps(appContext, kind)) {
+      apps.put(JSObject().put("label", label).put("pkg", pkg))
+    }
+    invoke.resolve(JSObject().put("apps", apps))
   }
 
   @Command
@@ -332,6 +386,43 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun nextAlarm(invoke: Invoke) {
     invoke.resolve(CommandActions.nextAlarm(appContext))
+  }
+
+  @Command
+  fun calendarOpen(invoke: Invoke) {
+    invoke.resolve(ContactActions.calendarOpen(appContext))
+  }
+
+  @Command
+  fun calendarEvent(invoke: Invoke) {
+    val a = invoke.parseArgs(EventArgs::class.java)
+    invoke.resolve(
+      ContactActions.calendarEvent(
+        appContext, a.title, a.kind, a.value, a.month, a.hour, a.minute, a.durationMin, a.pkg
+      )
+    )
+  }
+
+  @Command
+  fun call(invoke: Invoke) {
+    invoke.resolve(ContactActions.call(appContext, invoke.parseArgs(CallArgs::class.java).name))
+  }
+
+  @Command
+  fun callChoice(invoke: Invoke) {
+    invoke.resolve(ContactActions.choose(appContext, invoke.parseArgs(CallArgs::class.java).n))
+  }
+
+  @Command
+  fun callPending(invoke: Invoke) {
+    invoke.resolve(JSObject().put("ok", ContactActions.awaiting()))
+  }
+
+  @Command
+  fun calendarFinish(invoke: Invoke) {
+    val save = invoke.parseArgs(FinishArgs::class.java).save
+    // Läuft auf einem eigenen Thread: das Warten auf den Knopf darf den Hauptthread nicht blockieren.
+    Thread { invoke.resolve(ContactActions.finishEvent(save)) }.start()
   }
 
   @Command

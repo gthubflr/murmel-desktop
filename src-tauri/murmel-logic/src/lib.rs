@@ -1,6 +1,7 @@
 //! Reine Logik von Murmel, ohne Tauri und ohne Android: auf dem Host testbar.
 
 mod backup;
+mod calendar;
 mod commands;
 mod feedback;
 mod kasa;
@@ -18,6 +19,7 @@ pub use commands::{
     best_app_match, match_devices, parse_commands, supported_on_android, supported_on_windows, route, strip_keyword, Command, Parsed, Route, RouteConfig,
     ScrollAmount, SettingsPage, Switch, TextNav,
 };
+pub use calendar::DateSpec;
 pub use silence::{frames_for_secs, SilenceTimer};
 pub use selftest::{parse_request, BackupSpec, FeedbackSpec, KasaSpec, LinkSpec, RingSpec, ShellySpec, Request as SelftestRequest, TranscribeRequest};
 pub use windows::{close_target, ready_for_power_dialog, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};

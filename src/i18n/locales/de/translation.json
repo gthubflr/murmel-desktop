@@ -987,7 +987,7 @@
         "add": "Steckdose hinzufügen",
         "note": "Funktioniert nur im Heimnetz und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
         "auth": "Autorisierungswort (nötig)",
-        "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Ebene 10 Autorisation, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose."
+        "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose."
       }
     },
     "backup": {

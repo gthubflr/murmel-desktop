@@ -1,6 +1,6 @@
 ﻿# Baut das portable Paket: paket\Murmel-Desktop\ (Murmel.exe, DLLs, resources, VC-Laufzeit) und die ZIP-Datei.
 # Voraussetzung: scripts\build-windows.ps1 ist gelaufen. Ohne Installer, ohne Registry.
-param([string]$Version = "0.1.0")
+param([string]$Version = "0.2.0")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $release = Join-Path $root "src-tauri\target\release"

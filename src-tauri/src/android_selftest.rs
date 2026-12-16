@@ -89,6 +89,13 @@ pub fn spawn_if_requested(app: &AppHandle) {
                 let forced = value.get("forced").and_then(|v| v.as_bool()).unwrap_or(false);
                 let handled = crate::voice_commands::handle_text_selftest(&app, text, forced);
                 eprintln!("selftest: Befehl behandelt: {handled}");
+                // Folgebefehl (z. B. „Nummer 2“ nach einer Rückfrage), ohne erzwungenen Modus.
+                if let Some(next) = value.get("then").and_then(|v| v.as_str()) {
+                    let wait = value.get("then_delay_ms").and_then(|v| v.as_u64()).unwrap_or(4000);
+                    std::thread::sleep(std::time::Duration::from_millis(wait));
+                    let handled = crate::voice_commands::handle_text_selftest(&app, next, false);
+                    eprintln!("selftest: Folgebefehl behandelt: {handled}");
+                }
                 return;
             }
             if let Some(text) = value.get("insert").and_then(|v| v.as_str()) {

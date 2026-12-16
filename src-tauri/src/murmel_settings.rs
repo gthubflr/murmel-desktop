@@ -93,11 +93,17 @@ pub struct MurmelSettings {
     pub key_links: Vec<LinkEntry>,
     /// Uhr-App für Timer und Wecker (Paketname); leer = Android entscheidet bzw. fragt.
     pub clock_app: String,
+    /// Kalender-App für Termine (Paketname); leer = Standard-Kalender.
+    pub calendar_app: String,
+    /// Zeit für Kalender-Apps ausgleichen, die den Zeitzonen-Versatz doppelt addieren (A-Kalender).
+    pub calendar_shift: bool,
+    /// Telefon-App für Anrufe (Paketname); leer = Standard.
+    pub phone_app: String,
     /// Lichter, die per Sprachbefehl geschaltet werden.
     pub shellys: Vec<ShellyDevice>,
     /// Kasa-Steckdosen, die per Sprachbefehl geschaltet werden (wie Lichter).
     pub kasas: Vec<KasaDevice>,
-    /// Autorisierungswort für Steckdosen (z. B. „Ebene 10 Autorisation“). Es muss im selben Satz
+    /// Autorisierungswort für Steckdosen (z. B. „Stufe 7 Freigabe“). Es muss im selben Satz
     /// wie der Schaltbefehl vorkommen. Leer: Steckdosen lassen sich nicht schalten.
     pub kasa_auth: String,
     /// Aufnahme endet automatisch nach Stille (statt durch erneutes Tippen).
@@ -138,6 +144,9 @@ impl Default for MurmelSettings {
             links: Vec::new(),
             key_links: Vec::new(),
             clock_app: String::new(),
+            calendar_app: String::new(),
+            calendar_shift: false,
+            phone_app: String::new(),
             shellys: default_shellys(),
             kasas: Vec::new(),
             kasa_auth: String::new(),
@@ -257,7 +266,12 @@ pub fn load(app: &AppHandle) {
 /// Meldet dem Knopf (Kotlin), ob der lange Druck als Befehl gilt.
 pub fn push_to_android(app: &AppHandle) {
     let s = current();
-    crate::android_bridge::configure(app, s.commands_enabled && s.cmd_longpress, &s.clock_app);
+    crate::android_bridge::configure(app, s.commands_enabled && s.cmd_longpress,
+        &s.clock_app,
+        &s.calendar_app,
+        &s.phone_app,
+        s.calendar_shift,
+    );
 }
 
 /// Die installierten Stimmen der Sprachausgabe (Anzeigenamen, deutsche zuerst). Nur Windows.

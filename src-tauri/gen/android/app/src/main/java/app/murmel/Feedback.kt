@@ -20,7 +20,9 @@ object Feedback {
   private var ttsReady = false
   private var ttsFailed = false
 
-  private class Pending(val text: String, val rate: Float, val pitch: Float, val kind: String)
+  private class Pending(
+    val text: String, val rate: Float, val pitch: Float, val kind: String, val listen: Boolean = false
+  )
 
   private var pending: Pending? = null
 
@@ -56,8 +58,14 @@ object Feedback {
     val base = if (kind == "info") "ok" else kind
     OverlayService.showBubble(text, base)
     if (vibrate) vibrate(context, base)
+    // Nach einer Rückfrage („Nummer 1 oder 2?“) hört Murmel selbst wieder zu: bei Sprachausgabe
+    // nach dem Ende der Ansage, sonst nach kurzer Pause.
+    val listen = base == "ok" && ContactActions.takeListen()
     when (mode) {
-      "tones" -> Chirps.play(base)
+      "tones" -> {
+        Chirps.play(base)
+        if (listen) OverlayService.listenSoon(900)
+      }
       "voice" -> speak(
         context.applicationContext,
         // Bei Fehlern wird der Grund gesprochen (ohne den Klammerzusatz "(gehört: …)").
@@ -67,9 +75,10 @@ object Feedback {
             "fail" -> text.substringBefore(" (").ifBlank { spoken(kind) }
             else -> spoken(kind)
           },
-          rate, pitch, base
+          rate, pitch, base, listen
         )
       )
+      else -> if (listen) OverlayService.listenSoon(400)
     }
   }
 
@@ -92,6 +101,7 @@ object Feedback {
   private fun speak(context: Context, item: Pending) {
     if (ttsFailed) {
       Chirps.play(item.kind)
+      if (item.listen) OverlayService.listenSoon(900)
       return
     }
     val engine = tts
@@ -103,7 +113,10 @@ object Feedback {
           pending?.let { say(context, it) }
         } else {
           ttsFailed = true
-          pending?.let { Chirps.play(it.kind) }
+          pending?.let {
+            Chirps.play(it.kind)
+            if (it.listen) OverlayService.listenSoon(900)
+          }
         }
         pending = null
       }
@@ -148,9 +161,15 @@ object Feedback {
     engine.setAudioAttributes(attributes)
     engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
       override fun onStart(utteranceId: String?) {}
-      override fun onDone(utteranceId: String?) { audio.abandonAudioFocusRequest(focus) }
+      override fun onDone(utteranceId: String?) {
+        audio.abandonAudioFocusRequest(focus)
+        if (item.listen) OverlayService.listenSoon(300)
+      }
       @Deprecated("Deprecated in Java")
-      override fun onError(utteranceId: String?) { audio.abandonAudioFocusRequest(focus) }
+      override fun onError(utteranceId: String?) {
+        audio.abandonAudioFocusRequest(focus)
+        if (item.listen) OverlayService.listenSoon(300)
+      }
     })
     engine.speak(item.text, TextToSpeech.QUEUE_FLUSH, null, "murmel-feedback")
   }
