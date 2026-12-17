@@ -11,6 +11,16 @@ Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $out | Out-Null
 Copy-Item (Join-Path $release "handy.exe") (Join-Path $out "Murmel.exe")
 Get-ChildItem $release -Filter *.dll -File | Copy-Item -Destination $out
+
+# Mit zwischengespeichertem Bau (CI) liegen die Spracherkennungs-DLLs nicht im Hauptordner, sondern nur
+# im Ausgabeordner des Build-Skripts: dort holen. Ohne transcribe.dll startet Murmel nicht, dann lieber abbrechen.
+if (-not (Test-Path (Join-Path $out "transcribe.dll"))) {
+  Get-ChildItem (Join-Path $release "build") -Recurse -Filter *.dll -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match "transcribe-cpp-sys" -and $_.FullName -match "[\\/]out[\\/]bin[\\/]" } |
+    Copy-Item -Destination $out -Force
+}
+if (-not (Test-Path (Join-Path $out "transcribe.dll"))) { throw "transcribe.dll fehlt im Paket" }
+if (-not (Test-Path (Join-Path $out "ggml.dll"))) { throw "ggml.dll fehlt im Paket" }
 Copy-Item (Join-Path $root "src-tauri\resources") (Join-Path $out "resources") -Recurse
 
 # VC++-Laufzeit app-lokal (wie Handy es vorsieht): sonst brauchen frische Windows-Installationen das Redistributable.
