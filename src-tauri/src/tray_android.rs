@@ -68,7 +68,7 @@ pub fn rebuild_tray_menu(_app: &AppHandle) {}
 pub fn set_tray_visibility(_app: &AppHandle, _visible: bool) {}
 pub fn copy_last_transcript(_app: &AppHandle) {}
 
-pub fn tray_tooltip() -> String {
+pub fn tray_tooltip(_app: &AppHandle) -> String {
     "Murmel".to_string()
 }
 
