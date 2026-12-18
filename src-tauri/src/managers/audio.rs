@@ -22,7 +22,15 @@ const STREAM_IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 const SILERO_VAD_THRESHOLD: f32 = 0.3;
 const EARSHOT_VAD_THRESHOLD: f32 = 0.5;
 
+/// Android: der Medienton wird über das Kotlin-Plugin geschaltet; dafür braucht `set_mute` das App-Handle.
+#[cfg(target_os = "android")]
+static MUTE_APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
+
 fn set_mute(mute: bool) {
+    #[cfg(target_os = "android")]
+    if let Some(app) = MUTE_APP.get() {
+        crate::android_bridge::set_media_mute(app, mute);
+    }
     // Expected behavior:
     // - Windows: works on most systems using standard audio drivers.
     // - Linux: works on many systems (PipeWire, PulseAudio, ALSA),
@@ -920,6 +928,26 @@ impl AudioRecordingManager {
     /// Snapshots the system's prior mute state first so `remove_mute` can
     /// restore it instead of unconditionally unmuting.
     pub fn apply_mute(&self) {
+        // Android: eigene Murmel-Einstellung, Medienton stumm (siehe MediaMute.kt).
+        #[cfg(target_os = "android")]
+        {
+            if crate::murmel_settings::current().mute_listening {
+                let _ = MUTE_APP.set(self.app_handle.clone());
+                let mut guard = self.mute_state.lock().unwrap();
+                if !guard.did_mute {
+                    guard.did_mute = true;
+                    drop(guard);
+                    set_mute(true);
+                }
+            }
+            return;
+        }
+        #[cfg(not(target_os = "android"))]
+        self.apply_mute_desktop();
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn apply_mute_desktop(&self) {
         let settings = get_settings(&self.app_handle);
         if !settings.mute_while_recording {
             return;
@@ -945,6 +973,22 @@ impl AudioRecordingManager {
     /// Removes mute if it was applied, restoring the system's prior mute state
     /// (a system already muted before recording stays muted).
     pub fn remove_mute(&self) {
+        #[cfg(target_os = "android")]
+        {
+            let mut guard = self.mute_state.lock().unwrap();
+            if guard.did_mute {
+                guard.did_mute = false;
+                drop(guard);
+                set_mute(false);
+            }
+            return;
+        }
+        #[cfg(not(target_os = "android"))]
+        self.remove_mute_desktop();
+    }
+
+    #[cfg(not(target_os = "android"))]
+    fn remove_mute_desktop(&self) {
         let mut mute_guard = self.mute_state.lock().unwrap();
         if mute_guard.did_mute {
             restore_mute(mute_guard.prev_muted);

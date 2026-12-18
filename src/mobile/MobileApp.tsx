@@ -399,6 +399,7 @@ interface MurmelSettings {
   clock_app: string;
   calendar_app: string;
   calendar_shift: boolean;
+  mute_listening: boolean;
   phone_app: string;
   shellys: ShellyDevice[];
   kasas: KasaDevice[];
@@ -588,6 +589,20 @@ function SettingsTab() {
           <p className="m-note">{S.silenceHint}</p>
         </div>
       )}
+      <div className="m-card">
+        <h3>{S.muteTitle}</h3>
+        <label className="m-choice">
+          <input
+            type="checkbox"
+            checked={settings.mute_listening}
+            onChange={(e) => void save({ ...settings, mute_listening: e.target.checked })}
+          />
+          <span>
+            <strong>{S.muteListening}</strong>
+            <small>{S.muteListeningHint}</small>
+          </span>
+        </label>
+      </div>
       <div className="m-card">
         <h3>{S.cmdTitle}</h3>
         <label className="m-choice">

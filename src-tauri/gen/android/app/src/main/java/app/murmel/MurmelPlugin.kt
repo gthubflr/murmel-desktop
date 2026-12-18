@@ -162,6 +162,11 @@ class ConfigArgs {
 }
 
 @InvokeArg
+class MuteArgs {
+  var muted: Boolean = false
+}
+
+@InvokeArg
 class KindOnlyArgs {
   var kind: String = "calendar"
 }
@@ -297,6 +302,13 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     ContactActions.calendarPackage = args.calendarApp
     ContactActions.phonePackage = args.phoneApp
     ContactActions.calendarShift = args.calendarShift
+    invoke.resolve()
+  }
+
+  @Command
+  fun setMute(invoke: Invoke) {
+    val muted = invoke.parseArgs(MuteArgs::class.java).muted
+    MediaMute.set(appContext, muted)
     invoke.resolve()
   }
 

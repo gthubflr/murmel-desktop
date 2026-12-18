@@ -98,6 +98,14 @@ pub fn spawn_if_requested(app: &AppHandle) {
                 }
                 return;
             }
+            // Medienton-Test: `{"mute": true}` bzw. `{"mute": false}` schaltet den Medienton.
+            if let Some(muted) = value.get("mute").and_then(|v| v.as_bool()) {
+                let delay = value.get("delay_ms").and_then(|v| v.as_u64()).unwrap_or(0);
+                std::thread::sleep(std::time::Duration::from_millis(delay));
+                crate::android_bridge::set_media_mute(&app, muted);
+                eprintln!("selftest: Medienton stumm: {muted}");
+                return;
+            }
             if let Some(text) = value.get("insert").and_then(|v| v.as_str()) {
                 let delay = value.get("delay_ms").and_then(|v| v.as_u64()).unwrap_or(0);
                 std::thread::sleep(std::time::Duration::from_millis(delay));

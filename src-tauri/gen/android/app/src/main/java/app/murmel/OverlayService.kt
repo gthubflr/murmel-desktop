@@ -164,6 +164,7 @@ class OverlayService : Service() {
   override fun onCreate() {
     super.onCreate()
     instance = this
+    MediaMute.restoreLeftover(this)
     startAsForeground()
     main.post { addButton() }
     // Android bindet die Bedienungshilfe nach einem beendeten Prozess manchmal nicht neu: der Schalter

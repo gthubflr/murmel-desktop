@@ -287,6 +287,15 @@ pub fn configure(app: &AppHandle, longpress: bool, clock_app: &str, calendar_app
     });
 }
 
+/// Schaltet den Medienton stumm oder wieder ein (Android). Blockiert bis zur Antwort.
+pub fn set_media_mute(app: &AppHandle, muted: bool) {
+    let result: Result<serde_json::Value, String> =
+        call(app, "setMute", serde_json::json!({ "muted": muted }));
+    if let Err(e) = result {
+        eprintln!("murmel: Medienton schalten fehlgeschlagen: {e}");
+    }
+}
+
 /// Apps, die Timer und Wecker stellen können (Name, Paketname).
 #[tauri::command]
 #[specta::specta]

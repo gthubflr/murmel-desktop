@@ -74,6 +74,10 @@ export const S = {
   calendarAppTitle: "Kalender-App für Termine",
   calendarAppHint:
     "Hier öffnen „Neuer Termin …“ und „öffne Kalender“. Nennst du im Satz eine App („in A-Kalender“), gilt diese.",
+  muteTitle: "Ton beim Zuhören",
+  muteListening: "Musik und Videos stummschalten",
+  muteListeningHint:
+    "Solange Murmel zuhört (roter Knopf), ist der Medienton aus, danach wird er wieder eingeschaltet. Klingeln, Wecker und Anrufe bleiben unberührt. War der Medienton schon stumm, bleibt er es.",
   calendarShift: "Zeit ausgleichen (Termin eine Stunde zu spät)",
   calendarShiftHint:
     "Einschalten, wenn die Kalender-App den Termin später anzeigt als gesagt (z. B. A-Kalender). Murmel schiebt den Beginn dann um den Zeitzonen-Versatz zurück.",

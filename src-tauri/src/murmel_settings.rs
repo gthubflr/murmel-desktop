@@ -97,6 +97,8 @@ pub struct MurmelSettings {
     pub calendar_app: String,
     /// Zeit für Kalender-Apps ausgleichen, die den Zeitzonen-Versatz doppelt addieren (A-Kalender).
     pub calendar_shift: bool,
+    /// Android: Medienton (Musik, Videos) stummschalten, solange Murmel zuhört.
+    pub mute_listening: bool,
     /// Telefon-App für Anrufe (Paketname); leer = Standard.
     pub phone_app: String,
     /// Lichter, die per Sprachbefehl geschaltet werden.
@@ -146,6 +148,7 @@ impl Default for MurmelSettings {
             clock_app: String::new(),
             calendar_app: String::new(),
             calendar_shift: false,
+            mute_listening: false,
             phone_app: String::new(),
             shellys: default_shellys(),
             kasas: Vec::new(),
