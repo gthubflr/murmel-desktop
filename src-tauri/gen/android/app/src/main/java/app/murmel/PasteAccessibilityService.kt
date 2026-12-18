@@ -43,6 +43,19 @@ class PasteAccessibilityService : AccessibilityService() {
       return service.insertInto(text, method)
     }
 
+    /**
+     * Steht die Bedienungshilfe in den Android-Einstellungen auf „an“? Das sagt nichts darüber, ob
+     * Android sie auch verbunden hat: nach dem Beenden des Murmel-Prozesses (Speicher, Akku-Sparen)
+     * bleibt der Schalter an, der Dienst ist aber getrennt, bis man ihn aus- und einschaltet.
+     */
+    fun enabledInSettings(context: Context): Boolean {
+      val enabled = android.provider.Settings.Secure.getString(
+        context.contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+      ) ?: return false
+      val me = "${context.packageName}/${PasteAccessibilityService::class.java.name}"
+      return enabled.split(':').any { it.equals(me, ignoreCase = true) }
+    }
+
     private fun fail(message: String) = JSObject().put("ok", false).put("message", message)
 
     private fun ok() = JSObject().put("ok", true)

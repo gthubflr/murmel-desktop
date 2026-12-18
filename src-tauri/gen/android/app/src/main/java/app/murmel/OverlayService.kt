@@ -49,6 +49,15 @@ class OverlayService : Service() {
 
     fun isRunning(): Boolean = instance != null
 
+    /**
+     * Läuft Murmels Rust-Kern in diesem Prozess? Nach einem beendeten Prozess startet Android nur
+     * diesen Dienst neu (START_STICKY), ohne die App. Ein Signal an den Prozess würde dann nicht
+     * abgefangen und beendet ihn (Knopf verschwindet, nichts wird aufgenommen). Wird in
+     * [MurmelPlugin.load] gesetzt.
+     */
+    @Volatile
+    var coreReady: Boolean = false
+
     /** Gilt ein langer Druck als Befehl? (Einstellung, von Rust gesetzt.) */
     @Volatile
     var commandsLongPress: Boolean = false
@@ -157,6 +166,29 @@ class OverlayService : Service() {
     instance = this
     startAsForeground()
     main.post { addButton() }
+    // Android bindet die Bedienungshilfe nach einem beendeten Prozess manchmal nicht neu: der Schalter
+    // steht dann auf „an“, der Dienst ist aber getrennt. Das dem Nutzer sagen, statt still zu scheitern.
+    main.postDelayed({ warnIfAccessibilityDisconnected() }, 4000)
+  }
+
+  /** Schickt das Umschalt-Signal, sofern der Kern läuft; sonst die App starten, statt den Prozess zu beenden. */
+  private fun toggleOrStartCore() {
+    if (coreReady) {
+      Process.sendSignal(Process.myPid(), OsConstants.SIGUSR2)
+      return
+    }
+    button?.let { it.commandMode = false }
+    commandPending = false
+    addBubble("Murmel startet. Gleich nochmal tippen.", "repeat")
+    startActivity(
+      Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+  }
+
+  private fun warnIfAccessibilityDisconnected() {
+    if (PasteAccessibilityService.instance == null && PasteAccessibilityService.enabledInSettings(this)) {
+      addBubble("Bedienungshilfe getrennt: in Android aus- und wieder einschalten", "fail")
+    }
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -214,14 +246,14 @@ class OverlayService : Service() {
         commandPending = false
         view.commandMode = false
       }
-      Process.sendSignal(Process.myPid(), OsConstants.SIGUSR2)
+      toggleOrStartCore()
     }
     view.onLongPress = {
       if (commandsLongPress && view.state == "idle") {
         // Langer Druck: die nächste Aufnahme ist ein Befehl, der Knopf wird blau.
         commandPending = true
         view.commandMode = true
-        Process.sendSignal(Process.myPid(), OsConstants.SIGUSR2)
+        toggleOrStartCore()
       } else {
         // Befehle aus (oder es läuft schon etwas): wie ein Tipp behandeln.
         view.onTap()

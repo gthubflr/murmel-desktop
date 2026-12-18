@@ -190,6 +190,7 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   override fun load(webView: WebView) {
     super.load(webView)
     nativeInit(activity)
+    OverlayService.coreReady = true
   }
 
   private fun granted(permission: String) =
