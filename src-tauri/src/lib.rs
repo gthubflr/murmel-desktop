@@ -1019,7 +1019,10 @@ pub fn run(cli_args: CliArgs) {
             .plugin(tauri_plugin_global_shortcut::Builder::new().build())
             .plugin(tauri_plugin_autostart::init(
                 MacosLauncher::LaunchAgent,
-                Some(vec![]),
+                // Der Autostart-Eintrag startet Murmel immer versteckt im Infobereich.
+                // Der Eintrag wird bei jedem Start neu geschrieben, alte Einträge ohne
+                // den Parameter werden so beim ersten Start mit dieser Version ersetzt.
+                Some(vec!["--start-hidden"]),
             ));
     }
 
