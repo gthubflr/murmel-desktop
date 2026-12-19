@@ -398,6 +398,12 @@ export const CommandsSettings: React.FC = () => {
               </Button>
               <p className="text-xs text-ink-3">{t("settings.commands.kasas.note")}</p>
             </div>
+          </SettingsGroup>
+
+          <SettingsGroup
+            title={t("settings.commands.search.title")}
+            description={t("settings.commands.search.description")}
+          >
             <div className="px-4 py-2 space-y-2">
               <Field
                 value={settings.search_net}

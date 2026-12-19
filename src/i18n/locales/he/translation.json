@@ -978,6 +978,10 @@
         "keys": "Keys, e.g. Ctrl+E",
         "add": "Add shortcut"
       },
+      "search": {
+        "title": "Network search",
+        "description": "How Murmel finds lights (Shelly) and sockets (Kasa) on your home network. The button shows what is found and what is not."
+      },
       "kasas": {
         "title": "Sockets (Kasa HS100/HS110)",
         "description": "Name as you say it and the MAC address of the socket. Murmel finds the IP address in your home network by itself. If that fails, enter a fixed IP address. Switch them like lights: \"lamp on\", \"all lights off\".",

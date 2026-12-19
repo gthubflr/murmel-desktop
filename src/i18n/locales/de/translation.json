@@ -978,6 +978,10 @@
         "keys": "Tasten, z. B. Strg+E",
         "add": "Kürzel hinzufügen"
       },
+      "search": {
+        "title": "Suche im Netz",
+        "description": "Wie Murmel Lichter (Shelly) und Steckdosen (Kasa) im Heimnetz findet. Mit dem Knopf siehst du, was gefunden wird und was nicht."
+      },
       "kasas": {
         "title": "Steckdosen (Kasa HS100/HS110)",
         "description": "Bezeichnung, wie du sie sprichst, und die MAC-Adresse der Steckdose. Die IP-Adresse findet Murmel im Heimnetz selbst. Klappt das nicht, trage eine feste IP-Adresse ein. Geschaltet wird wie bei Lichtern: „Stehlampe an“, „alle Lichter aus“.",
