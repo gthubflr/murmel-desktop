@@ -31,6 +31,8 @@ Alles läuft auf dem Rechner. Es gibt keine Cloud und keinen externen KI-Dienst.
 3. Diktieren wie bei Handy (Standard: Strg+Leertaste).
 4. Sprachbefehle: Einstellungen → Sprachbefehle einschalten. Dann „Computer, öffne Rechner“ sagen oder Strg+Alt+M halten und „öffne Rechner“ sagen.
 
+Log und Debug-Seite: Mit **Strg+Umschalt+D** blendest du die versteckte Seite „Debug“ ein oder aus. Dort stellst du das **Log-Level** ein. Der Standard ist „Debug“ (ausführlich). Mit „Error“ werden nur noch Fehler protokolliert. Das Log-Verzeichnis steht unter Info.
+
 Grenzen, die sich aus Windows ergeben:
 - Fenster, die als Administrator laufen (z. B. der Taskmanager), kann Murmel nicht schließen oder nach vorn holen. Der Taskmanager wird nur minimiert.
 - Timer und Wecker laufen nur, solange Murmel läuft. Sie überstehen einen Neustart von Murmel, klingeln aber nicht, wenn Murmel nicht läuft.

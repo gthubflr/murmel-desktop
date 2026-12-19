@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn a_socket_without_the_authorization_phrase_is_refused_and_not_switched() {
-        let result = run(&settings("Stufe 7 Freigabe"), "Stehlampe", true, false, &no_shelly);
+        let result = run(&settings("Sesam öffne dich"), "Stehlampe", true, false, &no_shelly);
         assert_eq!(result, Err("Steckdose braucht das Autorisierungswort im selben Satz".to_string()));
     }
 
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn all_lights_switch_the_shellys_but_skip_the_sockets_without_authorization() {
-        let result = run(&settings("Stufe 7 Freigabe"), "alle Lichter", false, false, &no_shelly).unwrap();
+        let result = run(&settings("Sesam öffne dich"), "alle Lichter", false, false, &no_shelly).unwrap();
         assert_eq!(result, "Flur aus (Steckdosen nur mit Autorisierungswort)");
     }
 }

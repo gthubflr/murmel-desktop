@@ -177,8 +177,8 @@ mod tests {
 
     #[test]
     fn the_socket_authorization_phrase_can_be_given_for_the_test() {
-        let r = parse_request(r#"{"command":"x","kasa_auth":"Stufe 7 Freigabe"}"#).unwrap();
-        assert_eq!(r.kasa_auth.as_deref(), Some("Stufe 7 Freigabe"));
+        let r = parse_request(r#"{"command":"x","kasa_auth":"Sesam öffne dich"}"#).unwrap();
+        assert_eq!(r.kasa_auth.as_deref(), Some("Sesam öffne dich"));
         assert_eq!(parse_request(r#"{"command":"x"}"#).unwrap().kasa_auth, None);
     }
 

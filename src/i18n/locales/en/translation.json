@@ -896,6 +896,11 @@
         "title": "App Data Directory",
         "description": "Location where Handy stores its data"
       },
+      "debugHint": {
+        "title": "Debug page and log level",
+        "description": "Use this shortcut to show or hide the hidden Debug page. There you set the log level (e.g. \"Error\" to log errors only).",
+        "keys": "Ctrl+Shift+D"
+      },
       "sourceCode": {
         "title": "Source Code",
         "description": "View source code and contribute",

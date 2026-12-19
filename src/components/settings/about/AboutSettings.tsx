@@ -80,6 +80,15 @@ export const AboutSettings: React.FC = () => {
 
         <AppDataDirectory descriptionMode="tooltip" grouped={true} />
         <LogDirectory grouped={true} />
+        <SettingContainer
+          title={t("settings.about.debugHint.title")}
+          description={t("settings.about.debugHint.description")}
+          grouped={true}
+        >
+          <span className="text-sm font-mono">
+            {t("settings.about.debugHint.keys")}
+          </span>
+        </SettingContainer>
       </SettingsGroup>
 
       <SettingsGroup title={t("settings.about.acknowledgments.title")}>

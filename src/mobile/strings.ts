@@ -109,7 +109,7 @@ export const S = {
   kasaAdd: "Steckdose hinzufügen",
   kasaAuth: "Autorisierungswort (nötig)",
   kasaAuthHint:
-    "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. „Alle Lichter aus“ lässt Steckdosen ohne das Wort aus.",
+    "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. „Alle Lichter aus“ lässt Steckdosen ohne das Wort aus.",
   searchNetTitle: "Suche im Netz",
   searchNet: "Suchnetz (leer = automatisch)",
   searchNetHint:

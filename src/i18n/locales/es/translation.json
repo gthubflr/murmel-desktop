@@ -919,6 +919,11 @@
         "description": "Turn them on under Voice commands first. Then start a command with the keyword or with the command shortcut. Up to three commands can be joined with \"und\" or \"dann\".",
         "filter": "Search commands...",
         "empty": "No command found."
+      },
+      "debugHint": {
+        "title": "Debug page and log level",
+        "description": "Use this shortcut to show or hide the hidden Debug page. There you set the log level (e.g. \"Error\" to log errors only).",
+        "keys": "Ctrl+Shift+D"
       }
     },
     "commands": {

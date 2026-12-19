@@ -360,7 +360,7 @@ pub struct RouteConfig {
     /// Bezeichnungen schaltbarer Geräte (Lichter). „Flur an“ gilt per Schlüsselwort nur
     /// als Befehl, wenn es dazu ein Gerät gibt.
     pub devices: Vec<String>,
-    /// Autorisierungswort für Steckdosen (z. B. „Stufe 7 Freigabe“): muss im selben Satz
+    /// Autorisierungswort für Steckdosen (z. B. „Sesam öffne dich“): muss im selben Satz
     /// vorkommen, sonst schaltet Murmel keine Steckdose. `None` = nie freigegeben.
     pub auth_phrase: Option<String>,
 }
@@ -1801,16 +1801,16 @@ mod tests {
     #[test]
     fn the_authorization_phrase_marks_light_commands_as_authorized() {
         let ok = vec![LightAuthorized { target: "stehlampe".into(), on: true }];
-        assert_eq!(routed("Computer Stufe 7 Freigabe Stehlampe an", false, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
-        assert_eq!(routed("Stufe 7 Freigabe Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Computer Sesam öffne dich Stehlampe an", false, "Sesam öffne dich"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Sesam öffne dich Stehlampe an", true, "Sesam öffne dich"), Route::Commands(ok.clone()));
         // Zehn als Wort oder Ziffer, Satzzeichen und Groß-/Kleinschreibung egal.
-        assert_eq!(routed("Computer, Stufe sieben, Freigabe. Stehlampe an", false, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
-        assert_eq!(routed("stufe 7 freigabe, dann Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Computer, Sesam, öffne dich. Stehlampe an", false, "Sesam öffne dich"), Route::Commands(ok.clone()));
+        assert_eq!(routed("sesam öffne dich, dann Stehlampe an", true, "Sesam öffne dich"), Route::Commands(ok.clone()));
         // Die Phrase darf auch hinter dem Befehl stehen.
-        assert_eq!(routed("Stehlampe an Stufe 7 Freigabe", true, "Stufe 7 Freigabe"), Route::Commands(ok.clone()));
+        assert_eq!(routed("Stehlampe an Sesam öffne dich", true, "Sesam öffne dich"), Route::Commands(ok.clone()));
         // Andere Befehle im selben Satz bleiben normal.
         assert_eq!(
-            routed("Stufe 7 Freigabe Stehlampe an und leiser", true, "Stufe 7 Freigabe"),
+            routed("Sesam öffne dich Stehlampe an und leiser", true, "Sesam öffne dich"),
             Route::Commands(vec![LightAuthorized { target: "stehlampe".into(), on: true }, VolumeDown])
         );
     }
@@ -1818,20 +1818,20 @@ mod tests {
     #[test]
     fn without_the_phrase_lights_stay_unauthorized() {
         let plain = vec![Light { target: "stehlampe".into(), on: true }];
-        assert_eq!(routed("Computer Stehlampe an", false, "Stufe 7 Freigabe"), Route::Commands(plain.clone()));
-        assert_eq!(routed("Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(plain.clone()));
+        assert_eq!(routed("Computer Stehlampe an", false, "Sesam öffne dich"), Route::Commands(plain.clone()));
+        assert_eq!(routed("Stehlampe an", true, "Sesam öffne dich"), Route::Commands(plain.clone()));
         // Falsche Zahl oder unvollständige Phrase gelten nicht.
-        assert_eq!(routed("Stufe 8 Freigabe Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(vec![Light { target: "stufe 8 freigabe stehlampe".into(), on: true }]));
-        assert_eq!(routed("Stufe 7 Stehlampe an", true, "Stufe 7 Freigabe"), Route::Commands(vec![Light { target: "stufe 7 stehlampe".into(), on: true }]));
+        assert_eq!(routed("Sesam zu Stehlampe an", true, "Sesam öffne dich"), Route::Commands(vec![Light { target: "sesam zu stehlampe".into(), on: true }]));
+        assert_eq!(routed("Stufe 7 Stehlampe an", true, "Sesam öffne dich"), Route::Commands(vec![Light { target: "stufe 7 stehlampe".into(), on: true }]));
         // Ohne eingestellte Phrase gibt es nie eine Freigabe, auch wenn jemand „Freigabe“ sagt.
-        assert_eq!(routed("Stufe 7 Freigabe Stehlampe an", true, ""), Route::Commands(vec![Light { target: "stufe 7 freigabe stehlampe".into(), on: true }]));
+        assert_eq!(routed("Hokus Pokus Stehlampe an", true, ""), Route::Commands(vec![Light { target: "hokus pokus stehlampe".into(), on: true }]));
     }
 
     #[test]
     fn the_phrase_alone_is_not_a_command_and_does_not_leak_into_dictation() {
-        assert_eq!(routed("Stufe 7 Freigabe", true, "Stufe 7 Freigabe"), Route::NotUnderstood("Stufe 7 Freigabe".into()));
+        assert_eq!(routed("Sesam öffne dich", true, "Sesam öffne dich"), Route::NotUnderstood("Sesam öffne dich".into()));
         // Ohne Befehlsmodus und ohne Schlüsselwort bleibt alles Diktat.
-        assert_eq!(routed("Stufe 7 Freigabe Stehlampe an", false, "Stufe 7 Freigabe"), Route::Dictation);
+        assert_eq!(routed("Sesam öffne dich Stehlampe an", false, "Sesam öffne dich"), Route::Dictation);
     }
 
     #[test]
@@ -2311,12 +2311,12 @@ mod tests {
             keyword_enabled: true,
             keywords: kw(&["Computer"]),
             devices: sockets(),
-            auth_phrase: Some("Stufe 7 Freigabe".into()),
+            auth_phrase: Some("Sesam öffne dich".into()),
         };
         let go = |text: &str| route(text, true, &cfg);
         assert_eq!(go("Fernseher aus"), Route::Commands(vec![Light { target: "fernseher".into(), on: false }]));
         assert_eq!(
-            go("Stufe 7 Freigabe Gästezimmer Fernseher an"),
+            go("Sesam öffne dich Gästezimmer Fernseher an"),
             Route::Commands(vec![LightAuthorized { target: "gaestezimmer fernseher".into(), on: true }])
         );
     }

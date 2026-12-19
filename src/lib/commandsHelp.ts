@@ -168,7 +168,7 @@ export const COMMANDS: CommandHelp[] = [
   {
     group: "Lichter",
     say: ["Flur an", "schalte Kellerlicht aus", "alle Lichter aus"],
-    what: "Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Stufe 7 Freigabe, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heimnetz.",
+    what: "Schaltet Shelly-Lichter und Kasa-Steckdosen (HS100/HS110) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Sesam öffne dich, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heimnetz.",
   },
   {
     group: "Web",

@@ -112,7 +112,7 @@ pub struct MurmelSettings {
     pub shellys: Vec<ShellyDevice>,
     /// Kasa-Steckdosen, die per Sprachbefehl geschaltet werden (wie Lichter).
     pub kasas: Vec<KasaDevice>,
-    /// Autorisierungswort für Steckdosen (z. B. „Stufe 7 Freigabe“). Es muss im selben Satz
+    /// Autorisierungswort für Steckdosen (z. B. „Sesam öffne dich“). Es muss im selben Satz
     /// wie der Schaltbefehl vorkommen. Leer: Steckdosen lassen sich nicht schalten.
     pub kasa_auth: String,
     /// Aufnahme endet automatisch nach Stille (statt durch erneutes Tippen).

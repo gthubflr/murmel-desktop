@@ -115,6 +115,11 @@
         }
       },
       "about": {
+        "debugHint": {
+          "title": "Debug page and log level",
+          "description": "Use this shortcut to show or hide the hidden Debug page. There you set the log level (e.g. \"Error\" to log errors only).",
+          "keys": "Ctrl+Shift+D"
+        },
         "commandList": {
           "title": "Voice commands",
           "description": "Turn them on under Voice commands first. Then start a command with the keyword or with the command shortcut. Up to three commands can be joined with \"und\" or \"dann\".",
@@ -254,7 +259,7 @@
           "add": "Steckdose hinzufügen",
           "note": "Funktioniert nur im Heimnetz und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
           "auth": "Autorisierungswort (nötig)",
-          "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose."
+          "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose."
         }
       },
       "backup": {
@@ -283,6 +288,11 @@
         }
       },
       "about": {
+        "debugHint": {
+          "title": "Debug-Seite und Log-Level",
+          "description": "Mit dieser Tastenkombination blendest du die versteckte Seite „Debug“ ein oder aus. Dort stellst du das Log-Level ein (z. B. „Error“, damit nur Fehler protokolliert werden).",
+          "keys": "Strg+Umschalt+D"
+        },
         "commandList": {
           "title": "Sprachbefehle",
           "description": "Erst unter Sprachbefehle einschalten. Dann einen Befehl mit dem Schlüsselwort oder dem Befehls-Tastenkürzel beginnen. Bis zu drei Befehle lassen sich mit „und“ oder „dann“ verbinden.",
