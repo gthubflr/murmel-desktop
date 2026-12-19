@@ -165,7 +165,13 @@ pub fn send_feedback(app: &AppHandle, s: &MurmelSettings, kind: &str, text: &str
 fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
     let mut done: Vec<String> = Vec::new();
     for (index, command) in commands.iter().enumerate() {
-        match backend().execute(app, settings, command) {
+        let started = std::time::Instant::now();
+        let result = backend().execute(app, settings, command);
+        // Dauer im Log, damit sich langsame Befehle von langsamer Spracherkennung unterscheiden lassen.
+        let text = format!("{command:?}");
+        let name = text.split([' ', '(', '{']).next().unwrap_or("?");
+        log::info!("Befehl {name} dauerte {:?}", started.elapsed());
+        match result {
             Ok(label) => done.push(label),
             Err(reason) => {
                 log::warn!("Befehl {command:?} fehlgeschlagen: {reason}");

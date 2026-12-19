@@ -163,17 +163,27 @@ fn wait_for<T>(timeout: Duration, mut check: impl FnMut() -> Option<T>) -> Optio
 
 /// Das Hauptfenster mit dem Kalender (Titel „Kalender – Mozilla Thunderbird“), nach vorn geholt.
 fn calendar_window() -> Result<WindowInfo, String> {
-    open_calendar()?;
-    let main = wait_for(Duration::from_secs(20), || {
+    let started = Instant::now();
+    let find = || {
         thunderbird_windows().into_iter().find(|w| {
             let title = w.title.to_lowercase();
             w.class != DIALOG_CLASS && (title.starts_with("kalender") || title.starts_with("calendar"))
         })
-    })
-    .ok_or_else(|| "Der Kalender in Thunderbird hat sich nicht geöffnet".to_string())?;
-    std::thread::sleep(Duration::from_millis(800));
+    };
+    // Zeigt Thunderbird den Kalender schon, braucht es keinen neuen Start.
+    let (main, was_open) = match find() {
+        Some(main) => (main, true),
+        None => {
+            open_calendar()?;
+            let main = wait_for(Duration::from_secs(20), find)
+                .ok_or_else(|| "Der Kalender in Thunderbird hat sich nicht geöffnet".to_string())?;
+            std::thread::sleep(Duration::from_millis(800));
+            (main, false)
+        }
+    };
     fenster::bring_to_front(main.hwnd)?;
     std::thread::sleep(Duration::from_millis(300));
+    crate::selftest_log::line(&format!("Thunderbird-Kalenderfenster bereit nach {:?} (schon offen: {was_open})", started.elapsed()));
     Ok(main)
 }
 
@@ -232,6 +242,7 @@ pub fn day(date: DateSpec, limit: usize) -> Result<String, String> {
 /// Öffnet den Dialog „Neuer Termin“ in Thunderbird, setzt Titel, Beginn und Ende (`start_local` in
 /// Ortszeit-Sekunden). Gespeichert wird erst mit [`save_event`].
 pub fn new_event(title: &str, start_local: i64, duration_min: u32) -> Result<String, String> {
+    let started = Instant::now();
     let main = calendar_window()?;
     let ui = Ui::new().ok_or_else(|| "Die Windows-Bedienungshilfen sind nicht verfügbar".to_string())?;
     let before: Vec<isize> = thunderbird_windows().iter().map(|w| w.hwnd).collect();
@@ -254,7 +265,10 @@ pub fn new_event(title: &str, start_local: i64, duration_min: u32) -> Result<Str
     // Zuerst der Beginn (Thunderbird schiebt das Ende mit), dann das Ende.
     let set = tb_uia::fill_group(&ui, dialog.hwnd, "event-starttime", start)
         + tb_uia::fill_group(&ui, dialog.hwnd, "event-endtime", end);
-    crate::selftest_log::line(&format!("Thunderbird-Termin: Titel {title_ok}, Felder {set}"));
+    crate::selftest_log::line(&format!(
+        "Thunderbird-Termin: Titel {title_ok}, Felder {set}, gesamt {:?}",
+        started.elapsed()
+    ));
     Ok(match (title_ok, set) {
         (true, 4) => format!("Termin {title} bereit"),
         (true, _) => format!("Termin {title} geöffnet, Beginn und Ende bitte prüfen"),
@@ -289,12 +303,9 @@ pub fn cancel_event() -> Result<(), String> {
     tb_uia::close_window(&ui, hwnd);
     std::thread::sleep(Duration::from_millis(800));
     // Ohne Änderung schließt das Fenster sofort; sonst fragt Thunderbird „Speichern / Nicht speichern / Abbrechen“.
-    for element in ui.all(hwnd) {
-        let name = element.name.to_lowercase();
-        if name == "nicht speichern" || name == "don't save" || name == "don’t save" {
-            if element.invoke() {
-                return Ok(());
-            }
+    for name in ["Nicht speichern", "Don't Save", "Don’t Save"] {
+        if ui.find_by_name(hwnd, name).iter().any(|element| element.invoke()) {
+            return Ok(());
         }
     }
     Ok(())

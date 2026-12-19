@@ -6,12 +6,13 @@
 
 use chrono::{Datelike, Local, Timelike};
 use windows::core::{Interface, BSTR};
+use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::Foundation::HWND;
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};
 use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern,
     IUIAutomationSelectionItemPattern, IUIAutomationValuePattern, IUIAutomationWindowPattern,
-    TreeScope_Descendants, UIA_InvokePatternId, UIA_SelectionItemPatternId, UIA_ValuePatternId,
+    TreeScope_Descendants, UIA_AutomationIdPropertyId, UIA_ControlTypePropertyId, UIA_InvokePatternId, UIA_NamePropertyId, UIA_PROPERTY_ID, UIA_SelectionItemPatternId, UIA_ValuePatternId,
     UIA_WindowPatternId,
 };
 
@@ -69,16 +70,52 @@ impl Ui {
         }
     }
 
+    /// Elemente, deren Eigenschaft `property` den Wert `value` hat. Die Suche läuft in Thunderbird
+    /// selbst (eine Anfrage). Alle Elemente von hier aus durchzugehen braucht je Element mehrere
+    /// Aufrufe zwischen den Prozessen und dauert bei großen Fenstern Sekunden bis Minuten.
+    fn search(&self, root: &IUIAutomationElement, property: UIA_PROPERTY_ID, value: VARIANT, first_only: bool) -> Vec<El> {
+        unsafe {
+            let Ok(condition) = self.uia.CreatePropertyCondition(property, &value) else { return Vec::new() };
+            if first_only {
+                return root
+                    .FindFirst(TreeScope_Descendants, &condition)
+                    .map(|e| vec![Ui::describe(e)])
+                    .unwrap_or_default();
+            }
+            let Ok(all) = root.FindAll(TreeScope_Descendants, &condition) else { return Vec::new() };
+            let count = all.Length().unwrap_or(0);
+            (0..count).filter_map(|i| all.GetElement(i).ok()).map(Ui::describe).collect()
+        }
+    }
+
+    fn root(&self, hwnd: isize) -> Option<IUIAutomationElement> {
+        unsafe { self.uia.ElementFromHandle(HWND(hwnd as *mut _)).ok() }
+    }
+
     /// Das erste Element mit dieser Kennung.
     pub fn find(&self, hwnd: isize, id: &str) -> Option<El> {
+        let root = self.root(hwnd)?;
+        self.search(&root, UIA_AutomationIdPropertyId, VARIANT::from(BSTR::from(id)), true).into_iter().next()
+    }
+
+    /// Alle Elemente mit genau diesem Namen (z. B. Knopf „Nicht speichern“).
+    pub fn find_by_name(&self, hwnd: isize, name: &str) -> Vec<El> {
+        match self.root(hwnd) {
+            Some(root) => self.search(&root, UIA_NamePropertyId, VARIANT::from(BSTR::from(name)), false),
+            None => Vec::new(),
+        }
+    }
+
+    /// Der alte, langsame Weg (alle Elemente durchlaufen), nur zum Vergleich in Tests.
+    pub fn find_slow(&self, hwnd: isize, id: &str) -> Option<El> {
         self.all(hwnd).into_iter().find(|e| e.id == id)
     }
 
     /// Die Eingabefelder (mit Wert) innerhalb eines Elements, in Bildschirmreihenfolge.
     pub fn edits_in(&self, group: &El) -> Vec<El> {
-        self.descendants(&group.element)
+        self.search(&group.element, UIA_ControlTypePropertyId, VARIANT::from(EDIT), false)
             .into_iter()
-            .filter(|e| e.control_type == EDIT && e.value().is_some())
+            .filter(|e| e.value().is_some())
             .collect()
     }
 }
