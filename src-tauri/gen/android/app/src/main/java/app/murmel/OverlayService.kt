@@ -346,6 +346,8 @@ class MicButton(context: Context) : View(context) {
   override fun onTouchEvent(e: MotionEvent): Boolean {
     when (e.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
+        // Sobald der Knopf gedrückt wird, schweigt Murmel (sonst hörte es sich selbst zu).
+        Feedback.stop()
         downX = e.rawX; downY = e.rawY; lastX = e.rawX; lastY = e.rawY; dragging = false
         longPressFired = false
         uiHandler.postDelayed(longPressTask, LONG_PRESS_MS)

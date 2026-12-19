@@ -400,6 +400,7 @@ interface MurmelSettings {
   calendar_app: string;
   calendar_shift: boolean;
   mute_listening: boolean;
+  calendar_read_count: number;
   search_net: string;
   host_suffix: string;
   phone_app: string;
@@ -741,6 +742,24 @@ function SettingsTab() {
               <small>{S.calendarShiftHint}</small>
             </span>
           </label>
+          <input
+            className="m-search"
+            type="number"
+            min={0}
+            max={50}
+            inputMode="numeric"
+            placeholder={S.calendarReadCount}
+            aria-label={S.calendarReadCount}
+            value={settings.calendar_read_count}
+            onChange={(e) =>
+              setSettings({
+                ...settings,
+                calendar_read_count: Math.max(0, Math.min(50, Number(e.target.value) || 0)),
+              })
+            }
+            onBlur={() => void save(settings)}
+          />
+          <p className="m-note">{S.calendarReadCountHint}</p>
         </div>
       )}
 

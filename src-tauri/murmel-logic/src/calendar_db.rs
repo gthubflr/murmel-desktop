@@ -239,7 +239,7 @@ fn fold(text: &str) -> String {
 }
 
 /// Treffer in Titel, Ort oder Beschreibung von `now` − 30 Tage bis + 365 Tage. Kommende zuerst
-/// (nach Beginn), danach die vergangenen (jüngste zuerst); höchstens 10.
+/// (nach Beginn), danach die vergangenen (jüngste zuerst); höchstens 50.
 pub fn search(events: &[CalEvent], query: &str, now: i64, offset: &dyn Fn(i64) -> i64) -> Vec<Hit> {
     let needle = fold(query);
     if needle.is_empty() {
@@ -264,7 +264,7 @@ pub fn search(events: &[CalEvent], query: &str, now: i64, offset: &dyn Fn(i64) -
     upcoming.sort_by_key(|h| h.start);
     past.sort_by_key(|h| std::cmp::Reverse(h.start));
     upcoming.extend(past);
-    upcoming.truncate(10);
+    upcoming.truncate(50);
     upcoming
 }
 
@@ -284,16 +284,71 @@ pub fn describe_hit(hit: &Hit, offset: &dyn Fn(i64) -> i64) -> String {
     text
 }
 
-/// Vorlesetext: höchstens drei Treffer, dann „und noch N weitere“; ohne Treffer „Nichts gefunden“.
-pub fn spoken(hits: &[Hit], offset: &dyn Fn(i64) -> i64) -> String {
+/// Vorlesetext: höchstens `limit` Treffer (0 = alle), dann „und noch N weitere“; ohne Treffer
+/// „Nichts gefunden“.
+pub fn spoken(hits: &[Hit], limit: usize, offset: &dyn Fn(i64) -> i64) -> String {
     if hits.is_empty() {
         return "Nichts gefunden".into();
     }
-    let mut parts: Vec<String> = hits.iter().take(3).map(|h| describe_hit(h, offset)).collect();
-    if hits.len() > 3 {
-        parts.push(format!("und noch {} weitere", hits.len() - 3));
+    let take = if limit == 0 { hits.len() } else { limit.min(hits.len()) };
+    let mut parts: Vec<String> = hits.iter().take(take).map(|h| describe_hit(h, offset)).collect();
+    if hits.len() > take {
+        parts.push(format!("und noch {} weitere", hits.len() - take));
     }
     parts.join(". ")
+}
+
+/// Die Termine eines Tages (Ortszeit-Tag `day_start_local`, Mitternacht in Sekunden), nach Beginn.
+pub fn day_hits(events: &[CalEvent], day_start_local: i64, offset: &dyn Fn(i64) -> i64) -> Vec<Hit> {
+    let guess = day_start_local - offset(day_start_local);
+    let from = day_start_local - offset(guess);
+    let to = from + DAY - 1;
+    let mut hits = Vec::new();
+    for event in events {
+        for start in occurrences(event, from, to, offset) {
+            hits.push(Hit {
+                start,
+                title: if event.title.trim().is_empty() { "Ohne Titel".into() } else { event.title.clone() },
+                location: event.location.clone(),
+                all_day: event.all_day,
+            });
+        }
+        // Ganztägige Termine liegen als „floating“-Mitternacht im selben Ortszeit-Tag.
+        if event.all_day && event.rrule.is_none() && event.start >= day_start_local && event.start < day_start_local + DAY {
+            if !hits.iter().any(|h| h.start == event.start && h.title == event.title) {
+                hits.push(Hit { start: event.start, title: event.title.clone(), location: event.location.clone(), all_day: true });
+            }
+        }
+    }
+    hits.sort_by_key(|h| h.start);
+    hits
+}
+
+/// Antwort auf „Welche Termine habe ich …“: „Montag, 21. Dezember: Zahnarzt um 15 Uhr, …“.
+pub fn day_text(hits: &[Hit], day_start_local: i64, limit: usize, offset: &dyn Fn(i64) -> i64) -> String {
+    let day = day_start_local.div_euclid(DAY);
+    let (_, month, date) = civil(day);
+    let heading = format!("{}, {}. {}", WEEKDAYS[weekday(day) as usize], date, MONTHS[month as usize - 1]);
+    if hits.is_empty() {
+        return format!("{heading}: keine Termine");
+    }
+    let take = if limit == 0 { hits.len() } else { limit.min(hits.len()) };
+    let mut parts: Vec<String> = hits
+        .iter()
+        .take(take)
+        .map(|h| {
+            if h.all_day {
+                format!("{} ganztägig", h.title)
+            } else {
+                let secs = (h.start + offset(h.start)).rem_euclid(DAY);
+                format!("{} um {}:{:02} Uhr", h.title, secs / 3600, secs % 3600 / 60)
+            }
+        })
+        .collect();
+    if hits.len() > take {
+        parts.push(format!("und noch {} weitere", hits.len() - take));
+    }
+    format!("{heading}: {}", parts.join(", "))
 }
 
 #[cfg(test)]
@@ -391,7 +446,7 @@ mod tests {
         assert_eq!(titles, ["Zahnarzt bald", "zahnarzt später", "Zahnarzt vorbei"]);
         assert!(search(&events, "  ", now, &utc).is_empty());
         let many: Vec<CalEvent> = (0..20).map(|i| ev("Tag", at(2026, 12, 20, 0) + i * DAY, None)).collect();
-        assert_eq!(search(&many, "tag", now, &utc).len(), 10);
+        assert_eq!(search(&many, "tag", now, &utc).len(), 20);
     }
 
     #[test]
@@ -406,13 +461,39 @@ mod tests {
     }
 
     #[test]
+    fn day_questions() {
+        let offset = |_: i64| 3600;
+        // Mitternacht des 21. Dezember in Ortszeit-Sekunden.
+        let day = at(2026, 12, 21, 0);
+        // Die Beispieltermine sind in UTC angegeben; Ortszeit = UTC + 1 Stunde.
+        let events = vec![
+            ev("Zahnarzt", at(2026, 12, 21, 14), None),
+            ev("Frühstück", at(2026, 12, 21, 7), None),
+            ev("Morgen", at(2026, 12, 22, 9), None),
+            ev("Sport", at(2026, 12, 14, 17), Some("FREQ=WEEKLY")),
+        ];
+        let hits = day_hits(&events, day, &offset);
+        let titles: Vec<&str> = hits.iter().map(|h| h.title.as_str()).collect();
+        assert_eq!(titles, ["Frühstück", "Zahnarzt", "Sport"]);
+        assert_eq!(
+            day_text(&hits, day, 0, &offset),
+            "Montag, 21. Dezember: Frühstück um 8:00 Uhr, Zahnarzt um 15:00 Uhr, Sport um 18:00 Uhr"
+        );
+        assert_eq!(
+            day_text(&hits, day, 2, &offset),
+            "Montag, 21. Dezember: Frühstück um 8:00 Uhr, Zahnarzt um 15:00 Uhr, und noch 1 weitere"
+        );
+        assert_eq!(day_text(&[], day, 0, &offset), "Montag, 21. Dezember: keine Termine");
+    }
+
+    #[test]
     fn spoken_text() {
         let offset = |_: i64| 3600;
         let hit = |t: &str, h: i64| Hit { start: at(2026, 12, 21, h), title: t.into(), location: String::new(), all_day: false };
-        assert_eq!(spoken(&[], &offset), "Nichts gefunden");
-        assert_eq!(spoken(&[hit("Zahnarzt", 14)], &offset), "Zahnarzt, Montag, 21. Dezember, 15:00 Uhr");
+        assert_eq!(spoken(&[], 0, &offset), "Nichts gefunden");
+        assert_eq!(spoken(&[hit("Zahnarzt", 14)], 0, &offset), "Zahnarzt, Montag, 21. Dezember, 15:00 Uhr");
         let five: Vec<Hit> = (0..5).map(|i| hit("A", 8 + i)).collect();
-        assert!(spoken(&five, &offset).ends_with(". und noch 2 weitere"));
+        assert!(spoken(&five, 3, &offset).ends_with(". und noch 2 weitere"));
         let day = Hit { start: at(2026, 12, 24, 0), title: "Heiligabend".into(), location: "Zuhause".into(), all_day: true };
         assert_eq!(describe_hit(&day, &offset), "Heiligabend, Donnerstag, 24. Dezember, Zuhause");
     }

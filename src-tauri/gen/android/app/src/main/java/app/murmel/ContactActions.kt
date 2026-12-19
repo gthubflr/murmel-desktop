@@ -158,7 +158,7 @@ object ContactActions {
     // Kommende zuerst (nach Beginn), danach die vergangenen (jüngste zuerst).
     val upcoming = hits.filter { it.begin >= now - day / 2 }.sortedBy { it.begin }
     val past = hits.filter { it.begin < now - day / 2 }.sortedByDescending { it.begin }
-    return (upcoming + past).take(10)
+    return (upcoming + past).take(50)
   }
 
   private fun whenText(hit: Hit): String {
@@ -198,13 +198,13 @@ object ContactActions {
     return true
   }
 
-  fun calendarSearch(context: Context, query: String, readAloud: Boolean, pkg: String): JSObject {
-    val result = calendarSearchRun(context, query, readAloud, pkg)
+  fun calendarSearch(context: Context, query: String, readAloud: Boolean, pkg: String, readCount: Int): JSObject {
+    val result = calendarSearchRun(context, query, readAloud, pkg, readCount)
     android.util.Log.i("MurmelKalender", "Ergebnis ok=${result.optBoolean("ok")}: ${result.optString("message")}")
     return result
   }
 
-  private fun calendarSearchRun(context: Context, query: String, readAloud: Boolean, pkg: String): JSObject {
+  private fun calendarSearchRun(context: Context, query: String, readAloud: Boolean, pkg: String, readCount: Int): JSObject {
     val opened = if (pkg.isNotEmpty()) {
       val launch = context.packageManager.getLaunchIntentForPackage(pkg)
       if (launch == null) false else try {
@@ -223,9 +223,50 @@ object ContactActions {
     if (hits.isEmpty()) return ok("Nichts gefunden")
     val lines = hits.map { it.title + ", " + whenText(it) + (if (it.place.isNotBlank()) ", " + it.place else "") }
     if (!readAloud) return ok(lines.joinToString("\n"))
-    val spoken = lines.take(3).toMutableList()
-    if (hits.size > 3) spoken += "und noch ${hits.size - 3} weitere"
+    // 0 = alle gefundenen Treffer vorlesen.
+    val take = if (readCount <= 0) lines.size else minOf(readCount, lines.size)
+    val spoken = lines.take(take).toMutableList()
+    if (lines.size > take) spoken += "und noch ${lines.size - take} weitere"
     return ok(spoken.joinToString(". "))
+  }
+
+  /** „Welche Termine habe ich morgen?“: die Termine dieses Tages als Sprechtext. */
+  fun calendarDay(context: Context, kind: String, value: Int, month: Int, readCount: Int): JSObject {
+    val result = calendarDayRun(context, kind, value, month, readCount)
+    android.util.Log.i("MurmelKalender", "Tag ok=${result.optBoolean("ok")}: ${result.optString("message")}")
+    return result
+  }
+
+  private fun calendarDayRun(context: Context, kind: String, value: Int, month: Int, readCount: Int): JSObject {
+    if (!hasCalendarPermission(context)) return fail("Kalender lesen ist nicht erlaubt (Murmel, Start)")
+    // Mit 23:59 gerechnet, damit der heutige Tag nicht als „schon vorbei“ gilt; dann auf Mitternacht zurück.
+    val begin = startMillis(if (kind == "none") "today" else kind, value, month, 23, 59) - (23 * 60 + 59) * 60_000L
+    val end = begin + 24 * 60 * 60 * 1000L
+    val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+      .also {
+        android.content.ContentUris.appendId(it, begin)
+        android.content.ContentUris.appendId(it, end - 1)
+      }.build()
+    val cols = arrayOf(
+      CalendarContract.Instances.BEGIN, CalendarContract.Instances.TITLE, CalendarContract.Instances.ALL_DAY
+    )
+    val items = mutableListOf<Triple<Long, String, Boolean>>()
+    context.contentResolver.query(uri, cols, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+      while (c.moveToNext()) {
+        items += Triple(c.getLong(0), c.getString(1).orEmpty().ifBlank { "Ohne Titel" }, c.getInt(2) == 1)
+      }
+    }
+    val locale = java.util.Locale.GERMAN
+    val heading = java.text.SimpleDateFormat("EEEE, d. MMMM", locale).format(java.util.Date(begin))
+    if (items.isEmpty()) return ok("$heading: keine Termine")
+    val time = java.text.SimpleDateFormat("H:mm 'Uhr'", locale)
+    val parts = items.sortedBy { it.first }.map {
+      if (it.third) "${it.second} ganztägig" else "${it.second} um ${time.format(java.util.Date(it.first))}"
+    }
+    val take = if (readCount <= 0) parts.size else minOf(readCount, parts.size)
+    val spoken = parts.take(take).toMutableList()
+    if (parts.size > take) spoken += "und noch ${parts.size - take} weitere"
+    return ok("$heading: " + spoken.joinToString(", "))
   }
 
   // ---- Termin speichern oder verwerfen (über die Bedienungshilfe) ----

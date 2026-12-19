@@ -1,13 +1,13 @@
 //! Liest die Termine aus der Kalender-Datenbank von Thunderbird (`calendar-data/*.sqlite`), nur
 //! lesend. Der Aufbau ist der von `calStorageCalendar`: `cal_events`, `cal_properties`,
 //! `cal_recurrence`. Zeiten stehen in Mikrosekunden seit 1970 (UTC), ganztägige Termine haben das
-//! Flag 4.
+//! Flag 8.
 
 use crate::calendar_db::CalEvent;
 use rusqlite::Connection;
 use std::collections::HashMap;
 
-const ALL_DAY_FLAG: i64 = 4;
+const ALL_DAY_FLAG: i64 = 8;
 
 fn columns(conn: &Connection, table: &str) -> Vec<String> {
     let Ok(mut stmt) = conn.prepare(&format!("PRAGMA table_info({table})")) else {
@@ -171,7 +171,7 @@ mod tests {
         let c = db();
         let t = at(2026, 12, 21, 14) * 1_000_000;
         c.execute("INSERT INTO cal_events (cal_id,id,title,flags,event_start) VALUES ('c','1','Zahnarzt',0,?1)", [t]).unwrap();
-        c.execute("INSERT INTO cal_events (cal_id,id,title,flags,event_start) VALUES ('c','2','Feiertag',4,?1)", [at(2026, 12, 25, 0) * 1_000_000]).unwrap();
+        c.execute("INSERT INTO cal_events (cal_id,id,title,flags,event_start) VALUES ('c','2','Feiertag',8,?1)", [at(2026, 12, 25, 0) * 1_000_000]).unwrap();
         c.execute("INSERT INTO cal_properties (cal_id,item_id,key,value) VALUES ('c','1','LOCATION','Praxis Müller')", []).unwrap();
         let events = read_events(&c, &|_| 3600).unwrap();
         assert_eq!(events.len(), 2);
@@ -179,7 +179,7 @@ mod tests {
         assert!(!events[0].all_day && events[1].all_day);
         let now = at(2026, 12, 19, 12);
         let hits = search(&events, "zahnarzt", now, &|_| 3600);
-        assert_eq!(spoken(&hits, &|_| 3600), "Zahnarzt, Montag, 21. Dezember, 15:00 Uhr, Praxis Müller");
+        assert_eq!(spoken(&hits, 0, &|_| 3600), "Zahnarzt, Montag, 21. Dezember, 15:00 Uhr, Praxis Müller");
     }
 
     #[test]
@@ -191,6 +191,31 @@ mod tests {
         let events = read_events(&c, &|_| 0).unwrap();
         let now = at(2026, 12, 1, 0);
         assert_eq!(search(&events, "sport", now, &|_| 0).len(), 3); // 4 Wochen minus der ausgenommene
+    }
+
+    /// Gegen eine echte Datenbank von Thunderbird: `TB_TEST_DB=/pfad/local.sqlite cargo test --features sqlite -- --ignored`.
+    #[test]
+    #[ignore]
+    fn real_thunderbird_database() {
+        let Ok(path) = std::env::var("TB_TEST_DB") else { return };
+        let conn = Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+        let berlin = |t: i64| {
+            // Winter (MEZ) für den Test: +1 Stunde.
+            let _ = t;
+            3600
+        };
+        let events = read_events(&conn, &berlin).unwrap();
+        let now = at(2026, 12, 19, 12);
+        let hits = search(&events, "rust", now, &berlin);
+        assert_eq!(spoken(&hits, 0, &berlin), "Rust Termin, Montag, 28. Dezember, 14:30 Uhr");
+        let allday = search(&events, "ganztag", now, &berlin);
+        assert_eq!(spoken(&allday, 0, &berlin), "Ganztag Test, Samstag, 19. Dezember");
+        let day = at(2026, 12, 28, 0);
+        let hits = crate::calendar_db::day_hits(&events, day, &berlin);
+        assert_eq!(
+            crate::calendar_db::day_text(&hits, day, 0, &berlin),
+            "Montag, 28. Dezember: Rust Termin um 14:30 Uhr"
+        );
     }
 
     #[test]

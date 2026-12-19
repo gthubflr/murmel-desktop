@@ -176,6 +176,40 @@ export const COMMANDS: CommandHelp[] = [
     what: "Öffnet die Webseite im genannten Browser, sonst im Standardbrowser. Die Adresse braucht eine Endung wie .de oder .com.",
   },
   {
+    group: "Kalender",
+    say: ["öffne Kalender"],
+    what: "Öffnet Thunderbird mit dem Kalender.",
+  },
+  {
+    group: "Kalender",
+    say: [
+      "Suche im Kalender nach Zahnarzt",
+      "Öffne den Kalender und suche nach Zahnarzt und nenne mir die Ergebnisse",
+      "Suche im Kalender nach Zahnarzt und lies sie vor",
+    ],
+    what: "Sucht in Thunderbird selbst (Terminliste mit Filter „Alle Termine“). Mit „und nenne mir die Ergebnisse“ oder „und lies sie vor“ liest Murmel die Treffer zusätzlich vor, so viele, wie unter Sprachbefehle → Kalender eingestellt sind (0 = alle).",
+  },
+  {
+    group: "Kalender",
+    say: ["Welche Termine habe ich morgen im Kalender", "Welche Termine habe ich am 24.12.2026", "Was steht am Montag im Kalender"],
+    what: "Liest die Termine dieses Tages vor (heute, morgen, übermorgen, Wochentag oder Datum).",
+  },
+  {
+    group: "Kalender",
+    say: ["neuer Termin morgen um 15 Uhr für eine Stunde Zahnarzt", "erstelle einen Termin im Kalender am 24.12.2026 um 15:30 Uhr mit Titel Zahnarzt"],
+    what: "Öffnet in Thunderbird „Neuer Termin“ und trägt Titel, Beginn und Ende ein. Gespeichert wird erst mit „Termin speichern“; „Termin verwerfen“ schließt den Dialog ohne Speichern.",
+  },
+  {
+    group: "Kalender",
+    say: ["Termin speichern", "Termin verwerfen"],
+    what: "Speichert den offenen Termin-Dialog in Thunderbird bzw. verwirft ihn.",
+  },
+  {
+    group: "Sprachausgabe",
+    say: ["Sprachausgabe stoppen", "Vorlesen stoppen", "hör auf zu lesen", "sei still"],
+    what: "Beendet das Vorlesen. Auch ein Druck auf den Murmel-Knopf bzw. das Tastenkürzel beendet es sofort; ein bloßes „Stopp“ direkt nach dem Vorlesen meint ebenfalls das Vorlesen (sonst die Musik).",
+  },
+  {
     group: "Mehrere Befehle",
     say: ["öffne Rechner und spiele Musik"],
     what: "Bis zu drei Befehle, verbunden mit „und“ oder „dann“.",

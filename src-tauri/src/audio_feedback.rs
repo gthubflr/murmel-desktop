@@ -7,6 +7,7 @@ use rodio::DeviceSinkBuilder;
 use std::fs::File;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use tauri::{AppHandle, Manager};
 
@@ -101,7 +102,34 @@ fn play_audio_file(
     volume: f32,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let file = File::open(path)?;
-    play_reader(BufReader::new(file), selected_device, volume)
+    play_reader(BufReader::new(file), selected_device, volume, None)
+}
+
+/// Zähler für die Sprachausgabe: wer ihn erhöht, bricht alles ab, was davor begonnen wurde.
+static SPEECH_GEN: AtomicU64 = AtomicU64::new(0);
+
+/// Der aktuelle Stand des Zählers; vor dem Erzeugen der Sprache lesen und an [`play_speech_bytes`] geben.
+pub fn speech_generation() -> u64 {
+    SPEECH_GEN.load(Ordering::SeqCst)
+}
+
+/// Bricht die laufende (und jede schon angeforderte) Sprachausgabe ab.
+pub fn stop_speech() {
+    SPEECH_GEN.fetch_add(1, Ordering::SeqCst);
+}
+
+/// Wie [`play_wav_bytes`], aber mit [`stop_speech`] abbrechbar.
+pub fn play_speech_bytes(app: &AppHandle, wav: Vec<u8>, generation: u64) -> Result<(), Box<dyn std::error::Error>> {
+    if speech_generation() != generation {
+        return Ok(());
+    }
+    let settings = settings::get_settings(app);
+    play_reader(
+        std::io::Cursor::new(wav),
+        settings.selected_output_device.clone(),
+        1.0,
+        Some(generation),
+    )
 }
 
 /// Spielt WAV-Daten aus dem Speicher auf dem gewählten Ausgabegerät (für Murmels Rückmeldung).
@@ -111,6 +139,7 @@ pub fn play_wav_bytes(app: &AppHandle, wav: Vec<u8>) -> Result<(), Box<dyn std::
         std::io::Cursor::new(wav),
         settings.selected_output_device.clone(),
         1.0,
+        None,
     )
 }
 
@@ -118,6 +147,7 @@ fn play_reader<R>(
     reader: R,
     selected_device: Option<String>,
     volume: f32,
+    stop_generation: Option<u64>,
 ) -> Result<(), Box<dyn std::error::Error>>
 where
     R: std::io::Read + std::io::Seek + Send + Sync + 'static,
@@ -154,7 +184,19 @@ where
 
     let player = rodio::play(mixer, reader)?;
     player.set_volume(volume);
-    player.sleep_until_end();
+    match stop_generation {
+        None => player.sleep_until_end(),
+        Some(generation) => {
+            // Alle 40 ms nachsehen, ob die Sprachausgabe abgebrochen wurde.
+            while !player.empty() {
+                if speech_generation() != generation {
+                    player.stop();
+                    break;
+                }
+                thread::sleep(std::time::Duration::from_millis(40));
+            }
+        }
+    }
 
     Ok(())
 }

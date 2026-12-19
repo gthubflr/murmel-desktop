@@ -34,6 +34,20 @@ fn play(app: &AppHandle, wav: Vec<u8>, what: &str) {
     });
 }
 
+/// Wie [`play`], aber die Wiedergabe lässt sich mit `audio_feedback::stop_speech` abbrechen.
+fn play_speech(app: &AppHandle, wav: Vec<u8>, what: &str, generation: u64) {
+    crate::selftest_log::line(&format!("{what}: {} Bytes WAV", wav.len()));
+    if muted() {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if let Err(e) = crate::audio_feedback::play_speech_bytes(&app, wav, generation) {
+            log::warn!("Sprachausgabe nicht abspielbar: {e}");
+        }
+    });
+}
+
 fn play_tone(app: &AppHandle, kind: &str) {
     play(app, wav_bytes(&chirp_samples(kind), CHIRP_RATE), &format!("Ton {kind}"));
 }
@@ -47,8 +61,10 @@ fn speak(app: &AppHandle, kind: &str, text: &str, settings: &MurmelSettings) {
     }
     let app = app.clone();
     let kind = kind.to_string();
+    // Der Stand des Abbruch-Zählers vor dem Erzeugen: wer währenddessen „Stopp“ sagt, hört nichts mehr.
+    let generation = crate::audio_feedback::speech_generation();
     std::thread::spawn(move || match speech::synthesize(&phrase, rate, pitch, &voice) {
-        Ok((wav, voice)) => play(&app, wav, &format!("Stimme {voice} sagt „{phrase}“")),
+        Ok((wav, voice)) => play_speech(&app, wav, &format!("Stimme {voice} sagt „{phrase}“"), generation),
         Err(e) => {
             // Keine Stimme: wenigstens der Ton.
             log::warn!("{e}");

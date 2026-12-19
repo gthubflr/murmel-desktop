@@ -98,6 +98,16 @@ object Feedback {
     vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
   }
 
+  /** Bricht eine laufende Ansage sofort ab (Knopf gedrückt oder „Stopp“). */
+  fun stop() {
+    pending = null
+    try {
+      tts?.stop()
+    } catch (e: Exception) {
+      android.util.Log.w("MurmelFeedback", "stop: ${e.message}")
+    }
+  }
+
   private fun speak(context: Context, item: Pending) {
     if (ttsFailed) {
       Chirps.play(item.kind)

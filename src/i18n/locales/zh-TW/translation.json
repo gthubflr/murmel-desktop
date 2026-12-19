@@ -327,6 +327,10 @@
     "lockedWhileTranscribing": "歷史紀錄中的轉錄完成後才能更換模型。"
   },
   "settings": {
+    "filter": {
+      "placeholder": "Search settings and commands …",
+      "empty": "Nothing found."
+    },
     "modelSettings": {
       "title": "{{model}} 設定"
     },
@@ -977,6 +981,12 @@
         "name": "Name (as spoken)",
         "keys": "Keys, e.g. Ctrl+E",
         "add": "Add shortcut"
+      },
+      "calendar": {
+        "title": "Calendar",
+        "description": "Calendar search and questions such as \"What appointments do I have tomorrow\" (Thunderbird).",
+        "readCount": "Results read aloud",
+        "readCountHint": "How many results are read aloud. 0 = all that were found."
       },
       "search": {
         "title": "Network search",

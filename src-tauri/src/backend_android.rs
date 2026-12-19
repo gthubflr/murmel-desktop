@@ -202,8 +202,27 @@ fn execute(
             bridge::act_message(
                 app,
                 "calendarSearch",
-                json!({ "query": query, "readAloud": read_aloud, "pkg": pkg }),
+                json!({ "query": query, "readAloud": read_aloud, "pkg": pkg, "readCount": settings.calendar_read_count }),
             )
+        }
+        Command::CalendarDay { date } => {
+            let (kind, value, month) = match date {
+                DateSpec::None | DateSpec::Today => ("today", 0, 0),
+                DateSpec::Tomorrow => ("tomorrow", 0, 0),
+                DateSpec::DayAfterTomorrow => ("dayAfter", 0, 0),
+                DateSpec::Weekday(day) => ("weekday", *day as u32, 0),
+                DateSpec::Date { day, month } => ("date", *day as u32, *month as u32),
+            };
+            bridge::act_message(
+                app,
+                "calendarDay",
+                json!({ "kind": kind, "value": value, "month": month, "readCount": settings.calendar_read_count }),
+            )
+        }
+        Command::StopSpeech => {
+            bridge::act(app, "stopSpeech", json!({}))?;
+            crate::speech_state::clear();
+            ok(String::new())
         }
         Command::CalendarSave => {
             bridge::act(app, "calendarFinish", json!({ "save": true }))?;
@@ -258,6 +277,12 @@ fn execute(
             ok(command.describe(None))
         }
         Command::MusicPlay => media(app, command, "play"),
+        // Direkt nach dem Vorlesen meint „Stopp“ das Vorlesen, nicht die Musik.
+        Command::MusicPause if crate::speech_state::long_speech_recent() => {
+            bridge::act(app, "stopSpeech", json!({}))?;
+            crate::speech_state::clear();
+            ok(String::new())
+        }
         Command::MusicPause => media(app, command, "pause"),
         Command::MusicNext => media(app, command, "next"),
         Command::MusicPrevious => media(app, command, "previous"),

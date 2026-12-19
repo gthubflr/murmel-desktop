@@ -263,6 +263,43 @@ pub(crate) fn parse_search(text: &str) -> Option<Command> {
     (!query.is_empty()).then(|| Command::CalendarSearch { query: query.to_string(), read_aloud, app })
 }
 
+/// „Welche Termine habe ich morgen im Kalender“, „Was steht am 24.12. im Kalender“.
+pub(crate) fn parse_day(text: &str) -> Option<Command> {
+    let dated = numeric_dates(text);
+    let words: Vec<&str> = dated.split_whitespace().collect();
+    let mut tokens: Vec<String> = Vec::new();
+    for word in &words {
+        for token in normalize(word).split_whitespace() {
+            tokens.push(token.to_string());
+        }
+    }
+    let t: Vec<&str> = tokens.iter().map(String::as_str).collect();
+    let has = |names: &[&str]| t.iter().any(|x| names.contains(x));
+    if !has(&["termin", "termine", "kalender", "akalender", "eintraege"]) {
+        return None;
+    }
+    if !has(&["welche", "was", "habe", "hab", "gibt", "steht", "stehen", "anstehen", "liegen", "liegt", "anliegen", "zeige", "nenne", "sag", "sage"]) {
+        return None;
+    }
+    const NOT_A_QUESTION: &[&str] = &[
+        "neuer", "neuen", "neue", "erstelle", "erstellen", "lege", "leg", "anlegen", "trage", "trag", "eintragen",
+        "speichern", "speichere", "abbrechen", "verwerfen", "suche", "suchen", "such", "durchsuche", "loesche",
+        "loeschen", "oeffne", "oeffnen",
+    ];
+    if has(NOT_A_QUESTION) {
+        return None;
+    }
+    let mut used = vec![false; t.len()];
+    if clock(&t, &mut used).is_some() {
+        return None;
+    }
+    let mut used = vec![false; t.len()];
+    match date(&t, &mut used) {
+        DateSpec::None => None,
+        spec => Some(Command::CalendarDay { date: spec }),
+    }
+}
+
 /// „Neuer Termin morgen um 15 Uhr für eine Stunde Zahnarzt“.
 pub(crate) fn parse_event(text: &str) -> Option<Command> {
     let dated = numeric_dates(text);

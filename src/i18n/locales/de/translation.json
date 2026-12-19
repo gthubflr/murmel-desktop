@@ -327,6 +327,10 @@
     "lockedWhileTranscribing": "Du kannst das Modell wechseln, sobald die Transkription im Verlauf fertig ist."
   },
   "settings": {
+    "filter": {
+      "placeholder": "Einstellungen und Befehle durchsuchen …",
+      "empty": "Nichts gefunden."
+    },
     "modelSettings": {
       "title": "{{model}}-Einstellungen"
     },
@@ -977,6 +981,12 @@
         "name": "Name (wie gesprochen)",
         "keys": "Tasten, z. B. Strg+E",
         "add": "Kürzel hinzufügen"
+      },
+      "calendar": {
+        "title": "Kalender",
+        "description": "Suche im Kalender und Fragen wie „Welche Termine habe ich morgen“ (Thunderbird).",
+        "readCount": "Vorgelesene Treffer",
+        "readCountHint": "Wie viele Treffer vorgelesen werden. 0 = alle gefundenen."
       },
       "search": {
         "title": "Suche im Netz",

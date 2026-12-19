@@ -401,6 +401,24 @@ export const CommandsSettings: React.FC = () => {
           </SettingsGroup>
 
           <SettingsGroup
+            title={t("settings.commands.calendar.title")}
+            description={t("settings.commands.calendar.description")}
+          >
+            <div className="px-4 py-2 space-y-2">
+              <Field
+                value={String(settings.calendar_read_count)}
+                placeholder={t("settings.commands.calendar.readCount")}
+                onChange={(value) =>
+                  edit({ calendar_read_count: Math.max(0, Math.min(50, Number(value.replace(/\D/g, "")) || 0)) })
+                }
+                onBlur={() => void save()}
+                className="w-24"
+              />
+              <p className="text-xs text-ink-3">{t("settings.commands.calendar.readCountHint")}</p>
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup
             title={t("settings.commands.search.title")}
             description={t("settings.commands.search.description")}
           >

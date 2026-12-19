@@ -99,6 +99,8 @@ pub struct MurmelSettings {
     pub calendar_shift: bool,
     /// Android: Medienton (Musik, Videos) stummschalten, solange Murmel zuhört.
     pub mute_listening: bool,
+    /// Wie viele Kalender-Treffer vorgelesen werden (0 = alle gefundenen).
+    pub calendar_read_count: u32,
     /// Netz, in dem nach Lichtern und Steckdosen gesucht wird (z. B. `192.168.1.0/24`), zusätzlich
     /// zu den Netzen der eigenen Schnittstellen. Leer: automatisch.
     pub search_net: String,
@@ -154,6 +156,7 @@ impl Default for MurmelSettings {
             calendar_app: String::new(),
             calendar_shift: false,
             mute_listening: false,
+            calendar_read_count: 0,
             search_net: String::new(),
             host_suffix: "local".to_string(),
             phone_app: String::new(),
@@ -208,6 +211,7 @@ impl MurmelSettings {
         self.kasas.retain(|d| !d.name.is_empty() && !d.mac.is_empty());
         self.kasas.truncate(40);
         self.kasa_auth = self.kasa_auth.trim().chars().take(100).collect();
+        self.calendar_read_count = self.calendar_read_count.min(50);
         self.search_net = self.search_net.trim().chars().take(40).collect();
         self.host_suffix = self.host_suffix.trim().trim_matches('.').chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')).take(40).collect();
         self.shellys.retain(|d| !d.id.is_empty() && !d.name.is_empty());

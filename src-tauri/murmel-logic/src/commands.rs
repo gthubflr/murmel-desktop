@@ -32,6 +32,10 @@ pub enum Command {
     },
     /// Im Kalender suchen. `read_aloud`: die Treffer zusätzlich vorlesen. `app`: genannte Kalender-App.
     CalendarSearch { query: String, read_aloud: bool, app: Option<String> },
+    /// Welche Termine gibt es an diesem Tag? Die Antwort wird vorgelesen.
+    CalendarDay { date: crate::calendar::DateSpec },
+    /// Die laufende Sprachausgabe (Vorlesen) abbrechen.
+    StopSpeech,
     /// Den vorbereiteten Termin in der Kalender-App speichern (nur Android).
     CalendarSave,
     /// Den vorbereiteten Termin verwerfen, ohne zu speichern (nur Android).
@@ -176,6 +180,9 @@ impl Command {
                 format!("Termin {title} um {hour}:{minute:02}")
             }
             Command::CalendarSearch { query, .. } => format!("Kalender: {query}"),
+            Command::CalendarDay { .. } => "Termine".into(),
+            // Leer: nach „Stopp“ bleibt Murmel still.
+            Command::StopSpeech => String::new(),
             Command::CalendarSave => "Termin gespeichert".into(),
             Command::CalendarCancel => "Termin verworfen".into(),
             Command::Call(name) => format!("Anruf: {name}"),
@@ -427,6 +434,7 @@ pub fn strip_keyword(text: &str, keywords: &[String]) -> Option<String> {
 pub fn parse_commands(text: &str) -> Parsed {
     // Termine und Anrufe lesen Titel und Namen aus dem Originaltext und nehmen den ganzen Satz.
     if let Some(command) = crate::calendar::parse_search(text)
+        .or_else(|| crate::calendar::parse_day(text))
         .or_else(|| crate::calendar::parse_event(text))
         .or_else(|| crate::calendar::parse_event_finish(text))
         .or_else(|| crate::calendar::parse_call(text)) {
@@ -720,6 +728,20 @@ const OFF: &[&str] = &["aus", "ausschalten", "ausmachen", "abschalten", "deaktiv
 /// Ein Satzteil (normalisierte Wörter) als Befehl, oder `None`.
 fn parse_segment(tokens: &[&str]) -> Option<Command> {
     let joined = tokens.join("");
+
+    // „Sprachausgabe stoppen“, „Vorlesen stoppen“, „hör auf zu lesen“, „sei still“.
+    let speech_word = has(
+        tokens,
+        &["sprachausgabe", "vorlesen", "vorzulesen", "vorlesung", "reden", "sprechen", "lesen", "ansage", "stimme"],
+    );
+    let stop_word = has(tokens, &["stop", "stopp", "stoppe", "stoppen", "halt", "beende", "beenden", "abbrechen", "aus", "ausschalten"]);
+    if (speech_word && (stop_word || (has(tokens, &["hoer", "hoere"]) && has(tokens, &["auf"]))))
+        || joined == "seistill"
+        || joined == "seiruhig"
+        || joined == "ruhe"
+    {
+        return Some(Command::StopSpeech);
+    }
 
     if has(tokens, &["taschenlampe", "taschenlampen"]) {
         let on = has(tokens, ON);
@@ -1589,6 +1611,59 @@ mod tests {
         assert!(!matches!(cmds("Suche nach Zahnarzt").as_slice(), [Command::CalendarSearch { .. }]));
         assert!(!matches!(cmds("Suche im Kalender").as_slice(), [Command::CalendarSearch { .. }]));
         assert!(!matches!(cmds("Öffne Kalender").as_slice(), [Command::CalendarSearch { .. }]));
+    }
+
+    #[test]
+    fn stop_speech_phrases() {
+        for text in [
+            "Sprachausgabe stoppen",
+            "Stopp Sprachausgabe",
+            "Vorlesen stoppen",
+            "Hör auf zu lesen",
+            "Hör auf vorzulesen",
+            "Hör auf zu reden",
+            "Sei still",
+        ] {
+            assert_eq!(cmds(text), vec![Command::StopSpeech], "{text}");
+        }
+        // Ohne das Wort für die Sprachausgabe bleibt „Stopp“ ein Medien-Befehl.
+        assert_eq!(cmds("Stopp"), vec![Command::MusicPause]);
+    }
+
+    #[test]
+    fn create_appointment_in_calendar_with_title() {
+        match cmds("Erstelle einen Termin im Kalender am 24.12.2026 um 15:30 Uhr mit Titel Zahnarzt").as_slice() {
+            [Command::CalendarEvent { title, date, hour, minute, .. }] => {
+                assert_eq!(title, "Zahnarzt");
+                assert_eq!(*date, DateSpec::Date { day: 24, month: 12 });
+                assert_eq!((*hour, *minute), (15, 30));
+            }
+            other => panic!("{other:?}"),
+        }
+        match cmds("Erstelle einen Termin im Kalender morgen um 9:15 mit Titel Arzt Müller").as_slice() {
+            [Command::CalendarEvent { title, date, hour, minute, .. }] => {
+                assert_eq!(title, "Arzt Müller");
+                assert_eq!(*date, DateSpec::Tomorrow);
+                assert_eq!((*hour, *minute), (9, 15));
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn calendar_day_questions() {
+        let day = |t: &str| match cmds(t).as_slice() {
+            [Command::CalendarDay { date }] => *date,
+            other => panic!("{t}: {other:?}"),
+        };
+        assert_eq!(day("Welche Termine habe ich morgen im Kalender"), DateSpec::Tomorrow);
+        assert_eq!(day("Welche Termine habe ich übermorgen"), DateSpec::DayAfterTomorrow);
+        assert_eq!(day("Welche Termine habe ich heute"), DateSpec::Today);
+        assert_eq!(day("Welche Termine habe ich am 24.12.2026 im Kalender"), DateSpec::Date { day: 24, month: 12 });
+        assert_eq!(day("Welche Termine habe ich am 3. Januar"), DateSpec::Date { day: 3, month: 1 });
+        assert_eq!(day("Was steht am Montag im Kalender"), DateSpec::Weekday(2));
+        // Ein neuer Termin mit Uhrzeit bleibt ein neuer Termin.
+        assert!(matches!(cmds("Neuer Termin morgen um 15 Uhr Zahnarzt").as_slice(), [Command::CalendarEvent { .. }]));
     }
 
     #[test]

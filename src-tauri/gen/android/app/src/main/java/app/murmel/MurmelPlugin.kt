@@ -117,6 +117,15 @@ class SearchArgs {
   var query: String = ""
   var readAloud: Boolean = false
   var pkg: String = ""
+  var readCount: Int = 0
+}
+
+@InvokeArg
+class DayArgs {
+  var kind: String = "today"
+  var value: Int = 0
+  var month: Int = 0
+  var readCount: Int = 0
 }
 
 @InvokeArg
@@ -459,7 +468,19 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   fun calendarSearch(invoke: Invoke) {
     val a = invoke.parseArgs(SearchArgs::class.java)
     // Eigener Thread: die Suche wartet auf die Kalender-App.
-    Thread { invoke.resolve(ContactActions.calendarSearch(appContext, a.query, a.readAloud, a.pkg)) }.start()
+    Thread { invoke.resolve(ContactActions.calendarSearch(appContext, a.query, a.readAloud, a.pkg, a.readCount)) }.start()
+  }
+
+  @Command
+  fun calendarDay(invoke: Invoke) {
+    val a = invoke.parseArgs(DayArgs::class.java)
+    Thread { invoke.resolve(ContactActions.calendarDay(appContext, a.kind, a.value, a.month, a.readCount)) }.start()
+  }
+
+  @Command
+  fun stopSpeech(invoke: Invoke) {
+    Feedback.stop()
+    invoke.resolve(JSObject().put("ok", true))
   }
 
   @Command

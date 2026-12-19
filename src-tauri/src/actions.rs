@@ -534,6 +534,8 @@ impl ShortcutAction for TranscribeAction {
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
         crate::selftest_log::line(&format!("Aufnahme-Aktion gestartet: {binding_id}"));
+        // Murmel hört auf zu reden, sobald die Taste gedrückt wird (sonst hörte es sich selbst zu).
+        crate::audio_feedback::stop_speech();
         if let Ok(mut active) = ACTIVE_BINDING.lock() {
             *active = binding_id.to_string();
         }

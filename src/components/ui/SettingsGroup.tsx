@@ -12,7 +12,7 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   children,
 }) => {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-sgroup>
       {title && (
         <div className="px-4">
           <h2 className="text-xs font-medium text-ink-3 uppercase tracking-wide">
@@ -24,7 +24,9 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
         </div>
       )}
       <div className="bg-background border border-line rounded-lg overflow-visible">
-        <div className="divide-y divide-line">{children}</div>
+        <div className="divide-y divide-line" data-sgroup-body>
+          {children}
+        </div>
       </div>
     </div>
   );

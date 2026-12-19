@@ -38,7 +38,7 @@ export const COMMANDS: CommandHelp[] = [
       "Öffne den Kalender und suche nach Zahnarzt und nenne mir die Ergebnisse",
       "Suche im Kalender nach Zahnarzt und lies sie vor",
     ],
-    what: "Öffnet die Kalender-App und sucht dort nach dem Begriff (Such-Taste und Eingabe übernimmt Murmel über die Bedienungshilfe). Mit „und nenne mir die Ergebnisse“ (oder „lies sie vor“, „sag mir die Ergebnisse“) werden bis zu 3 Treffer vorgelesen; dafür braucht Murmel die Berechtigung „Kalender lesen“. Findet Murmel die Such-Taste nicht, zeigt es die Treffer selbst.",
+    what: "Öffnet die Kalender-App und sucht dort nach dem Begriff (Such-Taste und Eingabe übernimmt Murmel über die Bedienungshilfe). Mit „und nenne mir die Ergebnisse“ (oder „lies sie vor“, „sag mir die Ergebnisse“) werden die Treffer vorgelesen; dafür braucht Murmel die Berechtigung „Kalender lesen“. Findet Murmel die Such-Taste nicht, zeigt es die Treffer selbst. Wie viele Treffer vorgelesen werden, steht in den Einstellungen (0 = alle).",
   },
   {
     group: "Kalender",
@@ -110,6 +110,16 @@ export const COMMANDS: CommandHelp[] = [
     group: "Taschenlampe",
     say: ["Taschenlampe an", "Taschenlampe aus", "Taschenlampe"],
     what: "Schaltet die Taschenlampe ein, aus oder um.",
+  },
+  {
+    group: "Kalender",
+    say: ["Welche Termine habe ich morgen im Kalender", "Welche Termine habe ich am 24.12.2026", "Was steht am Montag im Kalender"],
+    what: "Liest die Termine dieses Tages vor (heute, morgen, übermorgen, Wochentag oder Datum). Braucht „Kalender lesen“. Wie viele Termine vorgelesen werden, steht in den Einstellungen (0 = alle).",
+  },
+  {
+    group: "Sprachausgabe",
+    say: ["Sprachausgabe stoppen", "Vorlesen stoppen", "hör auf zu lesen", "sei still"],
+    what: "Beendet das Vorlesen. Schon der Druck auf den Murmel-Knopf beendet es sofort; ein bloßes „Stopp“ direkt nach dem Vorlesen meint ebenfalls das Vorlesen (sonst die Musik).",
   },
   {
     group: "Musik",

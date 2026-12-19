@@ -121,6 +121,12 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
         }
         // „stopp“ beendet zuerst ein klingelndes Timer-/Weckersignal, sonst pausiert es die Musik.
         Command::MusicPause if timers::stop_ringing() => done("Klingeln gestoppt".to_string()),
+        // Direkt nach dem Vorlesen meint „Stopp“ das Vorlesen, nicht die Musik.
+        Command::MusicPause if crate::speech_state::long_speech_recent() => {
+            crate::audio_feedback::stop_speech();
+            crate::speech_state::clear();
+            done(String::new())
+        }
         Command::MusicPlay | Command::MusicPause => {
             // Windows kennt nur eine Wiedergabe-/Pause-Taste.
             keys::media_play_pause()?;
@@ -364,7 +370,15 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             thunderbird::open_calendar()?;
             done(command.describe(None))
         }
-        Command::CalendarSearch { query, read_aloud, .. } => thunderbird::search(query, *read_aloud),
+        Command::CalendarSearch { query, read_aloud, .. } => {
+            thunderbird::search(query, *read_aloud, settings.calendar_read_count as usize)
+        }
+        Command::CalendarDay { date } => thunderbird::day(*date, settings.calendar_read_count as usize),
+        Command::StopSpeech => {
+            crate::audio_feedback::stop_speech();
+            crate::speech_state::clear();
+            done(String::new())
+        }
         Command::CalendarEvent { title, date, hour, minute, duration_min, .. } => {
             let now = chrono::Local::now();
             let now_local = now.timestamp() + i64::from(now.offset().local_minus_utc());

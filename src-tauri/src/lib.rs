@@ -6,6 +6,7 @@ mod kasa;
 mod lights;
 mod schedule_api;
 mod selftest_log;
+mod speech_state;
 #[cfg(windows)]
 mod shelly;
 #[cfg(windows)]

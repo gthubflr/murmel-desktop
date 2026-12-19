@@ -78,6 +78,9 @@ export const S = {
   muteListening: "Musik und Videos anhalten",
   muteListeningHint:
     "Solange Murmel zuhört (roter Knopf), ist der Medienton aus. Lief gerade Musik oder ein Video, hält Murmel es an und startet es danach wieder. Klingeln, Wecker und Anrufe bleiben unberührt. War der Medienton schon stumm, bleibt er es.",
+  calendarReadCount: "Vorgelesene Kalender-Treffer",
+  calendarReadCountHint:
+    "Wie viele Treffer „Suche im Kalender … und nenne mir die Ergebnisse“ vorliest. 0 = alle gefundenen.",
   calendarShift: "Zeit ausgleichen (Termin eine Stunde zu spät)",
   calendarShiftHint:
     "Einschalten, wenn die Kalender-App den Termin später anzeigt als gesagt (z. B. A-Kalender). Murmel schiebt den Beginn dann um den Zeitzonen-Versatz zurück.",
