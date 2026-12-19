@@ -29,11 +29,13 @@ impl CommandBackend for AndroidBackend {
     }
 
     fn send_feedback(&self, app: &AppHandle, s: &MurmelSettings, kind: &str, text: &str) {
+        // „speak“: Ergebnisse, die der Nutzer ausdrücklich vorgelesen haben will (auch bei „Töne“).
+        let (kind, mode) = if kind == "speak" { ("info", "voice") } else { (kind, mode_str(s.feedback)) };
         bridge::feedback(
             app,
             kind,
             text,
-            mode_str(s.feedback),
+            mode,
             s.vibrate,
             s.speech_rate,
             s.speech_pitch,
@@ -184,6 +186,24 @@ fn execute(
                 }),
             )?;
             ok(command.describe(None))
+        }
+        Command::CalendarSearch { query, read_aloud, app: calendar } => {
+            let mut pkg = String::new();
+            if let Some(name) = calendar {
+                if apps.is_none() {
+                    *apps = Some(bridge::list_apps(app)?);
+                }
+                let entries = apps.as_deref().unwrap_or(&[]);
+                let labels: Vec<String> = entries.iter().map(|e| e.label.clone()).collect();
+                pkg = best_app_match(name, &labels)
+                    .map(|i| entries[i].pkg.clone())
+                    .ok_or_else(|| format!("App „{name}“ nicht gefunden"))?;
+            }
+            bridge::act_message(
+                app,
+                "calendarSearch",
+                json!({ "query": query, "readAloud": read_aloud, "pkg": pkg }),
+            )
         }
         Command::CalendarSave => {
             bridge::act(app, "calendarFinish", json!({ "save": true }))?;

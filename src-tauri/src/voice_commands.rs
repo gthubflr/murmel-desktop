@@ -186,7 +186,9 @@ fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
     if !done.is_empty() {
         // Antworten wie „Nächster Wecker: …“ werden bei Sprachausgabe auch vorgelesen.
         // Auch die Rückfrage bei mehreren Nummern und „Rufe … an“ werden vorgelesen (mit Namen).
-        let kind = if commands.iter().any(|c| {
+        let kind = if commands.iter().any(|c| matches!(c, Command::CalendarSearch { read_aloud: true, .. })) {
+            "speak"
+        } else if commands.iter().any(|c| {
             matches!(c, Command::NextAlarm | Command::ShowAlarms | Command::Call(_) | Command::CallChoice(_))
         }) {
             "info"

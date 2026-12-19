@@ -226,6 +226,43 @@ fn date(tokens: &[&str], used: &mut [bool]) -> DateSpec {
     DateSpec::None
 }
 
+/// „Suche im Kalender nach Zahnarzt“, „Öffne den Kalender und suche nach X und nenne mir die Ergebnisse“.
+pub(crate) fn parse_search(text: &str) -> Option<Command> {
+    const VERBS: &[&str] = &["suche", "suchen", "such", "durchsuche", "durchsuchen"];
+    const READ: &[&str] = &["nenne", "nenn", "nennen", "sage", "sag", "sagen", "lies", "lese", "lesen", "vorlesen"];
+    const LEAD: &[&str] = &["im", "in", "dem", "den", "kalender", "akalender", "a kalender", "nach", "mal", "doch", "bitte", "mir", "einen", "eine", "einem", "das", "a"];
+    const TRAIL: &[&str] = &["im", "in", "dem", "kalender", "akalender", "a kalender", "bitte", "und", "dann", "danach", "a"];
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let norm: Vec<String> = words.iter().map(|w| normalize(w)).collect();
+    let n: Vec<&str> = norm.iter().map(|s| s.trim()).collect();
+    if !n.iter().any(|w| *w == "kalender" || *w == "akalender" || *w == "a kalender") {
+        return None;
+    }
+    let verb = n.iter().position(|w| VERBS.contains(w))?;
+    let mut app = None;
+    for i in 0..n.len() {
+        if n[i] == "akalender" || n[i] == "a kalender" || (n[i] == "a" && n.get(i + 1) == Some(&"kalender")) {
+            app = Some("a kalender".to_string());
+        }
+    }
+    let mut end = words.len();
+    let mut read_aloud = false;
+    if let Some(k) = (verb + 1..n.len()).find(|&k| READ.contains(&n[k])) {
+        end = k;
+        read_aloud = true;
+    }
+    let mut start = verb + 1;
+    while start < end && LEAD.contains(&n[start]) {
+        start += 1;
+    }
+    while end > start && TRAIL.contains(&n[end - 1]) {
+        end -= 1;
+    }
+    let query = words[start..end].join(" ");
+    let query = query.trim_matches(|c: char| PUNCT.contains(&c) || c.is_whitespace());
+    (!query.is_empty()).then(|| Command::CalendarSearch { query: query.to_string(), read_aloud, app })
+}
+
 /// „Neuer Termin morgen um 15 Uhr für eine Stunde Zahnarzt“.
 pub(crate) fn parse_event(text: &str) -> Option<Command> {
     let dated = numeric_dates(text);

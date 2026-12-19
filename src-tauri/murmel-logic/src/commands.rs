@@ -30,6 +30,8 @@ pub enum Command {
         duration_min: u32,
         app: Option<String>,
     },
+    /// Im Kalender suchen. `read_aloud`: die Treffer zusätzlich vorlesen. `app`: genannte Kalender-App.
+    CalendarSearch { query: String, read_aloud: bool, app: Option<String> },
     /// Den vorbereiteten Termin in der Kalender-App speichern (nur Android).
     CalendarSave,
     /// Den vorbereiteten Termin verwerfen, ohne zu speichern (nur Android).
@@ -177,6 +179,7 @@ impl Command {
             Command::CalendarEvent { title, hour, minute, .. } => {
                 format!("Termin {title} um {hour}:{minute:02}")
             }
+            Command::CalendarSearch { query, .. } => format!("Kalender: {query}"),
             Command::CalendarSave => "Termin gespeichert".into(),
             Command::CalendarCancel => "Termin verworfen".into(),
             Command::Call(name) => format!("Anruf: {name}"),
@@ -427,7 +430,8 @@ pub fn strip_keyword(text: &str, keywords: &[String]) -> Option<String> {
 /// Zerlegt einen Satz (ohne Schlüsselwort) an „und“ / „dann“ in einzelne Befehle.
 pub fn parse_commands(text: &str) -> Parsed {
     // Termine und Anrufe lesen Titel und Namen aus dem Originaltext und nehmen den ganzen Satz.
-    if let Some(command) = crate::calendar::parse_event(text)
+    if let Some(command) = crate::calendar::parse_search(text)
+        .or_else(|| crate::calendar::parse_event(text))
         .or_else(|| crate::calendar::parse_event_finish(text))
         .or_else(|| crate::calendar::parse_call(text)) {
         return Parsed { commands: vec![command], unknown: Vec::new() };
@@ -1554,6 +1558,41 @@ mod tests {
             ev("Neuer Termin am 20. März 2027 von 10 bis 12 Uhr Titel Projekt bis Freitag").0,
             "Projekt bis Freitag"
         );
+    }
+
+    fn cal_search(text: &str) -> (String, bool, Option<String>) {
+        match cmds(text).as_slice() {
+            [Command::CalendarSearch { query, read_aloud, app }] => (query.clone(), *read_aloud, app.clone()),
+            other => panic!("{text}: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn calendar_search_shows_only() {
+        let plain = |q: &str| (q.to_string(), false, None);
+        assert_eq!(cal_search("Suche im Kalender nach Zahnarzt"), plain("Zahnarzt"));
+        assert_eq!(cal_search("Suche im Kalender Zahnarzt"), plain("Zahnarzt"));
+        assert_eq!(cal_search("Kalender durchsuchen nach Hans Müller"), plain("Hans Müller"));
+        assert_eq!(cal_search("Durchsuche den Kalender nach Geburtstag"), plain("Geburtstag"));
+        assert_eq!(cal_search("Suche Zahnarzt im Kalender"), plain("Zahnarzt"));
+        assert_eq!(cal_search("Suche in A-Kalender nach Zahnarzt").2, Some("a kalender".into()));
+        assert_eq!(cal_search("Öffne den Kalender und suche nach Zahnarzt"), plain("Zahnarzt"));
+    }
+
+    #[test]
+    fn calendar_search_reads_aloud_on_request() {
+        let read = |q: &str| (q.to_string(), true, None);
+        assert_eq!(cal_search("Öffne den Kalender und suche nach Zahnarzt und nenne mir die Ergebnisse"), read("Zahnarzt"));
+        assert_eq!(cal_search("Suche im Kalender nach Zahnarzt und lies sie vor"), read("Zahnarzt"));
+        assert_eq!(cal_search("Suche im Kalender nach Zahnarzt und sag mir die Ergebnisse"), read("Zahnarzt"));
+        assert_eq!(cal_search("Suche im Kalender nach Hans Müller nenne mir die Treffer"), read("Hans Müller"));
+    }
+
+    #[test]
+    fn calendar_search_needs_calendar_and_query() {
+        assert!(!matches!(cmds("Suche nach Zahnarzt").as_slice(), [Command::CalendarSearch { .. }]));
+        assert!(!matches!(cmds("Suche im Kalender").as_slice(), [Command::CalendarSearch { .. }]));
+        assert!(!matches!(cmds("Öffne Kalender").as_slice(), [Command::CalendarSearch { .. }]));
     }
 
     #[test]

@@ -1101,6 +1101,7 @@ interface AndroidStatus {
   accessibility: boolean;
   battery: boolean;
   calls?: boolean;
+  calendar?: boolean;
   running: boolean;
   last_insert?: string | null;
 }
@@ -1255,6 +1256,14 @@ function StartTab() {
             hint={S.permCallsHint}
             ok={!!status.calls}
             kind="calls"
+            optional
+            onRequest={request}
+          />
+          <StepRow
+            title={S.permCalendar}
+            hint={S.permCalendarHint}
+            ok={!!status.calendar}
+            kind="calendar"
             optional
             onRequest={request}
           />

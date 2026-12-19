@@ -122,6 +122,112 @@ object ContactActions {
     }
   }
 
+
+  // ---- Suche im Kalender ----
+
+  private class Hit(val begin: Long, val title: String, val place: String, val allDay: Boolean)
+
+  fun hasCalendarPermission(context: Context) = granted(context, Manifest.permission.READ_CALENDAR)
+
+  /** Termine von 30 Tagen zurück bis 365 Tage voraus, deren Titel, Ort oder Beschreibung `query` enthält. */
+  private fun findEvents(context: Context, query: String): List<Hit> {
+    val now = System.currentTimeMillis()
+    val day = 24 * 60 * 60 * 1000L
+    val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+      .also {
+        android.content.ContentUris.appendId(it, now - 30 * day)
+        android.content.ContentUris.appendId(it, now + 365 * day)
+      }.build()
+    val cols = arrayOf(
+      CalendarContract.Instances.BEGIN, CalendarContract.Instances.TITLE,
+      CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.DESCRIPTION,
+      CalendarContract.Instances.ALL_DAY
+    )
+    val needle = fold(query)
+    val hits = mutableListOf<Hit>()
+    context.contentResolver.query(uri, cols, null, null, CalendarContract.Instances.BEGIN + " ASC")?.use { c ->
+      while (c.moveToNext()) {
+        val title = c.getString(1).orEmpty()
+        val place = c.getString(2).orEmpty()
+        val text = fold(title + " " + place + " " + c.getString(3).orEmpty())
+        if (needle.isNotEmpty() && text.contains(needle)) {
+          hits += Hit(c.getLong(0), title.ifBlank { "Ohne Titel" }, place, c.getInt(4) == 1)
+        }
+      }
+    }
+    // Kommende zuerst (nach Beginn), danach die vergangenen (jüngste zuerst).
+    val upcoming = hits.filter { it.begin >= now - day / 2 }.sortedBy { it.begin }
+    val past = hits.filter { it.begin < now - day / 2 }.sortedByDescending { it.begin }
+    return (upcoming + past).take(10)
+  }
+
+  private fun whenText(hit: Hit): String {
+    val locale = java.util.Locale.GERMAN
+    val date = java.text.SimpleDateFormat("EEEE, d. MMMM", locale)
+    val time = java.text.SimpleDateFormat("H:mm 'Uhr'", locale)
+    if (hit.allDay) {
+      date.timeZone = java.util.TimeZone.getTimeZone("UTC")
+      return date.format(java.util.Date(hit.begin))
+    }
+    return date.format(java.util.Date(hit.begin)) + ", " + time.format(java.util.Date(hit.begin))
+  }
+
+  private val SEARCH_WORDS = listOf("suche", "suchen", "search", "lupe", "find")
+
+  /** Tippt in der offenen Kalender-App auf die Such-Taste und gibt den Begriff ein. */
+  private fun searchInApp(query: String): Boolean {
+    val service = PasteAccessibilityService.instance ?: return false
+    var button: AccessibilityNodeInfo? = null
+    val end = System.currentTimeMillis() + 5000
+    while (button == null && System.currentTimeMillis() < end) {
+      button = findButton(service.rootInActiveWindow, SEARCH_WORDS, true)
+      if (button == null) Thread.sleep(300)
+    }
+    if (button == null) {
+      android.util.Log.i("MurmelKalender", "Such-Taste nicht gefunden (gesehen: ${seen(service)})")
+      return false
+    }
+    if (!click(button)) return false
+    Thread.sleep(900)
+    if (PasteAccessibilityService.insert(query) != PasteAccessibilityService.INSERTED) {
+      android.util.Log.i("MurmelKalender", "Suchfeld nicht beschreibbar")
+      return false
+    }
+    Thread.sleep(300)
+    PasteAccessibilityService.fieldAction("enter")
+    return true
+  }
+
+  fun calendarSearch(context: Context, query: String, readAloud: Boolean, pkg: String): JSObject {
+    val result = calendarSearchRun(context, query, readAloud, pkg)
+    android.util.Log.i("MurmelKalender", "Ergebnis ok=${result.optBoolean("ok")}: ${result.optString("message")}")
+    return result
+  }
+
+  private fun calendarSearchRun(context: Context, query: String, readAloud: Boolean, pkg: String): JSObject {
+    val opened = if (pkg.isNotEmpty()) {
+      val launch = context.packageManager.getLaunchIntentForPackage(pkg)
+      if (launch == null) false else try {
+        context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+      } catch (e: ActivityNotFoundException) { false }
+    } else calendarOpen(context).optBoolean("ok", false)
+    if (!opened) return fail("Keine Kalender-App gefunden")
+    val shown = searchInApp(query)
+    val permitted = hasCalendarPermission(context)
+    if (!permitted && (readAloud || !shown)) {
+      return if (shown) fail("Kalender lesen ist nicht erlaubt (Murmel, Start)")
+      else fail("Suche in der App nicht möglich, und Kalender lesen ist nicht erlaubt (Murmel, Start)")
+    }
+    if (!readAloud && shown) return ok("Kalender: $query")
+    val hits = findEvents(context, query)
+    if (hits.isEmpty()) return ok("Nichts gefunden")
+    val lines = hits.map { it.title + ", " + whenText(it) + (if (it.place.isNotBlank()) ", " + it.place else "") }
+    if (!readAloud) return ok(lines.joinToString("\n"))
+    val spoken = lines.take(3).toMutableList()
+    if (hits.size > 3) spoken += "und noch ${hits.size - 3} weitere"
+    return ok(spoken.joinToString(". "))
+  }
+
   // ---- Termin speichern oder verwerfen (über die Bedienungshilfe) ----
 
   @Volatile private var eventAt = 0L

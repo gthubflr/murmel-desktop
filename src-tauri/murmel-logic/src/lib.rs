@@ -2,6 +2,7 @@
 
 mod backup;
 mod calendar;
+pub mod calendar_db;
 mod commands;
 mod feedback;
 mod kasa;

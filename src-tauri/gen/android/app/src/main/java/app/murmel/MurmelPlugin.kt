@@ -113,6 +113,13 @@ class EventArgs {
 }
 
 @InvokeArg
+class SearchArgs {
+  var query: String = ""
+  var readAloud: Boolean = false
+  var pkg: String = ""
+}
+
+@InvokeArg
 class FinishArgs {
   var save: Boolean = true
 }
@@ -240,6 +247,7 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
       "calls",
       granted(Manifest.permission.READ_CONTACTS) && granted(Manifest.permission.CALL_PHONE)
     )
+    ret.put("calendar", granted(Manifest.permission.READ_CALENDAR))
     ret.put("running", OverlayService.isRunning())
     ret.put("last_insert", PasteAccessibilityService.lastDetail)
     invoke.resolve(ret)
@@ -263,6 +271,8 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
           arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE),
           3
         )
+      "calendar" ->
+        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.READ_CALENDAR), 4)
       "overlay" ->
         activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
       "accessibility" ->
@@ -443,6 +453,13 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
         appContext, a.title, a.kind, a.value, a.month, a.hour, a.minute, a.durationMin, a.pkg
       )
     )
+  }
+
+  @Command
+  fun calendarSearch(invoke: Invoke) {
+    val a = invoke.parseArgs(SearchArgs::class.java)
+    // Eigener Thread: die Suche wartet auf die Kalender-App.
+    Thread { invoke.resolve(ContactActions.calendarSearch(appContext, a.query, a.readAloud, a.pkg)) }.start()
   }
 
   @Command

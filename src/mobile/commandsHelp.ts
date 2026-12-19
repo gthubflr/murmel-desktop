@@ -32,6 +32,16 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Kalender",
+    say: [
+      "Suche im Kalender nach Zahnarzt",
+      "Suche in A-Kalender nach Geburtstag",
+      "Öffne den Kalender und suche nach Zahnarzt und nenne mir die Ergebnisse",
+      "Suche im Kalender nach Zahnarzt und lies sie vor",
+    ],
+    what: "Öffnet die Kalender-App und sucht dort nach dem Begriff (Such-Taste und Eingabe übernimmt Murmel über die Bedienungshilfe). Mit „und nenne mir die Ergebnisse“ (oder „lies sie vor“, „sag mir die Ergebnisse“) werden bis zu 3 Treffer vorgelesen; dafür braucht Murmel die Berechtigung „Kalender lesen“. Findet Murmel die Such-Taste nicht, zeigt es die Treffer selbst.",
+  },
+  {
+    group: "Kalender",
     say: ["speichern", "Termin speichern", "abbrechen", "Abbruch", "verwerfen", "Termin verwerfen"],
     what: "Solange der neue Termin offen ist (15 Minuten), ohne Schlüsselwort: „speichern“ tippt auf Speichern in der Kalender-App, „abbrechen“, „Abbruch“ oder „verwerfen“ schließt ihn, ohne zu speichern. Braucht die Bedienungshilfe.",
   },
