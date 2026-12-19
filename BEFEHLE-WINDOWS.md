@@ -27,6 +27,10 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | System | „Rechner herunterfahren“, „Handy ausschalten“ | Öffnet nur den Herunterfahren-Dialog, du bestätigst selbst |
 | System | „Einstellungen öffnen“, „WLAN-Einstellungen“, „Bluetooth-Einstellungen“ | Öffnet die Windows-Einstellungen, WLAN oder Bluetooth |
 | System | „öffne Windows Update“, „Einstellungen Bildschirm“, „Soundeinstellungen“, „Datenschutz Einstellungen“ | Öffnet eine bestimmte Einstellungsseite: Windows Update, Anzeige, Sound, Apps, Netzwerk, Personalisierung, Konto, Datenschutz, Energie, Speicher, Standard-Apps, Datum und Uhrzeit, Sprache, Drucker, Maus, Tastatur, Benachrichtigungen, Taskleiste, Autostart, Wiederherstellung, VPN, Hotspot, Flugmodus, Nachtlicht, Systeminfo, Windows-Sicherheit |
+| Kalender | „öffne Kalender“ | Öffnet Thunderbird mit dem Kalender |
+| Kalender | „Suche im Kalender nach Zahnarzt“ | Öffnet den Kalender und zeigt die Treffer in der Blase (Titel, Tag, Uhrzeit, Ort; 30 Tage zurück bis 1 Jahr voraus, höchstens 10). Murmel liest die Thunderbird-Datenbank im Profil nur lesend, nichts verlässt den Rechner |
+| Kalender | „Öffne den Kalender und suche nach Zahnarzt und nenne mir die Ergebnisse“, „… und lies sie vor“ | Wie oben, liest zusätzlich bis zu 3 Treffer vor (auch bei Rückmeldung „Töne“) |
+| Kalender | „neuer Termin morgen um 15 Uhr für eine Stunde Zahnarzt“ (Formen wie auf dem Handy) | Öffnet in Thunderbird den Termin-Dialog (Strg+I), tippt den Titel und setzt Beginn und Ende über die Windows-Bedienungshilfen. Gespeichert wird erst mit „Termin speichern“; „Termin verwerfen“ schließt den Dialog ohne Speichern. Ob alle Felder gesetzt wurden, sagt die Meldung |
 | Musik | „spiele Musik“, „Pause“, „nächstes Lied“, „vorheriges Lied“ | Medientasten (Wiedergabe und Pause sind bei Windows dieselbe Taste) |
 | Lautstärke | „lauter“, „leiser“ | Eine Stufe |
 | Timer | „Timer auf fünf Minuten“, „Timer 30 Sekunden“, „Timer eine Stunde“ | Stellt einen Timer (läuft in Murmel) |

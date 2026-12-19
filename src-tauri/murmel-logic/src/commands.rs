@@ -146,10 +146,6 @@ pub fn supported_on_windows(command: &Command) -> bool {
     !matches!(
         command,
         Command::Torch(_)
-            | Command::CalendarOpen
-            | Command::CalendarEvent { .. }
-            | Command::CalendarSave
-            | Command::CalendarCancel
             | Command::Call(_)
             | Command::CallChoice(_)
     )

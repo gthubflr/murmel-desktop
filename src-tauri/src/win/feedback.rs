@@ -92,9 +92,11 @@ pub fn play_ring(app: &AppHandle, settings: &MurmelSettings, text: &str) {
 /// Zeigt die Blase und gibt je nach Einstellung Ton oder Stimme aus. `kind`: `ok`, `info`,
 /// `repeat`, `fail`.
 pub fn show(app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str) {
+    // „speak“: Ergebnisse, die der Nutzer ausdrücklich vorgelesen haben will (auch bei „Töne“).
+    let (kind, mode) = if kind == "speak" { ("info", FeedbackMode::Voice) } else { (kind, settings.feedback) };
     let color = bubble_kind(kind);
     bubble::show(app, color, text);
-    match settings.feedback {
+    match mode {
         FeedbackMode::Off => {}
         FeedbackMode::Tones => play_tone(app, color),
         FeedbackMode::Voice => speak(app, kind, text, settings),

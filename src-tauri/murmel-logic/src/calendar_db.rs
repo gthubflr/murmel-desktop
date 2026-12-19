@@ -42,7 +42,7 @@ fn civil(days: i64) -> (i64, u32, u32) {
 }
 
 /// (Jahr, Monat, Tag) -> Tage seit 1970-01-01.
-fn days_from(y: i64, m: u32, d: u32) -> i64 {
+pub fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
     let yoe = y.rem_euclid(400);
@@ -92,7 +92,7 @@ fn parse_ical_time(text: &str) -> Option<i64> {
         return None;
     }
     let num = |a: usize, b: usize| digits.get(a..b).and_then(|s| s.parse::<i64>().ok());
-    let days = days_from(num(0, 4)?, num(4, 6)? as u32, num(6, 8)? as u32);
+    let days = days_from_civil(num(0, 4)?, num(4, 6)? as u32, num(6, 8)? as u32);
     let secs = if digits.len() >= 14 { num(8, 10)? * 3600 + num(10, 12)? * 60 + num(12, 14)? } else { 0 };
     Some(days * DAY + secs)
 }
@@ -183,11 +183,11 @@ pub fn occurrences(event: &CalEvent, from: i64, to: i64, offset: &dyn Fn(i64) ->
             "MONTHLY" => {
                 let total = sy * 12 + (sm as i64 - 1) + n;
                 let (y, m) = (total.div_euclid(12), (total.rem_euclid(12) + 1) as u32);
-                if sd <= month_days(y, m) { push(days_from(y, m, sd), &mut found, &mut emitted) } else { true }
+                if sd <= month_days(y, m) { push(days_from_civil(y, m, sd), &mut found, &mut emitted) } else { true }
             }
             _ => {
                 let y = sy + n;
-                if sd <= month_days(y, sm) { push(days_from(y, sm, sd), &mut found, &mut emitted) } else { true }
+                if sd <= month_days(y, sm) { push(days_from_civil(y, sm, sd), &mut found, &mut emitted) } else { true }
             }
         };
         if !keep_going {
@@ -195,6 +195,35 @@ pub fn occurrences(event: &CalEvent, from: i64, to: i64, offset: &dyn Fn(i64) ->
         }
     }
     found
+}
+
+/// Beginn eines gesprochenen Termins in Ortszeit-Sekunden (wie auf Android: ohne Tag heute oder, wenn
+/// die Zeit vorbei ist, morgen; Wochentag = der nächste solche Tag; Datum = das nächste Mal).
+pub fn resolve_start(date: crate::calendar::DateSpec, hour: u8, minute: u8, now_local: i64) -> i64 {
+    use crate::calendar::DateSpec;
+    let today = now_local.div_euclid(DAY);
+    let time = hour as i64 * 3600 + minute as i64 * 60;
+    let at = |day: i64| day * DAY + time;
+    let day = match date {
+        DateSpec::None => today + i64::from(at(today) < now_local),
+        DateSpec::Today => today,
+        DateSpec::Tomorrow => today + 1,
+        DateSpec::DayAfterTomorrow => today + 2,
+        DateSpec::Weekday(wanted) => {
+            let current = (weekday(today) + 1) % 7 + 1; // 1 = Sonntag … 7 = Samstag
+            let mut diff = (wanted as i64 - current as i64 + 7) % 7;
+            if diff == 0 && at(today) < now_local {
+                diff = 7;
+            }
+            today + diff
+        }
+        DateSpec::Date { day, month } => {
+            let (year, _, _) = civil(today);
+            let this_year = days_from_civil(year, month as u32, day as u32);
+            if at(this_year) < now_local { days_from_civil(year + 1, month as u32, day as u32) } else { this_year }
+        }
+    };
+    at(day)
 }
 
 fn fold(text: &str) -> String {
@@ -275,7 +304,7 @@ mod tests {
         0
     }
     fn at(y: i64, m: u32, d: u32, h: i64) -> i64 {
-        days_from(y, m, d) * DAY + h * 3600
+        days_from_civil(y, m, d) * DAY + h * 3600
     }
     fn ev(title: &str, start: i64, rule: Option<&str>) -> CalEvent {
         CalEvent {
@@ -291,9 +320,9 @@ mod tests {
 
     #[test]
     fn civil_dates_roundtrip() {
-        assert_eq!(days_from(1970, 1, 1), 0);
-        assert_eq!(civil(days_from(2026, 12, 19)), (2026, 12, 19));
-        assert_eq!(weekday(days_from(2026, 12, 19)), 5); // Samstag
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(civil(days_from_civil(2026, 12, 19)), (2026, 12, 19));
+        assert_eq!(weekday(days_from_civil(2026, 12, 19)), 5); // Samstag
     }
 
     #[test]
@@ -330,6 +359,20 @@ mod tests {
         let e = ev("Chor", at(2027, 3, 22, 17), Some("FREQ=WEEKLY"));
         let all = occurrences(&e, at(2027, 3, 22, 0), at(2027, 4, 6, 0), &offset);
         assert_eq!(all, vec![at(2027, 3, 22, 17), at(2027, 3, 29, 16), at(2027, 4, 5, 16)]);
+    }
+
+    #[test]
+    fn start_of_a_spoken_appointment() {
+        use crate::calendar::DateSpec;
+        let now = at(2026, 12, 19, 12); // Samstag 12 Uhr
+        assert_eq!(resolve_start(DateSpec::None, 15, 0, now), at(2026, 12, 19, 15));
+        assert_eq!(resolve_start(DateSpec::None, 9, 0, now), at(2026, 12, 20, 9));
+        assert_eq!(resolve_start(DateSpec::Tomorrow, 8, 30, now), at(2026, 12, 20, 8) + 1800);
+        assert_eq!(resolve_start(DateSpec::DayAfterTomorrow, 8, 0, now), at(2026, 12, 21, 8));
+        assert_eq!(resolve_start(DateSpec::Weekday(2), 10, 0, now), at(2026, 12, 21, 10)); // Montag
+        assert_eq!(resolve_start(DateSpec::Weekday(7), 9, 0, now), at(2026, 12, 26, 9)); // Samstag, Zeit vorbei
+        assert_eq!(resolve_start(DateSpec::Date { day: 3, month: 1 }, 9, 0, now), at(2027, 1, 3, 9));
+        assert_eq!(resolve_start(DateSpec::Date { day: 24, month: 12 }, 9, 0, now), at(2026, 12, 24, 9));
     }
 
     #[test]

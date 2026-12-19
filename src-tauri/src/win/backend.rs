@@ -1,6 +1,6 @@
 //! Befehlsausführung unter Windows 11.
 
-use super::{fenster, feedback, keys, launch};
+use super::{fenster, feedback, keys, launch, thunderbird};
 use crate::timers;
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
@@ -358,6 +358,25 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
                     launch::open(program, Some(url))?;
                 }
             }
+            done(command.describe(None))
+        }
+        Command::CalendarOpen => {
+            thunderbird::open_calendar()?;
+            done(command.describe(None))
+        }
+        Command::CalendarSearch { query, read_aloud, .. } => thunderbird::search(query, *read_aloud),
+        Command::CalendarEvent { title, date, hour, minute, duration_min, .. } => {
+            let now = chrono::Local::now();
+            let now_local = now.timestamp() + i64::from(now.offset().local_minus_utc());
+            let start = murmel_logic::calendar_db::resolve_start(*date, *hour, *minute, now_local);
+            thunderbird::new_event(title, start, *duration_min)
+        }
+        Command::CalendarSave => {
+            thunderbird::save_event()?;
+            done(command.describe(None))
+        }
+        Command::CalendarCancel => {
+            thunderbird::cancel_event()?;
             done(command.describe(None))
         }
         _ => Err("Noch nicht umgesetzt".to_string()),

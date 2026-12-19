@@ -3,6 +3,8 @@
 mod backup;
 mod calendar;
 pub mod calendar_db;
+#[cfg(feature = "sqlite")]
+pub mod thunderbird_db;
 mod commands;
 mod feedback;
 mod kasa;

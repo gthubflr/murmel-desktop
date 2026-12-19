@@ -11,6 +11,10 @@ sha2 = "0.10"
 aes-gcm = "0.10"
 pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
 getrandom = "0.2"
+rusqlite = { version = "0.37", features = ["bundled"], optional = true }
+
+[features]
+sqlite = ["dep:rusqlite"]
 
 [profile.test]
 opt-level = 3
