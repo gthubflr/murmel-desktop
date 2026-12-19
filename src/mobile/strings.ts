@@ -173,7 +173,7 @@ export const S = {
     "Für „Rufe Anna an“. Kontakte werden nur auf dem Handy gelesen, nie gesendet.",
   permCalendar: "Kalender lesen",
   permCalendarHint:
-    "Zum Vorlesen der Treffer bei „Suche im Kalender“. Termine werden nur auf dem Handy gelesen, nie gesendet.",
+    "Zum Vorlesen der Treffer bei „Suche im Kalender“ und für „Welche Termine habe ich morgen“. Termine werden nur auf dem Handy gelesen, nie gesendet.",
   permNotifications: "Benachrichtigungen",
   permNotificationsHint: "Zeigt an, dass Murmel im Hintergrund bereit ist.",
   permOverlay: "Über anderen Apps anzeigen",

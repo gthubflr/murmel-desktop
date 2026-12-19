@@ -20,6 +20,9 @@ pub struct AndroidStatus {
     /// Kontakte lesen und anrufen erlaubt
     #[serde(default)]
     pub calls: bool,
+    /// Kalender lesen erlaubt
+    #[serde(default)]
+    pub calendar: bool,
     /// Der schwebende Knopf (Vordergrunddienst) läuft
     pub running: bool,
     /// Ergebnis des letzten Einfügeversuchs, als Text (leer, wenn noch keiner lief)
