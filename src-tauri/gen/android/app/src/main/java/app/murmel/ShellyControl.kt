@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import java.net.Inet4Address
+import java.net.NetworkInterface
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -11,6 +12,7 @@ import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
@@ -21,6 +23,20 @@ import java.util.concurrent.TimeUnit
  */
 object ShellyControl {
   private val ips = ConcurrentHashMap<String, String>()
+
+  /** Eingestelltes Suchnetz als `a.b.c.d/länge` (von Rust geprüft), leer = nur die Netze des Geräts. */
+  @Volatile
+  var searchNet: String = ""
+
+  /** Zusatz für Rechnernamen (`<Kennung>.<Zusatz>`), leer = `local`. */
+  @Volatile
+  var hostSuffix: String = "local"
+
+  /** Rechnername zu einer Kennung: erst mit dem eingestellten Zusatz, dann mit `local`. */
+  private fun hostNames(id: String): List<String> {
+    val suffix = hostSuffix.trim().trim('.').ifEmpty { "local" }
+    return listOf("$id.$suffix", "$id.local").distinct()
+  }
 
   /** Schaltet alle `devices` (Kennung, Passwort) parallel. Liefert die nicht erreichten Kennungen. */
   fun set(context: Context, devices: List<Pair<String, String>>, on: Boolean): List<String> {
@@ -93,9 +109,100 @@ object ShellyControl {
     callbacks.forEach { runCatching { nsd.unregisterServiceInfoCallback(it) } }
     // Zweiter Weg für alles, was mDNS nicht geliefert hat: der Hostname im Netz.
     for (id in remaining.toList()) {
-      val address = runCatching { InetAddress.getByName("$id.local") }.getOrNull()
-      address?.hostAddress?.let { ips[id] = it }
+      val address = hostNames(id).firstNotNullOfOrNull { name ->
+        runCatching { InetAddress.getByName(name) }.getOrNull()
+      }
+      address?.hostAddress?.let { ips[id] = it; remaining.remove(id) }
     }
+    // Dritter Weg: jede Adresse der Suchnetze einzeln fragen. mDNS und Namen gehen nicht über
+    // Netzgrenzen und nicht durch ein VPN, eine direkte Verbindung schon.
+    if (remaining.isNotEmpty()) sweep()
+  }
+
+  // ---- Einzelabfrage aller Adressen ----
+
+  /** Die Netze, die abgesucht werden: das eingestellte Suchnetz und das /24-Netz je Schnittstelle. */
+  fun searchNetworks(): List<String> {
+    val nets = LinkedHashSet<String>()
+    if (searchNet.isNotBlank()) nets.add(searchNet.trim())
+    runCatching {
+      for (iface in NetworkInterface.getNetworkInterfaces()) {
+        if (!iface.isUp || iface.isLoopback) continue
+        for (address in iface.interfaceAddresses) {
+          val ip = address.address as? Inet4Address ?: continue
+          if (!ip.isSiteLocalAddress) continue
+          val b = ip.address
+          nets.add("${b[0].toInt() and 255}.${b[1].toInt() and 255}.${b[2].toInt() and 255}.0/24")
+        }
+      }
+    }
+    return nets.take(4)
+  }
+
+  /** Alle Geräteadressen eines Netzes `a.b.c.d/länge` (ohne Netz- und Broadcast-Adresse, höchstens /22). */
+  private fun hostsOf(net: String): List<String> {
+    val (addr, len) = net.split("/").let { it[0] to (it.getOrNull(1)?.toIntOrNull() ?: 24) }
+    val parts = addr.split(".").mapNotNull { it.toIntOrNull() }
+    if (parts.size != 4) return emptyList()
+    val prefix = len.coerceIn(22, 30)
+    val ip = (parts[0].toLong() shl 24) or (parts[1].toLong() shl 16) or (parts[2].toLong() shl 8) or parts[3].toLong()
+    val mask = (0xFFFFFFFFL shl (32 - prefix)) and 0xFFFFFFFFL
+    val base = ip and mask
+    val last = base or (mask.inv() and 0xFFFFFFFFL)
+    return ((base + 1) until last).map { "${(it shr 24) and 255}.${(it shr 16) and 255}.${(it shr 8) and 255}.${it and 255}" }
+  }
+
+  /** Fragt `GET /shelly` an einer Adresse und liefert die Kennung, falls dort ein Shelly antwortet. */
+  private fun probe(ip: String): String? = runCatching {
+    Socket().use { socket ->
+      socket.connect(InetSocketAddress(ip, 80), 500)
+      socket.soTimeout = 900
+      socket.getOutputStream().write("GET /shelly HTTP/1.1\r\nHost: $ip\r\nConnection: close\r\n\r\n".toByteArray())
+      val raw = socket.getInputStream().readBytes().take(16384).toByteArray().toString(Charsets.ISO_8859_1)
+      Regex("\"id\"\\s*:\\s*\"([^\"]+)\"").find(raw)?.groupValues?.get(1)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+    }
+  }.getOrNull()
+
+  /** Sucht alle Shellys in den Suchnetzen und merkt sich ihre Adressen. Liefert Kennung -> IP. */
+  private fun sweep(): Map<String, String> {
+    val hosts = searchNetworks().flatMap { hostsOf(it) }
+    val found = ConcurrentHashMap<String, String>()
+    val pool = Executors.newFixedThreadPool(48)
+    try {
+      hosts.map { ip -> pool.submit { probe(ip)?.let { id -> found[id] = ip } } }.forEach { runCatching { it.get() } }
+    } finally {
+      pool.shutdownNow()
+    }
+    found.forEach { (id, ip) -> ips[id] = ip }
+    return found
+  }
+
+  /** Prüfbericht für den Knopf „Geräte suchen und prüfen“ (Kennung, Name je Gerät). */
+  fun check(devices: List<Pair<String, String>>): List<String> {
+    val lines = mutableListOf<String>()
+    if (devices.isEmpty()) return lines
+    val nets = searchNetworks()
+    lines.add("Shelly: Einzelabfrage in ${if (nets.isEmpty()) "keinem Netz" else nets.joinToString(", ")}")
+    val started = System.currentTimeMillis()
+    val found = sweep()
+    lines.add("Shelly: Suche in ${System.currentTimeMillis() - started} ms, ${found.size} Gerät(e) gefunden")
+    for ((id, name) in devices) {
+      val key = id.lowercase()
+      val ip = found[key]
+      if (ip == null) {
+        lines.add("$name: nicht gefunden (Einzelabfrage ohne Antwort)")
+        continue
+      }
+      val t = System.currentTimeMillis()
+      val status = runCatching { get(ip, "/shelly", null).first }
+      lines.add(
+        status.fold(
+          { "$name: erreichbar unter $ip (Antwort $it, ${System.currentTimeMillis() - t} ms)" },
+          { "$name: $ip nicht erreichbar: ${it.message}" }
+        )
+      )
+    }
+    return lines
   }
 
   // ---- Schalten ----

@@ -107,6 +107,16 @@ export const S = {
   kasaAuth: "Autorisierungswort (nötig)",
   kasaAuthHint:
     "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. „Alle Lichter aus“ lässt Steckdosen ohne das Wort aus.",
+  searchNetTitle: "Suche im Netz",
+  searchNet: "Suchnetz (leer = automatisch)",
+  searchNetHint:
+    "Murmel sucht Lichter und Steckdosen in den Netzen des Handys. Trage hier ein Netz wie 192.168.1.0/24 ein, wenn du sie dort suchen lassen willst (z. B. bei VPN oder in einem anderen WLAN). Im Zweifel genügt „192.168.1“.",
+  hostSuffix: "Namenszusatz der Lichter (Standard: local)",
+  hostSuffixHint:
+    "Murmel sucht Lichter (Shelly) auch über den Namen <Kennung>.local. Heißen sie bei dir <Kennung>.lan, trage hier „lan“ ein. Steckdosen (Kasa) werden weiter über die MAC-Adresse gefunden.",
+  checkDevices: "Geräte suchen und prüfen",
+  checkRunning: "Suche läuft …",
+  checkNothing: "Keine Lichter und Steckdosen eingetragen.",
   kasaNote:
     "Funktioniert nur im Heim-WLAN und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
   versionLabel: "Version",

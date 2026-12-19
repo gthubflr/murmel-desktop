@@ -159,6 +159,19 @@ class ConfigArgs {
   var calendarApp: String = ""
   var phoneApp: String = ""
   var calendarShift: Boolean = false
+  var searchNet: String = ""
+  var hostSuffix: String = "local"
+}
+
+@InvokeArg
+class ShellyNameArgs {
+  var id: String = ""
+  var name: String = ""
+}
+
+@InvokeArg
+class ShellyCheckArgs {
+  var devices: Array<ShellyNameArgs> = arrayOf()
 }
 
 @InvokeArg
@@ -302,7 +315,23 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     ContactActions.calendarPackage = args.calendarApp
     ContactActions.phonePackage = args.phoneApp
     ContactActions.calendarShift = args.calendarShift
+    ShellyControl.searchNet = args.searchNet
+    ShellyControl.hostSuffix = args.hostSuffix
     invoke.resolve()
+  }
+
+  @Command
+  fun shellyCheck(invoke: Invoke) {
+    val args = invoke.parseArgs(ShellyCheckArgs::class.java)
+    val devices = args.devices.map { it.id to it.name }
+    Thread {
+      val lines = ShellyControl.check(devices)
+      val out = JSObject()
+      val array = JSArray()
+      lines.forEach { array.put(it) }
+      out.put("lines", array)
+      invoke.resolve(out)
+    }.start()
   }
 
   @Command

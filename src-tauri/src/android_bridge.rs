@@ -270,21 +270,39 @@ pub fn take_command_flag(app: &AppHandle) -> bool {
 }
 
 /// Sagt dem Knopf, ob ein langer Druck als Befehl gilt.
-pub fn configure(app: &AppHandle, longpress: bool, clock_app: &str, calendar_app: &str, phone_app: &str, calendar_shift: bool) {
+pub fn configure(app: &AppHandle, longpress: bool, clock_app: &str, calendar_app: &str, phone_app: &str, calendar_shift: bool, search_net: &str, host_suffix: &str) {
     let app = app.clone();
     let clock_app = clock_app.to_string();
     let calendar_app = calendar_app.to_string();
     let phone_app = phone_app.to_string();
+    let search_net = search_net.to_string();
+    let host_suffix = host_suffix.to_string();
     std::thread::spawn(move || {
         let _ignored: Result<serde_json::Value, String> = call(
             &app,
             "configure",
             serde_json::json!({
                 "longpress": longpress, "clockApp": clock_app,
-                "calendarApp": calendar_app, "phoneApp": phone_app, "calendarShift": calendar_shift
+                "calendarApp": calendar_app, "phoneApp": phone_app, "calendarShift": calendar_shift,
+                "searchNet": search_net, "hostSuffix": host_suffix
             }),
         );
     });
+}
+
+/// Prüfbericht der Shellys (Kennung, Name je Gerät) vom Kotlin-Teil. Blockiert bis zum Ergebnis.
+pub fn shelly_check(app: &AppHandle, devices: &[(String, String)]) -> Result<Vec<String>, String> {
+    #[derive(Deserialize)]
+    struct Response {
+        #[serde(default)]
+        lines: Vec<String>,
+    }
+    let list: Vec<serde_json::Value> = devices
+        .iter()
+        .map(|(id, name)| serde_json::json!({ "id": id, "name": name }))
+        .collect();
+    let response: Response = call(app, "shellyCheck", serde_json::json!({ "devices": list }))?;
+    Ok(response.lines)
 }
 
 /// Schaltet den Medienton stumm oder wieder ein (Android). Blockiert bis zur Antwort.

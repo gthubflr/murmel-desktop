@@ -1,6 +1,7 @@
 mod actions;
 mod android_bridge;
 mod android_selftest;
+mod device_check;
 mod kasa;
 mod lights;
 mod schedule_api;
@@ -825,6 +826,7 @@ pub fn run(cli_args: CliArgs) {
             android_bridge::android_request,
             android_bridge::android_overlay,
             android_bridge::android_feedback_test,
+            device_check::check_devices,
             voice_commands::feedback_test,
             android_bridge::android_clock_apps,
             android_bridge::android_intent_apps,

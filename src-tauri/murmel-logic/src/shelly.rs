@@ -61,9 +61,33 @@ fn sha256_hex(text: &str) -> String {
     Sha256::digest(text.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// Liest die Gerätekennung aus der Antwort von `GET /shelly` (Gen2 und neuer), klein geschrieben.
+/// Die HTTP-Antwort darf mit Kopfzeilen kommen: es zählt der JSON-Teil.
+pub fn info_id(response: &str) -> Option<String> {
+    let start = response.find('{')?;
+    let value: serde_json::Value = serde_json::from_str(response[start..].trim()).ok()?;
+    let id = value.get("id")?.as_str()?.trim();
+    if id.is_empty() { None } else { Some(id.to_lowercase()) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn kennung_aus_der_shelly_antwort() {
+        assert_eq!(
+            info_id("{\"id\":\"shellyplus1-A8032ABE1234\",\"mac\":\"A8032ABE1234\",\"gen\":2}"),
+            Some("shellyplus1-a8032abe1234".to_string())
+        );
+        assert_eq!(
+            info_id("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\":\"shelly1pmg3-ABC\"}"),
+            Some("shelly1pmg3-abc".to_string())
+        );
+        assert_eq!(info_id("{\"name\":\"x\"}"), None);
+        assert_eq!(info_id("<html></html>"), None);
+        assert_eq!(info_id("{\"id\":\"\"}"), None);
+    }
 
     const CHALLENGE: &str = "WWW-Authenticate: Digest qop=\"auth\", realm=\"shellyplus1-aabbccddeeff\", nonce=\"1234567890\", algorithm=SHA-256";
 

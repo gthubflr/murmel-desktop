@@ -400,6 +400,8 @@ interface MurmelSettings {
   calendar_app: string;
   calendar_shift: boolean;
   mute_listening: boolean;
+  search_net: string;
+  host_suffix: string;
   phone_app: string;
   shellys: ShellyDevice[];
   kasas: KasaDevice[];
@@ -428,6 +430,19 @@ function SettingsTab() {
 
   // Suche: blendet alle Karten aus, in deren Text der Suchbegriff nicht vorkommt.
   const [filter, setFilter] = useState("");
+  const [report, setReport] = useState<string[] | null>(null);
+  const [checking, setChecking] = useState(false);
+  const checkDevices = async () => {
+    setChecking(true);
+    setReport(null);
+    try {
+      setReport(await invoke<string[]>("check_devices"));
+    } catch (e) {
+      setReport([String(e)]);
+    } finally {
+      setChecking(false);
+    }
+  };
   const listRef = useRef<HTMLDivElement>(null);
   const [noMatch, setNoMatch] = useState(false);
   useEffect(() => {
@@ -903,6 +918,43 @@ function SettingsTab() {
           />
           <p className="m-note">{S.kasaAuthHint}</p>
           <p className="m-note">{S.kasaNote}</p>
+        </div>
+      )}
+
+      {settings.commands_enabled && (
+        <div className="m-card">
+          <h3>{S.searchNetTitle}</h3>
+          <input
+            className="m-search"
+            type="text"
+            placeholder={S.searchNet}
+            aria-label={S.searchNet}
+            inputMode="decimal"
+            autoCapitalize="none"
+            value={settings.search_net}
+            onChange={(e) => setSettings({ ...settings, search_net: e.target.value })}
+            onBlur={() => void save(settings)}
+          />
+          <p className="m-note">{S.searchNetHint}</p>
+          <input
+            className="m-search"
+            type="text"
+            placeholder={S.hostSuffix}
+            aria-label={S.hostSuffix}
+            autoCapitalize="none"
+            value={settings.host_suffix}
+            onChange={(e) => setSettings({ ...settings, host_suffix: e.target.value })}
+            onBlur={() => void save(settings)}
+          />
+          <p className="m-note">{S.hostSuffixHint}</p>
+          <button className="m-btn" disabled={checking} onClick={() => void checkDevices()}>
+            {checking ? S.checkRunning : S.checkDevices}
+          </button>
+          {report && (
+            <pre className="m-note" style={{ whiteSpace: "pre-wrap" }}>
+              {report.join("\n")}
+            </pre>
+          )}
         </div>
       )}
 

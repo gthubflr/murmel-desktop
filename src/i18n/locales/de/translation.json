@@ -987,7 +987,13 @@
         "add": "Steckdose hinzufügen",
         "note": "Funktioniert nur im Heimnetz und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
         "auth": "Autorisierungswort (nötig)",
-        "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose."
+        "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Stufe 7 Freigabe, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose.",
+        "searchNet": "Suchnetz (leer = automatisch)",
+        "searchNetHint": "Murmel sucht Lichter und Steckdosen in den Netzen dieses Rechners. Trage hier ein Netz wie 192.168.1.0/24 ein, wenn sie dort gesucht werden sollen (z. B. bei VPN oder in einem anderen WLAN). „192.168.1“ genügt.",
+        "check": "Geräte suchen und prüfen",
+        "checking": "Suche läuft …",
+        "hostSuffix": "Namenszusatz der Lichter (Standard: local)",
+        "hostSuffixHint": "Murmel sucht Lichter (Shelly) auch über den Namen <Kennung>.local. Heißen sie bei dir <Kennung>.lan, trage hier „lan“ ein. Steckdosen (Kasa) werden weiter über die MAC-Adresse gefunden."
       }
     },
     "backup": {

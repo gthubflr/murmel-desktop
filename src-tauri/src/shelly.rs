@@ -4,10 +4,10 @@
 //! Anmeldung) liegen in `murmel-logic`.
 
 use crate::murmel_settings::MurmelSettings;
-use murmel_logic::{digest_header, parse_status, switch_path};
+use murmel_logic::{digest_header, parse_status, qualify_host, search_net_hosts, shelly_info_id, switch_path};
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::net::{IpAddr, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, Ipv4Addr, TcpStream, ToSocketAddrs};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -42,13 +42,23 @@ fn forget(id: &str) {
     }
 }
 
-/// IPv4-Adresse zu `<kennung>.local` über den Namensdienst von Windows.
+/// IPv4-Adresse zu `<kennung>.<Zusatz>` über den Namensdienst von Windows. Der Zusatz kommt aus
+/// den Einstellungen (Standard `local`, bei manchen Routern `lan`). Ist er nicht `local`, wird
+/// danach noch `local` versucht.
 fn resolve_by_name(id: &str) -> Option<String> {
-    (format!("{id}.local"), 80u16)
-        .to_socket_addrs()
-        .ok()?
-        .find(|a| a.is_ipv4())
-        .map(|a| a.ip().to_string())
+    let suffix = crate::murmel_settings::current().host_suffix;
+    let mut names = vec![qualify_host(id, &suffix)];
+    let local = qualify_host(id, "local");
+    if !names.contains(&local) {
+        names.push(local);
+    }
+    names.into_iter().find_map(|name| {
+        (name, 80u16)
+            .to_socket_addrs()
+            .ok()?
+            .find(|a| a.is_ipv4())
+            .map(|a| a.ip().to_string())
+    })
 }
 
 /// Sucht `id` per mDNS (`_http._tcp`), falls der Namensdienst es nicht auflöst.
@@ -81,6 +91,49 @@ fn resolve_by_mdns(id: &str) -> Option<String> {
     found
 }
 
+/// Fragt eine Adresse nach `GET /shelly` und liefert die Gerätekennung, falls dort ein Shelly antwortet.
+fn probe(ip: Ipv4Addr) -> Option<String> {
+    let address = std::net::SocketAddr::from((ip, 80));
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_millis(500)).ok()?;
+    stream.set_read_timeout(Some(Duration::from_millis(900))).ok()?;
+    stream
+        .write_all(format!("GET /shelly HTTP/1.1\r\nHost: {ip}\r\nConnection: close\r\n\r\n").as_bytes())
+        .ok()?;
+    let mut raw = Vec::new();
+    stream.take(16_384).read_to_end(&mut raw).ok()?;
+    shelly_info_id(&String::from_utf8_lossy(&raw))
+}
+
+/// Fragt alle Adressen der Suchnetze einzeln ab (mDNS und Namen gehen nicht über Netzgrenzen und
+/// nicht durch ein VPN). Liefert Kennung -> IP aller gefundenen Shellys und merkt sie sich.
+fn sweep() -> HashMap<String, String> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let mut hosts: Vec<Ipv4Addr> = Vec::new();
+    for (network, prefix) in crate::kasa::search_networks() {
+        hosts.extend(search_net_hosts(network, prefix));
+    }
+    let next = AtomicUsize::new(0);
+    let found: Mutex<HashMap<String, String>> = Mutex::new(HashMap::new());
+    std::thread::scope(|scope| {
+        for _ in 0..48 {
+            scope.spawn(|| loop {
+                let index = next.fetch_add(1, Ordering::Relaxed);
+                let Some(&ip) = hosts.get(index) else { break };
+                if let Some(id) = probe(ip) {
+                    if let Ok(mut map) = found.lock() {
+                        map.insert(id, ip.to_string());
+                    }
+                }
+            });
+        }
+    });
+    let found = found.into_inner().unwrap_or_default();
+    for (id, ip) in &found {
+        remember(id, ip);
+    }
+    found
+}
+
 fn resolve(id: &str) -> Option<(String, u16)> {
     if let Some(over) = host_override() {
         return Some(over);
@@ -88,7 +141,9 @@ fn resolve(id: &str) -> Option<(String, u16)> {
     if let Some(ip) = cached(id) {
         return Some((ip, 80));
     }
-    let ip = resolve_by_name(id).or_else(|| resolve_by_mdns(id))?;
+    let ip = resolve_by_name(id)
+        .or_else(|| sweep().get(&id.to_lowercase()).cloned())
+        .or_else(|| resolve_by_mdns(id))?;
     remember(id, &ip);
     Some((ip, 80))
 }
@@ -170,4 +225,38 @@ pub fn switch(devices: &[(String, String)], on: bool) -> Vec<String> {
 /// Befehl „Licht an/aus“ (Shelly-Lichter und Kasa-Steckdosen).
 pub fn run_light(settings: &MurmelSettings, target: &str, on: bool, authorized: bool) -> Result<String, String> {
     crate::lights::run(settings, target, on, authorized, &|devices, on| Ok(switch(devices, on)))
+}
+
+/// Prüfbericht für den Knopf „Geräte suchen und prüfen“ (Kennung, Name je Gerät).
+pub fn check(devices: &[(String, String)]) -> Vec<String> {
+    let mut lines = Vec::new();
+    if devices.is_empty() {
+        return lines;
+    }
+    let nets = crate::kasa::search_networks();
+    let list: Vec<String> = nets.iter().map(|(n, p)| format!("{n}/{p}")).collect();
+    lines.push(format!("Shelly: Einzelabfrage in {}", if list.is_empty() { "keinem Netz".into() } else { list.join(", ") }));
+    let started = Instant::now();
+    let found = sweep();
+    lines.push(format!("Shelly: Suche in {} ms, {} Gerät(e) gefunden", started.elapsed().as_millis(), found.len()));
+    for (id, name) in devices {
+        let key = id.to_lowercase();
+        let by_name = resolve_by_name(&key);
+        let ip = found.get(&key).cloned().or_else(|| by_name.clone());
+        match ip {
+            None => lines.push(format!("{name}: nicht gefunden (weder Einzelabfrage noch Rechnername)")),
+            Some(ip) => {
+                let how = if found.contains_key(&key) { "Einzelabfrage" } else { "Rechnername" };
+                let started = Instant::now();
+                match http_get(&ip, 80, "/shelly", None) {
+                    Ok((status, _)) => lines.push(format!(
+                        "{name}: erreichbar unter {ip} ({how}, Antwort {status}, {} ms)",
+                        started.elapsed().as_millis()
+                    )),
+                    Err(e) => lines.push(format!("{name}: {ip} ({how}) nicht erreichbar: {e}")),
+                }
+            }
+        }
+    }
+    lines
 }

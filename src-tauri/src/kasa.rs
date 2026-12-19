@@ -5,7 +5,7 @@
 
 use crate::murmel_settings::KasaDevice;
 use murmel_logic::{
-    kasa_decrypt, kasa_parse_sysinfo, kasa_relay_ok, kasa_relay_request, kasa_tcp_body_len,
+    kasa_decrypt, kasa_directed_broadcast, parse_search_net, search_net_hosts, kasa_is_search_address, kasa_parse_sysinfo, kasa_relay_ok, kasa_relay_request, kasa_tcp_body_len,
     kasa_tcp_frame, kasa_udp_frame, normalize_mac, KASA_PORT, KASA_SYSINFO_REQUEST,
 };
 use std::collections::HashMap;
@@ -51,38 +51,102 @@ fn forget(mac: &str) {
     }
 }
 
-/// Die eigene IPv4-Adresse im Heimnetz (ohne etwas zu senden).
-fn local_ipv4() -> Option<Ipv4Addr> {
-    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
-    socket.connect("8.8.8.8:80").ok()?;
-    match socket.local_addr().ok()?.ip() {
-        std::net::IpAddr::V4(ip) if !ip.is_loopback() => Some(ip),
-        _ => None,
-    }
+/// Ein Netz, in dem das Gerät selbst eine Adresse hat: eigene IP und Broadcast-Adresse.
+#[derive(Clone, Copy, Debug)]
+struct LocalNet {
+    ip: Ipv4Addr,
+    broadcast: Ipv4Addr,
 }
 
-fn search_targets() -> Vec<SocketAddr> {
-    if let Some((host, port)) = host_override() {
-        return (host.as_str(), port).to_socket_addrs().map(|a| a.collect()).unwrap_or_default();
+/// Die Netze des Geräts, gelesen von den Netzwerkschnittstellen (WLAN, LAN, auch VPN). Es wird
+/// nichts gesendet und kein Server im Internet gefragt: die Suche braucht keine Route ins Internet
+/// und hängt nicht von der Standardroute ab (die bei einem VPN die falsche Adresse liefert).
+fn local_nets() -> Vec<LocalNet> {
+    let Ok(interfaces) = if_addrs::get_if_addrs() else {
+        return Vec::new();
+    };
+    let mut nets = Vec::new();
+    for interface in interfaces {
+        if let if_addrs::IfAddr::V4(v4) = interface.addr {
+            if kasa_is_search_address(v4.ip) {
+                nets.push(LocalNet { ip: v4.ip, broadcast: kasa_directed_broadcast(v4.ip, v4.netmask) });
+            }
+        }
     }
-    let mut targets = vec![SocketAddr::from((Ipv4Addr::BROADCAST, KASA_PORT))];
-    if let Some(ip) = local_ipv4() {
-        let [a, b, c, _] = ip.octets();
-        targets.push(SocketAddr::from((Ipv4Addr::new(a, b, c, 255), KASA_PORT)));
+    nets
+}
+
+/// Ziele der Suche für ein Netz: der Broadcast des Netzes und der allgemeine Broadcast.
+fn search_targets(net: &LocalNet) -> Vec<SocketAddr> {
+    vec![
+        SocketAddr::from((net.broadcast, KASA_PORT)),
+        SocketAddr::from((Ipv4Addr::BROADCAST, KASA_PORT)),
+    ]
+}
+
+/// Das eingestellte Suchnetz (Netzadresse, Maskenlänge), falls eines gesetzt und lesbar ist.
+pub fn configured_net() -> Option<(Ipv4Addr, u8)> {
+    parse_search_net(&crate::murmel_settings::current().search_net)
+}
+
+/// Netze für die Einzelabfrage-Suche (Shelly): das eingestellte Suchnetz und je Schnittstelle das
+/// /24-Netz um die eigene Adresse. Ohne doppelte, höchstens vier.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn search_networks() -> Vec<(Ipv4Addr, u8)> {
+    let mut nets: Vec<(Ipv4Addr, u8)> = Vec::new();
+    if let Some(net) = configured_net() {
+        nets.push(net);
     }
-    targets
+    for net in local_nets() {
+        let [a, b, c, _] = net.ip.octets();
+        let own = (Ipv4Addr::new(a, b, c, 0), 24);
+        if !nets.contains(&own) {
+            nets.push(own);
+        }
+    }
+    nets.truncate(4);
+    nets
 }
 
 /// Sucht Kasa-Geräte im Heimnetz: schickt die verschlüsselte Geräteabfrage an alle und liest die
-/// Antworten. Liefert MAC-Adresse (12 Hex-Ziffern) -> IP.
+/// Antworten. Von jeder Netzwerkschnittstelle aus (ein Socket je Netz, an dessen Adresse gebunden),
+/// damit die Abfrage ins WLAN geht und nicht nur über die Standardroute. Liefert MAC-Adresse
+/// (12 Hex-Ziffern) -> IP.
 pub fn discover() -> HashMap<String, String> {
     let mut found = HashMap::new();
-    let Ok(socket) = UdpSocket::bind("0.0.0.0:0") else {
-        return found;
-    };
-    let _ = socket.set_broadcast(true);
-    let _ = socket.set_read_timeout(Some(Duration::from_millis(250)));
-    let targets = search_targets();
+    // Je Netz ein Socket mit seinen Zielen. Ohne erkannte Netze: ein Socket, nur allgemeiner Broadcast.
+    let mut sockets: Vec<(UdpSocket, Vec<SocketAddr>)> = Vec::new();
+    if let Some((host, port)) = host_override() {
+        if let Ok(socket) = UdpSocket::bind("0.0.0.0:0") {
+            let targets = (host.as_str(), port).to_socket_addrs().map(|a| a.collect()).unwrap_or_default();
+            sockets.push((socket, targets));
+        }
+    } else {
+        for net in local_nets() {
+            if let Ok(socket) = UdpSocket::bind((net.ip, 0)) {
+                sockets.push((socket, search_targets(&net)));
+            }
+        }
+        // Eingestelltes Suchnetz: Broadcast und jede Adresse einzeln ansprechen (manche Router
+        // reichen Broadcasts nicht zwischen den WLANs weiter, Einzelabfragen schon).
+        if let Some((network, prefix)) = configured_net() {
+            if let Ok(socket) = UdpSocket::bind("0.0.0.0:0") {
+                let broadcast = kasa_directed_broadcast(network, std::net::Ipv4Addr::from(u32::MAX << (32 - u32::from(prefix))));
+                let mut targets = vec![SocketAddr::from((broadcast, KASA_PORT))];
+                targets.extend(search_net_hosts(network, prefix).into_iter().map(|ip| SocketAddr::from((ip, KASA_PORT))));
+                sockets.push((socket, targets));
+            }
+        }
+        if sockets.is_empty() {
+            if let Ok(socket) = UdpSocket::bind("0.0.0.0:0") {
+                sockets.push((socket, vec![SocketAddr::from((Ipv4Addr::BROADCAST, KASA_PORT))]));
+            }
+        }
+    }
+    for (socket, _) in &sockets {
+        let _ = socket.set_broadcast(true);
+        let _ = socket.set_read_timeout(Some(Duration::from_millis(60)));
+    }
     let frame = kasa_udp_frame(KASA_SYSINFO_REQUEST);
     let start = Instant::now();
     let mut sent = 0;
@@ -90,15 +154,19 @@ pub fn discover() -> HashMap<String, String> {
     while start.elapsed() < DISCOVERY_TIME {
         // Zweimal senden (jetzt und nach einer Sekunde): UDP kann Pakete verlieren.
         if sent == 0 || (sent == 1 && start.elapsed() > Duration::from_millis(1000)) {
-            for target in &targets {
-                let _ = socket.send_to(&frame, target);
+            for (socket, targets) in &sockets {
+                for target in targets {
+                    let _ = socket.send_to(&frame, target);
+                }
             }
             sent += 1;
         }
-        if let Ok((len, from)) = socket.recv_from(&mut buffer) {
-            let reply = String::from_utf8_lossy(&kasa_decrypt(&buffer[..len])).to_string();
-            if let Some(info) = kasa_parse_sysinfo(&reply) {
-                found.insert(info.mac, from.ip().to_string());
+        for (socket, _) in &sockets {
+            if let Ok((len, from)) = socket.recv_from(&mut buffer) {
+                let reply = String::from_utf8_lossy(&kasa_decrypt(&buffer[..len])).to_string();
+                if let Some(info) = kasa_parse_sysinfo(&reply) {
+                    found.insert(info.mac, from.ip().to_string());
+                }
             }
         }
     }
@@ -206,4 +274,60 @@ pub fn switch(devices: &[KasaDevice], on: bool) -> Vec<usize> {
         .filter(|(_, ok)| !ok)
         .map(|(index, _)| index)
         .collect()
+}
+
+/// Prüfbericht für den Knopf „Geräte suchen und prüfen“: welche Netze benutzt werden, was die
+/// Suche findet und ob sich jede Steckdose erreichen lässt. Merkt sich dabei die gefundenen
+/// Adressen. Jede Zeile ist ein Satz für die Anzeige.
+pub fn diagnose(devices: &[KasaDevice]) -> Vec<String> {
+    let mut lines = Vec::new();
+    let nets = local_nets();
+    if nets.is_empty() {
+        lines.push("Kasa: kein Heimnetz an den Schnittstellen gefunden (nur allgemeiner Broadcast).".to_string());
+    }
+    for net in &nets {
+        lines.push(format!("Kasa: Netz {} (Broadcast {})", net.ip, net.broadcast));
+    }
+    match configured_net() {
+        Some((network, prefix)) => lines.push(format!("Kasa: Suchnetz {network}/{prefix} (Einzelabfragen)")),
+        None => lines.push("Kasa: Suchnetz automatisch".to_string()),
+    }
+    let started = Instant::now();
+    let found = discover();
+    lines.push(format!(
+        "Kasa: Suche in {} ms, {} Gerät(e) gefunden",
+        started.elapsed().as_millis(),
+        found.len()
+    ));
+    for (mac, ip) in &found {
+        remember(mac, ip);
+        lines.push(format!("  gefunden: {mac} unter {ip}"));
+    }
+    for device in devices {
+        let mac = normalize_mac(&device.mac);
+        let manual = device.ip.trim().parse::<Ipv4Addr>().ok();
+        let (ip, how) = match (manual, found.get(&mac)) {
+            (Some(ip), _) => (Some(ip.to_string()), "eingetragene Adresse"),
+            (None, Some(ip)) => (Some(ip.clone()), "über die MAC-Adresse gefunden"),
+            (None, None) => (None, ""),
+        };
+        let name = &device.name;
+        match ip {
+            None if mac.len() != 12 => {
+                lines.push(format!("{name}: MAC-Adresse unlesbar (12 Ziffern oder Buchstaben a-f nötig)"));
+            }
+            None => lines.push(format!("{name}: nicht gefunden. Die Abfrage im Netz blieb ohne Antwort.")),
+            Some(ip) => {
+                let started = Instant::now();
+                match exchange(&ip, KASA_SYSINFO_REQUEST) {
+                    Ok(_) => lines.push(format!(
+                        "{name}: erreichbar unter {ip} ({how}, {} ms)",
+                        started.elapsed().as_millis()
+                    )),
+                    Err(e) => lines.push(format!("{name}: {ip} ({how}) nicht erreichbar: {e}")),
+                }
+            }
+        }
+    }
+    lines
 }

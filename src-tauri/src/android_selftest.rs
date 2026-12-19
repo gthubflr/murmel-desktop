@@ -98,6 +98,13 @@ pub fn spawn_if_requested(app: &AppHandle) {
                 }
                 return;
             }
+            // Prüfbericht: `{"check_devices": true}` schreibt den Bericht ins logcat.
+            if value.get("check_devices").is_some() {
+                for line in crate::device_check::report(&app) {
+                    eprintln!("selftest: Geraete: {line}");
+                }
+                return;
+            }
             // Medienton-Test: `{"mute": true}` bzw. `{"mute": false}` schaltet den Medienton.
             if let Some(muted) = value.get("mute").and_then(|v| v.as_bool()) {
                 let delay = value.get("delay_ms").and_then(|v| v.as_u64()).unwrap_or(0);

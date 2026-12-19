@@ -25,10 +25,10 @@ pub use selftest::{parse_request, BackupSpec, FeedbackSpec, KasaSpec, LinkSpec, 
 pub use windows::{close_target, ready_for_power_dialog, is_minimize_only, is_shell_window, pick_window, CloseDecision, WindowInfo};
 pub use launch::{search_url, browser_command, parse_start_apps, pick_launch, settings_uri, LaunchEntry};
 pub use keycombo::{combo_from_words, is_modifier_word, key_from_word, parse_combo, Key, KeyCombo};
-pub use kasa::{decrypt as kasa_decrypt, encrypt as kasa_encrypt, normalize_mac, parse_sysinfo as kasa_parse_sysinfo, relay_ok as kasa_relay_ok, relay_request as kasa_relay_request, tcp_body_len as kasa_tcp_body_len, tcp_frame as kasa_tcp_frame, udp_frame as kasa_udp_frame, KasaInfo, PORT as KASA_PORT, SYSINFO_REQUEST as KASA_SYSINFO_REQUEST};
+pub use kasa::{qualify_host, net_hosts as search_net_hosts, parse_search_net, directed_broadcast as kasa_directed_broadcast, is_search_address as kasa_is_search_address, decrypt as kasa_decrypt, encrypt as kasa_encrypt, normalize_mac, parse_sysinfo as kasa_parse_sysinfo, relay_ok as kasa_relay_ok, relay_request as kasa_relay_request, tcp_body_len as kasa_tcp_body_len, tcp_frame as kasa_tcp_frame, udp_frame as kasa_udp_frame, KasaInfo, PORT as KASA_PORT, SYSINFO_REQUEST as KASA_SYSINFO_REQUEST};
 pub use mode::CommandMode;
 pub use textedit::{edit_text, text_action, Edit, TextAction};
 pub use feedback::{alarm_samples, pick_voice, VoiceCandidate, bubble_kind, chirp_samples, pick_phrase, spoken_text, wav_bytes, CHIRP_RATE};
-pub use shelly::{digest_field, digest_header, parse_status, switch_path};
+pub use shelly::{info_id as shelly_info_id, digest_field, digest_header, parse_status, switch_path};
 pub use schedule::{describe_alarm, seconds_until_alarm, Fired, Item, LocalTime, Schedule};
 pub use backup::{decrypt as backup_decrypt, encrypt as backup_encrypt, missing_keys, MIN_PASSWORD_CHARS};

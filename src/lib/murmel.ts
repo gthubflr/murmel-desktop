@@ -30,6 +30,8 @@ export interface MurmelSettings {
   calendar_app: string;
   calendar_shift: boolean;
   mute_listening: boolean;
+  search_net: string;
+  host_suffix: string;
   phone_app: string;
   shellys: ShellyDevice[];
   auto_stop: boolean;

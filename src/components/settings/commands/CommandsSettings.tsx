@@ -45,6 +45,19 @@ export const CommandsSettings: React.FC = () => {
   const { t } = useTranslation();
   const { settings, error, change, edit, save } = useMurmelSettings();
   const [voices, setVoices] = React.useState<string[]>([]);
+  const [report, setReport] = React.useState<string[] | null>(null);
+  const [checking, setChecking] = React.useState(false);
+  const runCheck = async () => {
+    setChecking(true);
+    setReport(null);
+    try {
+      setReport(await invoke<string[]>("check_devices"));
+    } catch (e) {
+      setReport([String(e)]);
+    } finally {
+      setChecking(false);
+    }
+  };
 
   React.useEffect(() => {
     invoke<string[]>("list_speech_voices")
@@ -384,6 +397,32 @@ export const CommandsSettings: React.FC = () => {
                 {t("settings.commands.kasas.add")}
               </Button>
               <p className="text-xs text-ink-3">{t("settings.commands.kasas.note")}</p>
+            </div>
+            <div className="px-4 py-2 space-y-2">
+              <Field
+                value={settings.search_net}
+                placeholder={t("settings.commands.kasas.searchNet")}
+                onChange={(search_net) => edit({ search_net })}
+                onBlur={() => void save()}
+                className="w-72"
+              />
+              <p className="text-xs text-ink-3">{t("settings.commands.kasas.searchNetHint")}</p>
+              <Field
+                value={settings.host_suffix}
+                placeholder={t("settings.commands.kasas.hostSuffix")}
+                onChange={(host_suffix) => edit({ host_suffix })}
+                onBlur={() => void save()}
+                className="w-72"
+              />
+              <p className="text-xs text-ink-3">{t("settings.commands.kasas.hostSuffixHint")}</p>
+              <Button variant="secondary" size="sm" disabled={checking} onClick={() => void runCheck()}>
+                {checking
+                  ? t("settings.commands.kasas.checking")
+                  : t("settings.commands.kasas.check")}
+              </Button>
+              {report && (
+                <pre className="text-xs text-ink-3 whitespace-pre-wrap">{report.join("\n")}</pre>
+              )}
             </div>
           </SettingsGroup>
 

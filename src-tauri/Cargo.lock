@@ -2554,6 +2554,7 @@ dependencies = [
  "handy-recorder",
  "hf-hub",
  "hound",
+ "if-addrs",
  "isolang",
  "jni 0.21.1",
  "libc",
