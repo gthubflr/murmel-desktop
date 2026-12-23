@@ -112,7 +112,9 @@ object ClockAutomation {
   private fun switches(root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
     val list = mutableListOf<AccessibilityNodeInfo>()
     fun walk(n: AccessibilityNodeInfo) {
-      if (n.isCheckable && n.className?.toString()?.contains("Switch", ignoreCase = true) == true) list += n
+      // Nur sichtbare Schalter: der Baum enthält auch wiederverwendete, nicht mehr sichtbare Zeilen.
+      if (n.isCheckable && n.isVisibleToUser &&
+        n.className?.toString()?.contains("Switch", ignoreCase = true) == true) list += n
       for (i in 0 until n.childCount) n.getChild(i)?.let { walk(it) }
     }
     walk(root)
@@ -129,9 +131,91 @@ object ClockAutomation {
     return found
   }
 
+  /** Zustand aller sichtbaren Schalter als Text: zeigt, ob sich die Liste noch bewegt oder verändert. */
+  private fun snapshot(root: AccessibilityNodeInfo): String =
+    switches(root).joinToString("|") { "${it.contentDescription}:${it.isChecked}:${it.className}" }
+
+  private fun clockRoot(service: AccessibilityService, pkg: String): AccessibilityNodeInfo? {
+    val root = service.rootInActiveWindow ?: return null
+    return if (pkg.isEmpty() || root.packageName == pkg) root else null
+  }
+
+  /** Wartet, bis die Liste ruhig steht (zwei gleiche Abbilder hintereinander), und liefert sie. */
+  private fun settled(service: AccessibilityService, pkg: String, maxMs: Long = 3000): AccessibilityNodeInfo? {
+    val end = System.currentTimeMillis() + maxMs
+    var last: String? = null
+    var root: AccessibilityNodeInfo? = null
+    while (System.currentTimeMillis() < end) {
+      root = clockRoot(service, pkg)
+      val now = root?.let { snapshot(it) }
+      if (now != null && now == last) return root
+      last = now
+      Thread.sleep(120)
+    }
+    return clockRoot(service, pkg) ?: root
+  }
+
+  /** Ganz nach oben scrollen: die Uhr-App merkt sich die Position vom letzten Mal. */
+  private fun scrollToTop(service: AccessibilityService, pkg: String) {
+    for (i in 0 until 60) {
+      val root = settled(service, pkg) ?: return
+      val list = scrollable(root) ?: return
+      val before = snapshot(root)
+      if (!list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) return
+      Thread.sleep(250)
+      val after = settled(service, pkg)?.let { snapshot(it) }
+      if (after == before) return
+    }
+  }
+
+  private class Sweep(val rows: MutableSet<String> = mutableSetOf(), var changed: Int = 0, var failed: Int = 0)
+
+  /** Einmal von oben nach unten durch die Liste: jeden passenden Schalter, der falsch steht, umlegen. */
+  private fun sweep(
+    service: AccessibilityService, pkg: String, on: Boolean, hour: Int, minute: Int,
+    forward: Boolean, fromTop: Boolean
+  ): Sweep {
+    val result = Sweep()
+    if (fromTop) scrollToTop(service, pkg)
+    for (page in 0 until 80) {
+      val root = settled(service, pkg) ?: break
+      val visible = switches(root)
+      android.util.Log.i("MurmelWecker", "Seite $page (${if (forward) "abwärts" else "aufwärts"}): ${visible.size} Schalter: " +
+        visible.joinToString(",") { "${it.contentDescription}=${it.isChecked}" })
+      for (node in visible) {
+        val (time, text) = rowTime(node) ?: continue
+        if (hour >= 0 && time != (hour to minute)) continue
+        result.rows.add(text)
+        if (node.isChecked == on) continue
+        // Der Knoten kann nach dem Scrollen für eine andere Zeile wiederverwendet worden sein: neu lesen.
+        node.refresh()
+        val again = rowTime(node)
+        if (again == null || again.second != text || node.isChecked == on) {
+          android.util.Log.i("MurmelWecker", "übersprungen nach refresh: $text -> ${again?.second} checked=${node.isChecked}")
+          continue
+        }
+        if (click(node)) {
+          Thread.sleep(150)
+          node.refresh()
+          if (node.isChecked == on) result.changed++ else result.failed++
+        }
+      }
+      val after = settled(service, pkg) ?: break
+      val list = scrollable(after) ?: break
+      val before = snapshot(after)
+      val direction = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+      if (!list.performAction(direction)) break
+      Thread.sleep(300)
+      val next = settled(service, pkg) ?: break
+      if (snapshot(next) == before) break
+    }
+    return result
+  }
+
   /**
    * Alle Wecker (hour < 0) oder alle einer Uhrzeit ein- oder ausschalten, ohne sie zu löschen:
    * die Weckerliste der Uhr-App öffnen und die Schalter antippen, die nicht schon richtig stehen.
+   * Danach prüft ein zweiter Durchgang die ganze Liste, bis nichts mehr falsch steht.
    */
   fun alarmSwitch(context: Context, on: Boolean, hour: Int, minute: Int): JSObject {
     val service = PasteAccessibilityService.instance
@@ -149,31 +233,23 @@ object ClockAutomation {
     // Warten, bis die Weckerliste mit Schaltern da ist.
     val end = System.currentTimeMillis() + 6000
     while (System.currentTimeMillis() < end) {
-      val root = service.rootInActiveWindow
-      if (root != null && (pkg.isEmpty() || root.packageName == pkg) && switches(root).isNotEmpty()) break
+      val root = clockRoot(service, pkg)
+      if (root != null && switches(root).isNotEmpty()) break
       Thread.sleep(300)
     }
     var matched = 0
     var changed = 0
-    val rows = mutableSetOf<String>()
-    for (round in 0 until 20) {
-      val root = service.rootInActiveWindow ?: break
-      if (pkg.isNotEmpty() && root.packageName != pkg) break
-      var fresh = false
-      for (node in switches(root)) {
-        val (time, text) = rowTime(node) ?: continue
-        if (hour >= 0 && time != (hour to minute)) continue
-        if (rows.add(text)) fresh = true
-        matched++
-        if (node.isChecked != on && click(node)) {
-          changed++
-          Thread.sleep(250)
-        }
-      }
-      val list = scrollable(root)
-      if (list == null || (!fresh && round > 0)) break
-      if (!list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) break
-      Thread.sleep(600)
+    var failed = 0
+    for (pass in 0 until 6) {
+      // Der erste Durchgang beginnt oben; jeder weitere geht zurück in die Gegenrichtung (kein erneutes Hochscrollen).
+      val result = sweep(service, pkg, on, hour, minute, forward = pass % 2 == 0, fromTop = pass == 0)
+      if (pass == 0) matched = result.rows.size
+      changed += result.changed
+      failed = result.failed
+      android.util.Log.i("MurmelWecker", "Durchgang $pass: ${result.rows.size} Wecker, ${result.changed} umgelegt, ${result.failed} fehlgeschlagen")
+      // Nichts mehr umzulegen und nichts gescheitert: fertig.
+      if (result.changed == 0 && result.failed == 0) break
+      if (matched == 0) break
     }
     val sample = seen(service)
     Thread.sleep(300)
@@ -183,6 +259,7 @@ object ClockAutomation {
     return when {
       matched == 0 && hour >= 0 -> fail("Kein Wecker um %02d:%02d gefunden".format(hour, minute))
       matched == 0 -> fail("Keine Wecker gefunden (gesehen: $sample)")
+      failed > 0 -> fail("$failed Wecker ${which}ließen sich nicht ${if (on) "ein" else "aus"}schalten")
       changed == 0 -> ok("Die Wecker ${which}waren schon $state")
       else -> ok("$changed Wecker ${which}$state")
     }
