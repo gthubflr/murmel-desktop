@@ -212,6 +212,22 @@ fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command
             done(command.describe(None))
         }
         Command::AlarmSwitch { .. } => Err("Das gibt es auf diesem Gerät nicht".to_string()),
+        Command::VolumeMax => {
+            if dry_run() {
+                crate::selftest_log::line("Trockenlauf: Lautstärke maximal");
+            } else {
+                volume::maximum()?;
+            }
+            done(command.describe(None))
+        }
+        Command::VolumeBy { percent } => {
+            if dry_run() {
+                crate::selftest_log::line(&format!("Trockenlauf: Lautstärke {percent:+} %"));
+            } else {
+                volume::change(*percent)?;
+            }
+            done(command.describe(None))
+        }
         Command::Mute => {
             if dry_run() {
                 crate::selftest_log::line("Trockenlauf: Ton stumm");

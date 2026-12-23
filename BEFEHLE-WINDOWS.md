@@ -35,6 +35,7 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | Sprachausgabe | „Sprachausgabe stoppen“, „Vorlesen stoppen“, „hör auf zu lesen“, „sei still“ | Beendet das Vorlesen. Auch der Druck auf den Murmel-Knopf oder das Tastenkürzel beendet es sofort; ein bloßes „Stopp“ direkt nach dem Vorlesen meint das Vorlesen, sonst die Musik |
 | Musik | „spiele Musik“, „Pause“, „nächstes Lied“, „vorheriges Lied“ | Medientasten (Wiedergabe und Pause sind bei Windows dieselbe Taste) |
 | Lautstärke | „lauter“, „leiser“ | Eine Stufe |
+| Lautstärke | „Lautstärke um 10 Prozent erhöhen“, „Ton 20 Prozent leiser“, „Ton um 10% lauter stellen“, „Lautstärke auf Maximum“ | Hauptlautstärke um Prozentpunkte |
 | Ton | „Lautstärke auf Null“, „Ton stummschalten“, „Ton aus“ | Schaltet die Hauptlautstärke stumm und merkt sich die Lautstärken |
 | Ton | „Lautstärke auf vorherigen Wert“, „Ton einschalten“, „Stummschaltung aufheben“ | Stellt die gemerkten Lautstärken wieder her |
 | Selbstzerstörung | „Sesam öffne dich, Selbstzerstörungssequenz initiieren, Countdown 00:05:00“, „… Countdown 15 Sekunden“ | Fährt nach dem Countdown (Stunden:Minuten:Sekunden oder in Worten) herunter, Restzeit in roter Blase. Nur mit dem Autorisierungswort der Steckdosen im selben Satz |

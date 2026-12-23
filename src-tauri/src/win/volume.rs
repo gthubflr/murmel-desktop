@@ -60,3 +60,34 @@ pub fn unmute() -> Result<(), String> {
         volume.SetMasterVolumeLevelScalar(level, std::ptr::null()).map_err(|e| e.to_string())
     }
 }
+
+/// Ändert die Hauptlautstärke um `percent` Prozentpunkte (negativ = leiser). Beim Lauterstellen wird
+/// eine Stummschaltung aufgehoben; ein gemerkter Wert vom Stummschalten gilt danach nicht mehr.
+pub fn change(percent: i32) -> Result<(), String> {
+    let volume = endpoint()?;
+    unsafe {
+        let current = volume.GetMasterVolumeLevelScalar().map_err(|e| e.to_string())?;
+        let wanted = (current + percent as f32 / 100.0).clamp(0.0, 1.0);
+        if percent > 0 {
+            volume.SetMute(false, std::ptr::null()).map_err(|e| e.to_string())?;
+        }
+        volume.SetMasterVolumeLevelScalar(wanted, std::ptr::null()).map_err(|e| e.to_string())?;
+    }
+    if let Ok(mut saved) = SAVED.lock() {
+        *saved = None;
+    }
+    Ok(())
+}
+
+/// Stellt die Hauptlautstärke auf das Maximum und hebt eine Stummschaltung auf.
+pub fn maximum() -> Result<(), String> {
+    let volume = endpoint()?;
+    unsafe {
+        volume.SetMute(false, std::ptr::null()).map_err(|e| e.to_string())?;
+        volume.SetMasterVolumeLevelScalar(1.0, std::ptr::null()).map_err(|e| e.to_string())?;
+    }
+    if let Ok(mut saved) = SAVED.lock() {
+        *saved = None;
+    }
+    Ok(())
+}

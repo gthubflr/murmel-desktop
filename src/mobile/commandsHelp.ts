@@ -143,6 +143,11 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Lautstärke und Ton",
+    say: ["Lautstärke um 10 Prozent erhöhen", "Ton um 10% lauter stellen", "Ton 20 Prozent leiser", "Lautstärke auf Maximum"],
+    what: "Ändert die Medienlautstärke um so viele Prozent des Bereichs, mindestens um eine Stufe. „Lautstärke auf Maximum“ stellt die Medienlautstärke ganz auf. Auch „Lautstärke senken um 20 Prozent“.",
+  },
+  {
+    group: "Lautstärke und Ton",
     say: ["Lautstärke auf Null", "Ton stummschalten", "Ton aus"],
     what: "Schaltet Medien, Klingelton und Benachrichtigungen stumm und merkt sich die bisherigen Lautstärken. Die Wecker-Lautstärke bleibt unberührt.",
   },

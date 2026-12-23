@@ -56,6 +56,10 @@ pub enum Command {
     MusicPrevious,
     VolumeUp,
     VolumeDown,
+    /// Lautstärke um so viele Prozent des Bereichs ändern (negativ = leiser).
+    VolumeBy { percent: i32 },
+    /// Lautstärke auf das Maximum stellen.
+    VolumeMax,
     Timer { seconds: u32 },
     Alarm { hour: u8, minute: u8 },
     PowerMenu,
@@ -211,6 +215,9 @@ impl Command {
             Command::MusicPrevious => "Vorheriges Lied".into(),
             Command::VolumeUp => "Lauter".into(),
             Command::VolumeDown => "Leiser".into(),
+            Command::VolumeMax => "Lautstärke maximal".into(),
+            Command::VolumeBy { percent } if *percent >= 0 => format!("Lauter um {percent} %"),
+            Command::VolumeBy { percent } => format!("Leiser um {} %", -percent),
             Command::Timer { seconds } => format!("Timer {}", duration_text(*seconds)),
             Command::Alarm { hour, minute } => format!("Wecker {hour:02}:{minute:02}"),
             Command::PowerMenu => "Ausschaltmenü".into(),
@@ -864,6 +871,26 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     }
     if has(tokens, &["einstellungen", "einstellung"]) {
         return Some(Command::OpenSettings(SettingsPage::General));
+    }
+    {
+        let about_sound = has(tokens, &["lautstaerke", "ton"]);
+        let max_word = has(tokens, &["maximum", "maximal", "maximale", "voll", "volle", "volles", "hoechste", "hoechster", "hoechstwert"]);
+        let hundred = has(tokens, &["auf"]) && tokens.iter().any(|t| parse_number(t) == Some(100));
+        if about_sound && (max_word || hundred) {
+            return Some(Command::VolumeMax);
+        }
+    }
+    // „Lautstärke um 10 Prozent erhöhen“, „Ton 10% lauter“, „20 Prozent leiser“ (das %-Zeichen fällt beim Normalisieren weg).
+    {
+        let louder = has(tokens, &["lauter", "erhoehen", "erhoehe", "hoeher", "rauf", "hoch", "steigern"]);
+        let quieter = has(tokens, &["leiser", "senken", "senke", "verringern", "verringere", "reduzieren", "reduziere", "runter", "niedriger"]);
+        let about_sound = has(tokens, &["lautstaerke", "ton", "lauter", "leiser"]);
+        if about_sound && louder != quieter && !has(tokens, &["wecker", "timer", "uhr"]) {
+            if let Some(n) = tokens.iter().filter_map(|t| parse_number(t)).find(|n| (1..=100).contains(n)) {
+                let n = n as i32;
+                return Some(Command::VolumeBy { percent: if louder { n } else { -n } });
+            }
+        }
     }
     if tokens.iter().any(|t| t.starts_with("selbstzerstoer")) {
         if has(tokens, &["abbrechen", "abbruch", "stoppen", "stoppe", "stopp", "beenden", "breche"]) {
@@ -1952,6 +1979,26 @@ mod tests {
         assert!(!supported_on_android(&StartMenu));
         assert!(!supported_on_android(&StartSearch("x".into())));
         assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn volume_by_percent() {
+        let by = |p| VolumeBy { percent: p };
+        for t in ["Lautstärke um 10 Prozent erhöhen", "Lautstärke erhöhen um 10%", "Ton 10 Prozent lauter", "10% lauter", "Ton lauter um 10 Prozent", "Lautstärke um zehn Prozent erhöhen", "Lautstärke um 10% erhöhen", "Ton um 10% lauter stellen", "Ton um 10 Prozent lauter stellen"] {
+            assert_eq!(cmds(t), vec![by(10)], "{t}");
+        }
+        for t in ["Lautstärke um 20 Prozent senken", "Lautstärke senken um 20%", "Ton 20 Prozent leiser", "20% leiser", "Lautstärke um 20 Prozent verringern", "Ton um 20% leiser stellen"] {
+            assert_eq!(cmds(t), vec![by(-20)], "{t}");
+        }
+        for t in ["Lautstärke auf Maximum", "Lautstärke auf maximal", "Ton auf Maximum", "Lautstärke auf 100 Prozent", "Lautstärke auf voll", "Lautstärke maximal"] {
+            assert_eq!(cmds(t), vec![VolumeMax], "{t}");
+        }
+        assert_eq!(VolumeMax.describe(None), "Lautstärke maximal");
+        assert_eq!(cmds("lauter"), vec![VolumeUp]);
+        assert_eq!(cmds("Lautstärke runter"), vec![VolumeDown]);
+        assert_eq!(cmds("Lautstärke auf Null"), vec![Mute]);
+        assert_eq!(VolumeBy { percent: 10 }.describe(None), "Lauter um 10 %");
+        assert_eq!(VolumeBy { percent: -20 }.describe(None), "Leiser um 20 %");
     }
 
     #[test]

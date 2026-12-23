@@ -142,6 +142,11 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Lautstärke und Ton",
+    say: ["Lautstärke um 10 Prozent erhöhen", "Ton um 10% lauter stellen", "Ton 20 Prozent leiser", "Lautstärke auf Maximum"],
+    what: "Ändert die Hauptlautstärke um so viele Prozentpunkte, „Lautstärke auf Maximum“ stellt sie ganz auf. Auch „Lautstärke senken um 20 Prozent“. Beim Lauterstellen endet eine Stummschaltung.",
+  },
+  {
+    group: "Lautstärke und Ton",
     say: ["Lautstärke auf Null", "Ton stummschalten", "Ton aus"],
     what: "Schaltet die Hauptlautstärke von Windows stumm und merkt sich die bisherigen Lautstärken.",
   },

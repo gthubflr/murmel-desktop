@@ -165,6 +165,11 @@ class AlarmSwitchArgs {
 }
 
 @InvokeArg
+class PercentArgs {
+  var percent: Int = 0
+}
+
+@InvokeArg
 class MuteAllArgs {
   var on: Boolean = true
 }
@@ -703,6 +708,12 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   fun alarmSwitch(invoke: Invoke) {
     val args = invoke.parseArgs(AlarmSwitchArgs::class.java)
     Thread { invoke.resolve(ClockAutomation.alarmSwitch(appContext, args.on, args.hour, args.minute)) }.start()
+  }
+
+  /** Medienlautstärke um Prozent des Bereichs ändern. */
+  @Command
+  fun volumeBy(invoke: Invoke) {
+    invoke.resolve(CommandActions.volumeBy(appContext, invoke.parseArgs(PercentArgs::class.java).percent))
   }
 
   /** Alles stumm schalten (Medien, Klingelton, Benachrichtigungen) und die Lautstärken merken, oder zurückstellen. */

@@ -125,6 +125,14 @@ fn execute(
             bridge::act(app, "stopClock", json!({ "what": "alarm", "delete": delete }))?;
             ok(command.describe(None))
         }
+        Command::VolumeMax => {
+            bridge::act(app, "volumeBy", json!({ "percent": 100 }))?;
+            ok(command.describe(None))
+        }
+        Command::VolumeBy { percent } => {
+            bridge::act(app, "volumeBy", json!({ "percent": percent }))?;
+            ok(command.describe(None))
+        }
         Command::Mute | Command::Unmute => {
             let message = bridge::act_message(app, "muteAll", json!({ "on": matches!(command, Command::Mute) }))?;
             ok(if message.is_empty() { command.describe(None) } else { message })
