@@ -194,6 +194,9 @@ fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
         // Auch die Rückfrage bei mehreren Nummern und „Rufe … an“ werden vorgelesen (mit Namen).
         let kind = if commands.iter().any(|c| matches!(c, Command::CalendarSearch { read_aloud: true, .. } | Command::CalendarDay { .. })) {
             "speak"
+        } else if commands.iter().any(|c| matches!(c, Command::SelfDestruct { .. } | Command::SelfDestructCancel { .. })) {
+            // Wie bei Star Trek: Quittungswort, dann was geschieht, vorgelesen auch bei „Töne“.
+            "speak"
         } else if commands.iter().any(|c| {
             matches!(c, Command::NextAlarm | Command::ShowAlarms | Command::Call(_) | Command::CallChoice(_))
         }) {
@@ -201,11 +204,24 @@ fn run(app: &AppHandle, settings: &MurmelSettings, commands: &[Command]) {
         } else {
             "ok"
         };
-        if kind == "speak" {
+        let mut text = done.join(", ");
+        if commands.iter().any(|c| matches!(c, Command::SelfDestruct { .. } | Command::SelfDestructCancel { .. })) {
+            text = format!("{}. {text}", acknowledgement());
+        } else if kind == "speak" {
             crate::speech_state::mark_long_speech();
         }
-        send_feedback(app, settings, kind, &done.join(", "));
+        send_feedback(app, settings, kind, &text);
     }
+}
+
+/// Quittungswort vor der Meldung zur Selbstzerstörung.
+fn acknowledgement() -> &'static str {
+    const WORDS: [&str; 4] = ["Bestätigt", "Autorisierung bestätigt", "Befehl bestätigt", "Verstanden"];
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.subsec_nanos() as usize)
+        .unwrap_or(0);
+    WORDS[nanos % WORDS.len()]
 }
 
 /// Test-Knopf in den Einstellungen: spielt die Rückmeldung `kind` (`ok`, `repeat`, `fail`) mit den

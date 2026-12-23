@@ -101,6 +101,14 @@ pub enum Command {
     AlarmDeleteAll,
     /// Alle Wecker (oder alle einer Uhrzeit) ein- oder ausschalten, ohne sie zu löschen (Android).
     AlarmSwitch { on: bool, time: Option<(u8, u8)> },
+    /// Alles stumm schalten und die bisherigen Lautstärken merken.
+    Mute,
+    /// Die gemerkten Lautstärken wiederherstellen.
+    Unmute,
+    /// Nach Ablauf des Countdowns herunterfahren; gilt nur mit Sicherheitsphrase (`authorized`).
+    SelfDestruct { seconds: u32, authorized: bool },
+    /// Den laufenden Countdown abbrechen; verlangt ebenfalls die Sicherheitsphrase.
+    SelfDestructCancel { authorized: bool },
     /// Alle Timer und alle Wecker löschen (nur Windows).
     ScheduleClear,
     /// Die letzten Wörter im aktuellen Textfeld löschen (Strg+Rücktaste bzw. Textbearbeitung).
@@ -235,6 +243,10 @@ impl Command {
             Command::StartMenu => "Startmenü".into(),
             Command::StartSearch(query) => format!("Startmenü: {query}"),
             Command::AlarmDeleteAll => "Alle Wecker gelöscht".into(),
+            Command::Mute => "Ton stumm".into(),
+            Command::Unmute => "Ton wieder an".into(),
+            Command::SelfDestruct { seconds, .. } => format!("Selbstzerstörungssequenz initiiert. Selbstzerstörung in {}", countdown_text(*seconds)),
+            Command::SelfDestructCancel { .. } => "Selbstzerstörungssequenz abgebrochen".into(),
             Command::AlarmSwitch { on, time } => {
                 let state = if *on { "eingeschaltet" } else { "ausgeschaltet" };
                 match time {
@@ -415,6 +427,8 @@ fn authorize(commands: Vec<Command>) -> Vec<Command> {
         .into_iter()
         .map(|c| match c {
             Command::Light { target, on } => Command::LightAuthorized { target, on },
+            Command::SelfDestruct { seconds, .. } => Command::SelfDestruct { seconds, authorized: true },
+            Command::SelfDestructCancel { .. } => Command::SelfDestructCancel { authorized: true },
             other => other,
         })
         .collect()
@@ -850,6 +864,28 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     }
     if has(tokens, &["einstellungen", "einstellung"]) {
         return Some(Command::OpenSettings(SettingsPage::General));
+    }
+    if tokens.iter().any(|t| t.starts_with("selbstzerstoer")) {
+        if has(tokens, &["abbrechen", "abbruch", "stoppen", "stoppe", "stopp", "beenden", "breche"]) {
+            return Some(Command::SelfDestructCancel { authorized: false });
+        }
+        return countdown_seconds(tokens).map(|seconds| Command::SelfDestruct { seconds, authorized: false });
+    }
+    let sound = has(tokens, &["ton", "lautstaerke", "sound", "audio", "klang"]);
+    let muted = tokens.iter().any(|t| t.starts_with("stumm"));
+    let undo = has(tokens, &["aufheben", "aufhebung", "beenden", "vorherigen", "vorherige", "vorheriger", "vorher", "wiederherstellen", "wiederherstellung", "zurueck", "frueheren", "fruehere", "wieder"]);
+    let switch_word = has(tokens, &["schalten", "schalte", "machen", "mache"]);
+    if (muted && (undo || (has(tokens, OFF) && !switch_word)))
+        || (sound && undo && !muted)
+        || (has(tokens, &["ton"]) && has(tokens, ON) && !muted)
+    {
+        return Some(Command::Unmute);
+    }
+    if muted
+        || (has(tokens, &["lautstaerke"]) && has(tokens, &["null", "0", "stumm", "aus"]))
+        || (has(tokens, &["ton"]) && has(tokens, OFF))
+    {
+        return Some(Command::Mute);
     }
     if has(tokens, &["lauter"])
         || (has(tokens, &["lautstaerke"]) && has(tokens, &["erhoehen", "hoeher", "hoch", "rauf", "laut"]))
@@ -1427,6 +1463,41 @@ fn timer_seconds(tokens: &[&str]) -> Option<u32> {
     (total > 0).then_some(total)
 }
 
+/// „01:30:00“ (normalisiert „01 uhr 30 uhr 00“) als Stunden:Minuten:Sekunden, „01:30“ als Minuten:Sekunden,
+/// oder in Worten („15 Sekunden“, „2 Minuten 30 Sekunden“). Gelesen wird nach dem Wort „countdown“.
+fn countdown_seconds(tokens: &[&str]) -> Option<u32> {
+    let start = tokens.iter().position(|t| t.starts_with("countdown"))? + 1;
+    let rest = &tokens[start..];
+    let mut numbers = Vec::new();
+    let mut i = 0;
+    while let Some(n) = rest.get(i).and_then(|t| parse_number(t)) {
+        numbers.push(n);
+        if rest.get(i + 1) == Some(&"uhr") && rest.get(i + 2).and_then(|t| parse_number(t)).is_some() {
+            i += 2;
+        } else {
+            break;
+        }
+    }
+    let clock = match numbers.as_slice() {
+        [h, m, s] if rest.get(1) == Some(&"uhr") && *m < 60 && *s < 60 => Some(h * 3600 + m * 60 + s),
+        [m, s] if rest.get(1) == Some(&"uhr") && *s < 60 => Some(m * 60 + s),
+        _ => None,
+    };
+    clock.filter(|s| *s > 0).or_else(|| timer_seconds(rest))
+}
+
+/// „1:30:00“, „2:30“ oder „15 Sekunden“ für Meldungen.
+pub fn countdown_text(seconds: u32) -> String {
+    let (h, m, s) = (seconds / 3600, seconds % 3600 / 60, seconds % 60);
+    if h > 0 {
+        format!("{h}:{m:02}:{s:02}")
+    } else if m > 0 {
+        format!("{m}:{s:02}")
+    } else {
+        format!("{s} Sekunden")
+    }
+}
+
 fn alarm_time(tokens: &[&str]) -> Option<(u8, u8)> {
     for (i, token) in tokens.iter().enumerate() {
         if *token == "halb" {
@@ -1881,6 +1952,38 @@ mod tests {
         assert!(!supported_on_android(&StartMenu));
         assert!(!supported_on_android(&StartSearch("x".into())));
         assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn mute_and_unmute() {
+        for t in ["Lautstärke auf Null", "Lautstärke auf 0", "Ton stummschalten", "alles stumm schalten", "stumm", "Ton aus", "Ton ausschalten", "stummschalten"] {
+            assert_eq!(cmds(t), vec![Mute], "{t}");
+        }
+        for t in ["Lautstärke auf vorherigen Wert", "Lautstärke wiederherstellen", "Ton einschalten", "Ton an", "Stummschaltung aufheben", "Stummschaltung aus", "Ton wieder einschalten"] {
+            assert_eq!(cmds(t), vec![Unmute], "{t}");
+        }
+        assert_eq!(cmds("lauter"), vec![VolumeUp]);
+        assert_eq!(cmds("Wecker aus"), vec![AlarmStop { delete: false }]);
+        assert!(Mute.describe(None).contains("stumm"));
+    }
+
+    #[test]
+    fn self_destruct_parsing_and_authorization() {
+        let sd = |seconds, authorized| SelfDestruct { seconds, authorized };
+        let phrase = "Sesam öffne dich";
+        let go = |t: &str| routed(t, true, phrase);
+        assert_eq!(cmds("Selbstzerstörungssequenz initiieren, Countdown 01:30:00"), vec![sd(5400, false)]);
+        assert_eq!(cmds("Selbstzerstörungssequenz initiieren Countdown 00:00:15"), vec![sd(15, false)]);
+        assert_eq!(cmds("Selbstzerstörungssequenz initiieren, Countdown 15 Sekunden"), vec![sd(15, false)]);
+        assert_eq!(cmds("Selbstzerstörungssequenz initiieren Countdown 2 Minuten 30 Sekunden"), vec![sd(150, false)]);
+        assert_eq!(cmds("Selbstzerstörungssequenz initiieren Countdown 01:30"), vec![sd(90, false)]);
+        assert_eq!(cmds("Selbstzerstörungssequenz abbrechen"), vec![SelfDestructCancel { authorized: false }]);
+        assert_eq!(cmds("Selbstzerstörung abbrechen"), vec![SelfDestructCancel { authorized: false }]);
+        assert!(cmds("Selbstzerstörungssequenz initiieren").is_empty());
+        assert_eq!(go("Sesam öffne dich Selbstzerstörungssequenz initiieren Countdown 15 Sekunden"), Route::Commands(vec![sd(15, true)]));
+        assert_eq!(go("Selbstzerstörung abbrechen Sesam öffne dich"), Route::Commands(vec![SelfDestructCancel { authorized: true }]));
+        assert_eq!(go("Selbstzerstörung abbrechen"), Route::Commands(vec![SelfDestructCancel { authorized: false }]));
+        assert!(supported_on_android(&sd(15, true)));
     }
 
     #[test]

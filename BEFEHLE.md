@@ -25,6 +25,10 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Musik | „Pause“, „Musik stopp“ | Anhalten |
 | Musik | „nächstes Lied“, „vorheriges Lied“, „Lied zurück“ | Titel wechseln |
 | Lautstärke | „lauter“, „leiser“, „Lautstärke erhöhen / runter“ | Medienlautstärke eine Stufe |
+| Ton | „Lautstärke auf Null“, „Ton stummschalten“, „Ton aus“ | Schaltet Medien, Klingelton und Benachrichtigungen (nicht den Wecker) stumm und merkt sich die Lautstärken |
+| Ton | „Lautstärke auf vorherigen Wert“, „Ton einschalten“, „Stummschaltung aufheben“ | Stellt die gemerkten Lautstärken wieder her |
+| Selbstzerstörung | „Sesam öffne dich, Selbstzerstörungssequenz initiieren, Countdown 00:05:00“, „… Countdown 15 Sekunden“ | Fährt nach dem Countdown (Stunden:Minuten:Sekunden oder in Worten) herunter, Restzeit in roter Blase. Nur mit dem Autorisierungswort der Steckdosen im selben Satz (Android: am Ende wird das Ausschaltmenü über die Bedienungshilfe bedient) |
+| Selbstzerstörung | „Sesam öffne dich, Selbstzerstörung abbrechen“ | Bricht den Countdown ab (ebenfalls mit Autorisierungswort) |
 | Timer | „Timer auf fünf Minuten“, „Timer 30 Sekunden“, „Timer eine Stunde“ | Stellt einen Timer |
 | Timer | „Timer stoppen“ / „pausieren“, „Timer fortsetzen“, „Timer löschen“, „alle Timer löschen“ | Murmel öffnet die Uhr-App und tippt selbst auf den Knopf (erster Timer der Liste), dauert 1 bis 2 Sekunden |
 | Wecker | „Wecker auf sieben Uhr dreißig“, „Wecker auf 7:30“, „Wecker auf halb acht“ | Stellt einen Wecker |

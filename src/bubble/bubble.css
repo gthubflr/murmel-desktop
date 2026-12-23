@@ -37,3 +37,9 @@ body {
 .bubble.fail {
   background: #c0394b;
 }
+
+.bubble.danger {
+  background: #d10f1f;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}

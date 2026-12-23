@@ -3,7 +3,7 @@
 import { listen } from "@tauri-apps/api/event";
 
 interface BubblePayload {
-  kind: "ok" | "repeat" | "fail";
+  kind: "ok" | "repeat" | "fail" | "danger";
   text: string;
 }
 

@@ -86,7 +86,7 @@
           "add": "Add socket",
           "note": "Works only in the home network, with the older Kasa firmware (no login). The MAC address is on the socket label and in the Kasa app under device info.",
           "auth": "Authorization phrase (required)",
-          "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched."
+          "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched. The same phrase is required for \"initiate self-destruct sequence\" and for cancelling it."
         }
       },
       "backup": {
@@ -259,7 +259,7 @@
           "add": "Steckdose hinzufügen",
           "note": "Funktioniert nur im Heimnetz und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
           "auth": "Autorisierungswort (nötig)",
-          "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose."
+          "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. Dasselbe Wort ist nötig für „Selbstzerstörungssequenz initiieren“ und zum Abbrechen."
         }
       },
       "backup": {

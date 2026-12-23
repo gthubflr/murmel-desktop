@@ -142,6 +142,26 @@ export const COMMANDS: CommandHelp[] = [
     what: "Medienlautstärke um eine Stufe ändern.",
   },
   {
+    group: "Lautstärke und Ton",
+    say: ["Lautstärke auf Null", "Ton stummschalten", "Ton aus"],
+    what: "Schaltet Medien, Klingelton und Benachrichtigungen stumm und merkt sich die bisherigen Lautstärken. Die Wecker-Lautstärke bleibt unberührt.",
+  },
+  {
+    group: "Lautstärke und Ton",
+    say: ["Lautstärke auf vorherigen Wert", "Ton einschalten", "Stummschaltung aufheben"],
+    what: "Stellt die gemerkten Lautstärken wieder her.",
+  },
+  {
+    group: "Selbstzerstörung",
+    say: ["Sesam öffne dich, Selbstzerstörungssequenz initiieren, Countdown 00:05:00", "Selbstzerstörungssequenz initiieren, Countdown 15 Sekunden"],
+    what: "Fährt nach dem Countdown (Stunden:Minuten:Sekunden oder in Worten) herunter. Die Restzeit steht in einer roten Blase. Gilt nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen (wie bei den Steckdosen) gesagt wird. Am Ende öffnet Murmel das Ausschaltmenü und tippt „Ausschalten“ über die Bedienungshilfe (hängt vom Gerät ab).",
+  },
+  {
+    group: "Selbstzerstörung",
+    say: ["Sesam öffne dich, Selbstzerstörung abbrechen", "Selbstzerstörungssequenz abbrechen"],
+    what: "Bricht den laufenden Countdown ab. Verlangt ebenfalls das Autorisierungswort.",
+  },
+  {
     group: "Timer und Wecker",
     say: ["Timer auf fünf Minuten", "Timer 30 Sekunden", "Timer eine Stunde"],
     what: "Stellt einen Timer.",

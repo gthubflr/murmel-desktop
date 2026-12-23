@@ -141,6 +141,26 @@ export const COMMANDS: CommandHelp[] = [
     what: "Lautstärke um eine Stufe.",
   },
   {
+    group: "Lautstärke und Ton",
+    say: ["Lautstärke auf Null", "Ton stummschalten", "Ton aus"],
+    what: "Schaltet die Hauptlautstärke von Windows stumm und merkt sich die bisherigen Lautstärken.",
+  },
+  {
+    group: "Lautstärke und Ton",
+    say: ["Lautstärke auf vorherigen Wert", "Ton einschalten", "Stummschaltung aufheben"],
+    what: "Stellt die gemerkten Lautstärken wieder her.",
+  },
+  {
+    group: "Selbstzerstörung",
+    say: ["Sesam öffne dich, Selbstzerstörungssequenz initiieren, Countdown 00:05:00", "Selbstzerstörungssequenz initiieren, Countdown 15 Sekunden"],
+    what: "Fährt nach dem Countdown (Stunden:Minuten:Sekunden oder in Worten) herunter. Die Restzeit steht in einer roten Blase. Gilt nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen (wie bei den Steckdosen) gesagt wird. Es wird ein normales Herunterfahren ausgeführt.",
+  },
+  {
+    group: "Selbstzerstörung",
+    say: ["Sesam öffne dich, Selbstzerstörung abbrechen", "Selbstzerstörungssequenz abbrechen"],
+    what: "Bricht den laufenden Countdown ab. Verlangt ebenfalls das Autorisierungswort.",
+  },
+  {
     group: "Timer und Wecker",
     say: ["Timer auf fünf Minuten", "Timer 30 Sekunden", "Timer eine Stunde"],
     what: "Stellt einen Timer. Er läuft in Murmel, solange Murmel läuft.",

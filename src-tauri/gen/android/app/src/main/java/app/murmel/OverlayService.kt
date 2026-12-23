@@ -90,7 +90,12 @@ class OverlayService : Service() {
       }
     }
 
-    /** Zeigt eine kurze Blase neben dem Knopf. `kind`: ok, repeat, fail. */
+    /** Nimmt die Blase weg (Abbruch eines Countdowns). */
+    fun hideBubble() {
+      instance?.clearBubble()
+    }
+
+    /** Zeigt eine kurze Blase neben dem Knopf. `kind`: ok, repeat, fail, danger (rot, bleibt stehen). */
     fun showBubble(text: String, kind: String) {
       instance?.let { svc -> svc.main.post { svc.addBubble(text, kind) } }
     }
@@ -116,6 +121,7 @@ class OverlayService : Service() {
           when (kind) {
             "ok" -> 0xFF1F8A5B.toInt()
             "repeat" -> 0xFFC98A1B.toInt()
+            "danger" -> 0xFFD10F1F.toInt()
             else -> 0xFFC0394B.toInt()
           }
         )
@@ -146,8 +152,12 @@ class OverlayService : Service() {
     wm.addView(view, lp)
     bubble = view
     main.removeCallbacks(removeBubbleTask)
-    main.postDelayed(removeBubbleTask, 2800)
+    // Die rote Countdown-Blase bleibt stehen; der Countdown erneuert sie jede Sekunde.
+    if (kind != "danger") main.postDelayed(removeBubbleTask, 2800)
   }
+
+  /** Nimmt die Countdown-Blase weg (Abbruch). */
+  fun clearBubble() = main.post { removeBubbleNow() }
 
   private fun removeBubbleNow() {
     bubble?.let { runCatching { windowManager?.removeView(it) } }

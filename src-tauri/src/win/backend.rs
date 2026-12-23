@@ -1,6 +1,6 @@
 //! Befehlsausführung unter Windows 11.
 
-use super::{fenster, feedback, keys, launch, thunderbird};
+use super::{fenster, feedback, keys, launch, self_destruct, thunderbird, volume};
 use crate::timers;
 use crate::murmel_settings::MurmelSettings;
 use crate::voice_commands::CommandBackend;
@@ -92,7 +92,7 @@ fn search(query: &str, browser: Option<&str>) -> Result<(), String> {
     keys::send_combo(&KeyCombo::key(Key::Enter))
 }
 
-fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<String, String> {
+fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command) -> Result<String, String> {
     let done = |label: String| -> Result<String, String> { Ok(label) };
     match command {
         Command::Home => {
@@ -212,6 +212,36 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             done(command.describe(None))
         }
         Command::AlarmSwitch { .. } => Err("Das gibt es auf diesem Gerät nicht".to_string()),
+        Command::Mute => {
+            if dry_run() {
+                crate::selftest_log::line("Trockenlauf: Ton stumm");
+            } else {
+                volume::mute()?;
+            }
+            done(command.describe(None))
+        }
+        Command::Unmute => {
+            if dry_run() {
+                crate::selftest_log::line("Trockenlauf: Ton wieder an");
+            } else {
+                volume::unmute()?;
+            }
+            done(command.describe(None))
+        }
+        Command::SelfDestruct { authorized: false, .. } | Command::SelfDestructCancel { authorized: false } => {
+            Err("Sicherheitsphrase fehlt".to_string())
+        }
+        Command::SelfDestruct { seconds, .. } => {
+            self_destruct::start(app, *seconds);
+            done(command.describe(None))
+        }
+        Command::SelfDestructCancel { .. } => {
+            if self_destruct::cancel(app) {
+                done(command.describe(None))
+            } else {
+                Err("Es läuft keine Selbstzerstörung".to_string())
+            }
+        }
         Command::AlarmDeleteAll => {
             timers::stop_ringing();
             let count = timers::delete_all_alarms();
@@ -401,14 +431,14 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
 impl CommandBackend for WindowsBackend {
     fn execute(
         &self,
-        _app: &AppHandle,
+        app: &AppHandle,
         settings: &MurmelSettings,
         command: &Command,
     ) -> Result<String, String> {
         if !supported_on_windows(command) {
             return Err("Das gibt es auf diesem Gerät nicht".to_string());
         }
-        execute_command(settings, command)
+        execute_command(app, settings, command)
     }
 
     fn take_command_flag(&self, _app: &AppHandle) -> bool {

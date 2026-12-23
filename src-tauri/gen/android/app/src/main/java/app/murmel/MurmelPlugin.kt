@@ -165,6 +165,16 @@ class AlarmSwitchArgs {
 }
 
 @InvokeArg
+class MuteAllArgs {
+  var on: Boolean = true
+}
+
+@InvokeArg
+class CountdownArgs {
+  var seconds: Int = 0
+}
+
+@InvokeArg
 class ClockArgs {
   lateinit var what: String
   var delete: Boolean = false
@@ -430,7 +440,7 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
 
   @Command
   fun timer(invoke: Invoke) {
-    invoke.resolve(CommandActions.timer(appContext, invoke.parseArgs(SecondsArgs::class.java).seconds))
+    invoke.resolve(CommandActions.timer(appContext, invoke.parseArgs(CountdownArgs::class.java).seconds))
   }
 
   @Command
@@ -693,6 +703,23 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   fun alarmSwitch(invoke: Invoke) {
     val args = invoke.parseArgs(AlarmSwitchArgs::class.java)
     Thread { invoke.resolve(ClockAutomation.alarmSwitch(appContext, args.on, args.hour, args.minute)) }.start()
+  }
+
+  /** Alles stumm schalten (Medien, Klingelton, Benachrichtigungen) und die Lautstärken merken, oder zurückstellen. */
+  @Command
+  fun muteAll(invoke: Invoke) {
+    val on = invoke.parseArgs(MuteAllArgs::class.java).on
+    invoke.resolve(VolumeMute.set(appContext, on))
+  }
+
+  @Command
+  fun selfDestruct(invoke: Invoke) {
+    invoke.resolve(SelfDestruct.start(appContext, invoke.parseArgs(SecondsArgs::class.java).seconds))
+  }
+
+  @Command
+  fun selfDestructCancel(invoke: Invoke) {
+    invoke.resolve(SelfDestruct.cancel())
   }
 
   @Command

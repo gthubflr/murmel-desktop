@@ -43,9 +43,41 @@ pub fn create(app: &AppHandle) {
     }
 }
 
+/// Läuft gerade eine Blase ohne Ende (Countdown)?
+static STICKY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn is_sticky() -> bool {
+    STICKY.load(Ordering::SeqCst)
+}
+
+/// Zeigt `text` ohne Ablauf (Countdown); jede neue Anzeige ersetzt die alte.
+pub fn show_sticky(app: &AppHandle, kind: &str, text: &str) {
+    STICKY.store(true, Ordering::SeqCst);
+    place_and_show(app, kind, text);
+    GENERATION.fetch_add(1, Ordering::SeqCst);
+}
+
+/// Versteckt die Blase sofort und beendet eine Blase ohne Ende.
+pub fn hide(app: &AppHandle) {
+    STICKY.store(false, Ordering::SeqCst);
+    GENERATION.fetch_add(1, Ordering::SeqCst);
+    if let Some(window) = app.get_webview_window(LABEL) {
+        let _ = window.hide();
+    }
+}
+
 /// Zeigt `text` in der Farbe zu `kind` (`ok`, `repeat`, `fail`) und versteckt die Blase nach
 /// ein paar Sekunden wieder.
 pub fn show(app: &AppHandle, kind: &str, text: &str) {
+    // Während eines Countdowns bleibt die rote Blase stehen.
+    if is_sticky() {
+        return;
+    }
+    place_and_show(app, kind, text);
+    schedule_hide(app);
+}
+
+fn place_and_show(app: &AppHandle, kind: &str, text: &str) {
     let Some(window) = app.get_webview_window(LABEL) else {
         return;
     };
@@ -61,7 +93,9 @@ pub fn show(app: &AppHandle, kind: &str, text: &str) {
     }
     let _ = app.emit_to(LABEL, "murmel-bubble", json!({ "kind": kind, "text": text }));
     let _ = window.show();
+}
 
+fn schedule_hide(app: &AppHandle) {
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     let app = app.clone();
     std::thread::spawn(move || {

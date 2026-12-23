@@ -87,6 +87,12 @@ pub fn spawn_if_requested(app: &AppHandle) {
                 let delay = value.get("delay_ms").and_then(|v| v.as_u64()).unwrap_or(0);
                 std::thread::sleep(std::time::Duration::from_millis(delay));
                 let forced = value.get("forced").and_then(|v| v.as_bool()).unwrap_or(false);
+                // Autorisierungswort für den Test (nur im Speicher), wie im Windows-Selbsttest.
+                if let Some(phrase) = value.get("kasa_auth").and_then(|v| v.as_str()) {
+                    let mut settings = crate::murmel_settings::current();
+                    settings.kasa_auth = phrase.to_string();
+                    crate::murmel_settings::override_current(settings);
+                }
                 let handled = crate::voice_commands::handle_text_selftest(&app, text, forced);
                 eprintln!("selftest: Befehl behandelt: {handled}");
                 // Folgebefehl (z. B. „Nummer 2“ nach einer Rückfrage), ohne erzwungenen Modus.

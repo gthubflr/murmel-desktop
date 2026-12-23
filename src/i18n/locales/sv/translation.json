@@ -1006,7 +1006,7 @@
         "add": "Add socket",
         "note": "Works only in the home network, with the older Kasa firmware (no login). The MAC address is on the socket label and in the Kasa app under device info.",
         "auth": "Authorization phrase (required)",
-        "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched.",
+        "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched. The same phrase is required for \"initiate self-destruct sequence\" and for cancelling it.",
         "searchNet": "Search network (empty = automatic)",
         "searchNetHint": "Murmel looks for lights and sockets in the networks of this computer. Enter a network like 192.168.1.0/24 to search there as well (for example with a VPN or on another Wi-Fi). \"192.168.1\" is enough.",
         "check": "Search and check devices",
