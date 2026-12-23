@@ -60,6 +60,8 @@ pub enum Command {
     VolumeBy { percent: i32 },
     /// Lautstärke auf das Maximum stellen.
     VolumeMax,
+    /// Lautstärke auf einen Zielwert in Prozent stellen.
+    VolumeSet { percent: i32 },
     Timer { seconds: u32 },
     Alarm { hour: u8, minute: u8 },
     PowerMenu,
@@ -216,6 +218,7 @@ impl Command {
             Command::VolumeUp => "Lauter".into(),
             Command::VolumeDown => "Leiser".into(),
             Command::VolumeMax => "Lautstärke maximal".into(),
+            Command::VolumeSet { percent } => format!("Lautstärke {percent} %"),
             Command::VolumeBy { percent } if *percent >= 0 => format!("Lauter um {percent} %"),
             Command::VolumeBy { percent } => format!("Leiser um {} %", -percent),
             Command::Timer { seconds } => format!("Timer {}", duration_text(*seconds)),
@@ -878,6 +881,16 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
         let hundred = has(tokens, &["auf"]) && tokens.iter().any(|t| parse_number(t) == Some(100));
         if about_sound && (max_word || hundred) {
             return Some(Command::VolumeMax);
+        }
+    }
+    {
+        let about_sound = has(tokens, &["lautstaerke", "ton"]);
+        let relative = has(tokens, &["lauter", "leiser", "erhoehen", "senken", "senke", "verringern", "reduzieren", "runter", "hoch", "rauf", "um"]);
+        let set_word = has(tokens, &["auf", "setze", "setzen", "stelle", "stellen", "einstellen", "stell"]);
+        if about_sound && (set_word || tokens.len() <= 3) && !relative {
+            if let Some(n) = tokens.iter().filter_map(|t| parse_number(t)).find(|n| (1..=99).contains(n)) {
+                return Some(Command::VolumeSet { percent: n as i32 });
+            }
         }
     }
     // „Lautstärke um 10 Prozent erhöhen“, „Ton 10% lauter“, „20 Prozent leiser“ (das %-Zeichen fällt beim Normalisieren weg).
@@ -1979,6 +1992,18 @@ mod tests {
         assert!(!supported_on_android(&StartMenu));
         assert!(!supported_on_android(&StartSearch("x".into())));
         assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn volume_set_to_target() {
+        for (t, p) in [("setze die Lautstärke auf 79%", 79), ("Lautstärke auf 50 Prozent", 50), ("stelle den Ton auf 30 Prozent", 30), ("Lautstärke auf 5%", 5), ("setze die Lautstärke auf neunundsiebzig Prozent", 79), ("Lautstärke 79 Prozent", 79), ("Ton 40%", 40), ("setze Lautstärke 65", 65), ("stelle die Lautstärke auf 12% ein", 12), ("Lautstärke einstellen auf 90 Prozent", 90), ("Lautstärke 99", 99), ("Lautstärke auf 1 Prozent", 1)] {
+            assert_eq!(cmds(t), vec![VolumeSet { percent: p }], "{t}");
+        }
+        assert_eq!(cmds("Lautstärke auf 100 Prozent"), vec![VolumeMax]);
+        assert_eq!(cmds("Lautstärke auf Null"), vec![Mute]);
+        assert_eq!(cmds("Lautstärke auf 0 Prozent"), vec![Mute]);
+        assert_eq!(cmds("Lautstärke um 10 Prozent erhöhen"), vec![VolumeBy { percent: 10 }]);
+        assert_eq!(VolumeSet { percent: 79 }.describe(None), "Lautstärke 79 %");
     }
 
     #[test]

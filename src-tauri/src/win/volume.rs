@@ -91,3 +91,18 @@ pub fn maximum() -> Result<(), String> {
     }
     Ok(())
 }
+
+/// Stellt die Hauptlautstärke auf `percent` Prozent und hebt eine Stummschaltung auf.
+pub fn set_percent(percent: i32) -> Result<(), String> {
+    let volume = endpoint()?;
+    unsafe {
+        volume.SetMute(false, std::ptr::null()).map_err(|e| e.to_string())?;
+        volume
+            .SetMasterVolumeLevelScalar((percent as f32 / 100.0).clamp(0.0, 1.0), std::ptr::null())
+            .map_err(|e| e.to_string())?;
+    }
+    if let Ok(mut saved) = SAVED.lock() {
+        *saved = None;
+    }
+    Ok(())
+}

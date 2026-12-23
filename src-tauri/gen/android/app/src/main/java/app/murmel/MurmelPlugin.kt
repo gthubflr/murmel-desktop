@@ -710,6 +710,12 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     Thread { invoke.resolve(ClockAutomation.alarmSwitch(appContext, args.on, args.hour, args.minute)) }.start()
   }
 
+  /** Medienlautstärke auf einen Zielwert in Prozent stellen. */
+  @Command
+  fun volumeSet(invoke: Invoke) {
+    invoke.resolve(CommandActions.volumeSet(appContext, invoke.parseArgs(PercentArgs::class.java).percent))
+  }
+
   /** Medienlautstärke um Prozent des Bereichs ändern. */
   @Command
   fun volumeBy(invoke: Invoke) {

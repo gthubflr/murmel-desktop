@@ -142,8 +142,8 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Lautstärke und Ton",
-    say: ["Lautstärke um 10 Prozent erhöhen", "Ton um 10% lauter stellen", "Ton 20 Prozent leiser", "Lautstärke auf Maximum"],
-    what: "Ändert die Hauptlautstärke um so viele Prozentpunkte, „Lautstärke auf Maximum“ stellt sie ganz auf. Auch „Lautstärke senken um 20 Prozent“. Beim Lauterstellen endet eine Stummschaltung.",
+    say: ["Lautstärke um 10 Prozent erhöhen", "Ton um 10% lauter stellen", "Ton 20 Prozent leiser", "Lautstärke auf Maximum", "Setze die Lautstärke auf 79%"],
+    what: "Ändert die Hauptlautstärke um so viele Prozentpunkte, „Lautstärke auf Maximum“ stellt sie ganz auf, „Lautstärke auf 79 Prozent“ auf einen Zielwert. Auch „Lautstärke senken um 20 Prozent“. Beim Lauterstellen endet eine Stummschaltung.",
   },
   {
     group: "Lautstärke und Ton",

@@ -108,6 +108,16 @@ object CommandActions {
     return ok()
   }
 
+  /** Medienlautstärke auf `percent` Prozent des Bereichs stellen (gerundet), mit Anzeige. */
+  fun volumeSet(context: Context, percent: Int): JSObject {
+    val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    val stream = AudioManager.STREAM_MUSIC
+    val max = audio.getStreamMaxVolume(stream)
+    val wanted = Math.round(max * percent.coerceIn(0, 100) / 100.0).toInt().coerceIn(0, max)
+    audio.setStreamVolume(stream, wanted, AudioManager.FLAG_SHOW_UI)
+    return ok()
+  }
+
   // ---- Globale Aktionen (über die Bedienungshilfe) ----
   fun global(action: String): JSObject {
     val service = PasteAccessibilityService.instance

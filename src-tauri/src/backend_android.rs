@@ -125,6 +125,10 @@ fn execute(
             bridge::act(app, "stopClock", json!({ "what": "alarm", "delete": delete }))?;
             ok(command.describe(None))
         }
+        Command::VolumeSet { percent } => {
+            bridge::act(app, "volumeSet", json!({ "percent": percent }))?;
+            ok(command.describe(None))
+        }
         Command::VolumeMax => {
             bridge::act(app, "volumeBy", json!({ "percent": 100 }))?;
             ok(command.describe(None))

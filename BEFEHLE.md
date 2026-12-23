@@ -25,7 +25,7 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Musik | „Pause“, „Musik stopp“ | Anhalten |
 | Musik | „nächstes Lied“, „vorheriges Lied“, „Lied zurück“ | Titel wechseln |
 | Lautstärke | „lauter“, „leiser“, „Lautstärke erhöhen / runter“ | Medienlautstärke eine Stufe |
-| Lautstärke | „Lautstärke um 10 Prozent erhöhen“, „Ton 20 Prozent leiser“, „Ton um 10% lauter stellen“, „Lautstärke auf Maximum“ | Medienlautstärke um Prozent des Bereichs (mindestens eine Stufe) |
+| Lautstärke | „Lautstärke um 10 Prozent erhöhen“, „Ton 20 Prozent leiser“, „Ton um 10% lauter stellen“, „Lautstärke auf Maximum“, „Setze die Lautstärke auf 79%“ | Medienlautstärke um Prozent des Bereichs (mindestens eine Stufe), ganz auf oder auf einen Zielwert (gerundet auf die Stufen) |
 | Ton | „Lautstärke auf Null“, „Ton stummschalten“, „Ton aus“ | Schaltet Medien, Klingelton und Benachrichtigungen (nicht den Wecker) stumm und merkt sich die Lautstärken |
 | Ton | „Lautstärke auf vorherigen Wert“, „Ton einschalten“, „Stummschaltung aufheben“ | Stellt die gemerkten Lautstärken wieder her |
 | Selbstzerstörung | „Sesam öffne dich, Selbstzerstörungssequenz initiieren, Countdown 00:05:00“, „… Countdown 15 Sekunden“ | Fährt nach dem Countdown (Stunden:Minuten:Sekunden oder in Worten) herunter, Restzeit in roter Blase. Nur mit dem Autorisierungswort der Steckdosen im selben Satz (Android: am Ende wird das Ausschaltmenü über die Bedienungshilfe bedient) |
