@@ -99,6 +99,8 @@ pub enum Command {
     StartSearch(String),
     /// Alle Wecker löschen (nur Windows; Timer und Wecker sind dort selbst verwaltet).
     AlarmDeleteAll,
+    /// Alle Wecker (oder alle einer Uhrzeit) ein- oder ausschalten, ohne sie zu löschen (Android).
+    AlarmSwitch { on: bool, time: Option<(u8, u8)> },
     /// Alle Timer und alle Wecker löschen (nur Windows).
     ScheduleClear,
     /// Die letzten Wörter im aktuellen Textfeld löschen (Strg+Rücktaste bzw. Textbearbeitung).
@@ -233,6 +235,13 @@ impl Command {
             Command::StartMenu => "Startmenü".into(),
             Command::StartSearch(query) => format!("Startmenü: {query}"),
             Command::AlarmDeleteAll => "Alle Wecker gelöscht".into(),
+            Command::AlarmSwitch { on, time } => {
+                let state = if *on { "eingeschaltet" } else { "ausgeschaltet" };
+                match time {
+                    Some((h, m)) => format!("Alle Wecker um {h:02}:{m:02} {state}"),
+                    None => format!("Alle Wecker {state}"),
+                }
+            }
             Command::ScheduleClear => "Alle Timer und Wecker gelöscht".into(),
             Command::SettingsTopic { label, .. } => format!("Öffne {label}"),
             Command::TimerResume => "Timer läuft weiter".into(),
@@ -789,6 +798,14 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
         return timer_seconds(tokens).map(|seconds| Command::Timer { seconds });
     }
     if has(tokens, &["wecker"]) {
+        // „alle Wecker (um 7:30) deaktivieren / aktivieren / ausschalten / einschalten“: nur schalten.
+        if !delete && has(tokens, &["alle", "alles", "saemtliche"]) {
+            let on = has(tokens, ON) || tokens.iter().any(|t| t.starts_with("aktivier"));
+            let off = has(tokens, OFF) || tokens.iter().any(|t| t.starts_with("deaktivier"));
+            if on != off {
+                return Some(Command::AlarmSwitch { on, time: alarm_time(tokens) });
+            }
+        }
         if delete && has(tokens, &["alle", "alles", "saemtliche"]) {
             return Some(Command::AlarmDeleteAll);
         }
@@ -1864,6 +1881,34 @@ mod tests {
         assert!(!supported_on_android(&StartMenu));
         assert!(!supported_on_android(&StartSearch("x".into())));
         assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn switching_all_alarms_on_and_off() {
+        let off = |t| AlarmSwitch { on: false, time: t };
+        let on = |t| AlarmSwitch { on: true, time: t };
+        assert_eq!(cmds("alle Wecker abschalten"), vec![off(None)]);
+        assert_eq!(cmds("schalte alle Wecker aus"), vec![off(None)]);
+        assert_eq!(cmds("alle Wecker deaktivieren"), vec![off(None)]);
+        assert_eq!(cmds("deaktiviere alle Wecker"), vec![off(None)]);
+        assert_eq!(cmds("alle Wecker ausschalten"), vec![off(None)]);
+        assert_eq!(cmds("alle Wecker aktivieren"), vec![on(None)]);
+        assert_eq!(cmds("aktiviere alle Wecker"), vec![on(None)]);
+        assert_eq!(cmds("alle Wecker einschalten"), vec![on(None)]);
+        assert_eq!(cmds("schalte alle Wecker ein"), vec![on(None)]);
+        // Mit Uhrzeit.
+        assert_eq!(cmds("alle Wecker um 7:30 deaktivieren"), vec![off(Some((7, 30)))]);
+        assert_eq!(cmds("alle Wecker um 7 Uhr 30 ausschalten"), vec![off(Some((7, 30)))]);
+        assert_eq!(cmds("alle Wecker um sechs Uhr aktivieren"), vec![on(Some((6, 0)))]);
+        assert_eq!(cmds("alle Wecker um 6:15 einschalten"), vec![on(Some((6, 15)))]);
+        assert_eq!(cmds("aktiviere alle Wecker um halb acht"), vec![on(Some((7, 30)))]);
+        // Nichts davon löscht oder ändert bestehende Befehle.
+        assert_eq!(cmds("alle Wecker löschen"), vec![AlarmDeleteAll]);
+        assert_eq!(cmds("Wecker aus"), vec![AlarmStop { delete: false }]);
+        assert_eq!(cmds("Wecker auf 7:30"), vec![Alarm { hour: 7, minute: 30 }]);
+        assert!(supported_on_android(&off(None)));
+        assert_eq!(off(Some((7, 30))).describe(None), "Alle Wecker um 07:30 ausgeschaltet");
+        assert_eq!(on(None).describe(None), "Alle Wecker eingeschaltet");
     }
 
     #[test]

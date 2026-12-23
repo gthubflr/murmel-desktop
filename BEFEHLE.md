@@ -29,6 +29,7 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Timer | „Timer stoppen“ / „pausieren“, „Timer fortsetzen“, „Timer löschen“, „alle Timer löschen“ | Murmel öffnet die Uhr-App und tippt selbst auf den Knopf (erster Timer der Liste), dauert 1 bis 2 Sekunden |
 | Wecker | „Wecker auf sieben Uhr dreißig“, „Wecker auf 7:30“, „Wecker auf halb acht“ | Stellt einen Wecker |
 | Wecker | „Wecker aus“, „Wecker löschen“ | Stoppt / löscht den nächsten Wecker (abhängig von der Uhr-App) |
+| Wecker | „Alle Wecker abschalten“, „alle Wecker um 7:30 deaktivieren“, „alle Wecker aktivieren“ | Schaltet alle Wecker (oder alle einer Uhrzeit) aus bzw. ein, ohne sie zu löschen; „aktivieren“ = „einschalten“, „deaktivieren“ = „ausschalten“ (nur Android, bedient die Uhr-App) |
 | Wecker | „Wecker am Mittwoch um sieben Uhr“, „Wecker auf Montag 6 Uhr 15“ | Wecker für einen Wochentag |
 | Wecker | „Wann klingelt der nächste Wecker“ | Zeigt (und liest vor), wann der nächste Wecker klingelt |
 | Wecker | „Welche Wecker habe ich“, „zeige meine Wecker“ | Öffnet die Weckerliste (Android gibt nur den nächsten Wecker heraus) |

@@ -158,6 +158,13 @@ class UrlArgs {
 }
 
 @InvokeArg
+class AlarmSwitchArgs {
+  var on: Boolean = false
+  var hour: Int = -1
+  var minute: Int = -1
+}
+
+@InvokeArg
 class ClockArgs {
   lateinit var what: String
   var delete: Boolean = false
@@ -679,6 +686,13 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   fun clockTimer(invoke: Invoke) {
     val action = invoke.parseArgs(ActionArgs::class.java).action
     Thread { invoke.resolve(ClockAutomation.timer(appContext, action)) }.start()
+  }
+
+  /** Alle Wecker (oder alle einer Uhrzeit) ein- oder ausschalten, ohne sie zu löschen. */
+  @Command
+  fun alarmSwitch(invoke: Invoke) {
+    val args = invoke.parseArgs(AlarmSwitchArgs::class.java)
+    Thread { invoke.resolve(ClockAutomation.alarmSwitch(appContext, args.on, args.hour, args.minute)) }.start()
   }
 
   @Command

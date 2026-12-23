@@ -211,6 +211,7 @@ fn execute_command(settings: &MurmelSettings, command: &Command) -> Result<Strin
             }
             done(command.describe(None))
         }
+        Command::AlarmSwitch { .. } => Err("Das gibt es auf diesem Gerät nicht".to_string()),
         Command::AlarmDeleteAll => {
             timers::stop_ringing();
             let count = timers::delete_all_alarms();

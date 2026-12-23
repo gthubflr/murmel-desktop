@@ -125,6 +125,11 @@ fn execute(
             bridge::act(app, "stopClock", json!({ "what": "alarm", "delete": delete }))?;
             ok(command.describe(None))
         }
+        Command::AlarmSwitch { on, time } => {
+            let (hour, minute) = time.map(|(h, m)| (h as i32, m as i32)).unwrap_or((-1, -1));
+            let message = bridge::act_message(app, "alarmSwitch", json!({ "on": on, "hour": hour, "minute": minute }))?;
+            ok(if message.is_empty() { command.describe(None) } else { message })
+        }
         Command::Light { target, on } | Command::LightAuthorized { target, on } => {
             let authorized = matches!(command, Command::LightAuthorized { .. });
             let message = crate::lights::run(settings, target, *on, authorized, &|devices, on| {

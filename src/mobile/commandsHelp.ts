@@ -168,6 +168,11 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Timer und Wecker",
+    say: ["Alle Wecker abschalten", "Alle Wecker um 7:30 deaktivieren", "Alle Wecker aktivieren"],
+    what: "Schaltet alle Wecker oder alle Wecker einer Uhrzeit aus bzw. ein, ohne sie zu löschen. Aktivieren und einschalten sowie deaktivieren und ausschalten sind gleichbedeutend. Murmel bedient dazu die Weckerliste der Uhr-App.",
+  },
+  {
+    group: "Timer und Wecker",
     say: ["Wecker am Mittwoch um sieben Uhr", "Wecker auf Montag 6 Uhr 15"],
     what: "Stellt einen Wecker für einen Wochentag.",
   },
