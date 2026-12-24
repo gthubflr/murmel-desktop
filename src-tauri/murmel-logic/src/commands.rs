@@ -99,6 +99,8 @@ pub enum Command {
     CustomKeys(String),
     /// Das Fenster unter dem Mauszeiger scrollen (nur Windows).
     Scroll { down: bool, amount: ScrollAmount },
+    /// Um ganze Seiten scrollen (Bild hoch/runter).
+    ScrollPages { down: bool, pages: u32 },
     /// Startmenü öffnen (nur Windows).
     StartMenu,
     /// Im Startmenü suchen: Startmenü öffnen und den Begriff tippen (nur Windows).
@@ -230,6 +232,9 @@ impl Command {
             Command::CustomKeys(name) => name.clone(),
             Command::Scroll { down: true, amount: ScrollAmount::Edge } => "Ganz nach unten".into(),
             Command::Scroll { down: false, amount: ScrollAmount::Edge } => "Ganz nach oben".into(),
+            Command::ScrollPages { down, pages } => {
+                format!("{pages} {} {}", if *pages == 1 { "Seite" } else { "Seiten" }, if *down { "nach unten" } else { "nach oben" })
+            }
             Command::Scroll { down: true, .. } => "Nach unten".into(),
             Command::Scroll { down: false, .. } => "Nach oben".into(),
             Command::Search { query, browser: None } => format!("Suche: {query}"),
@@ -1165,6 +1170,21 @@ fn key_command(tokens: &[&str]) -> Option<Command> {
     // Scrollen: „scrolle nach unten“, „ganz nach oben scrollen“.
     if has_prefix(tokens, "scroll") {
         let up = has(tokens, &["hoch", "oben", "rauf", "aufwaerts", "zurueck"]);
+        // „zum Anfang“, „zum Ende“, „zum Seitenanfang“.
+        if has(tokens, &["anfang", "seitenanfang", "dokumentanfang", "beginn", "seitenbeginn"]) {
+            return Some(Command::Scroll { down: false, amount: ScrollAmount::Edge });
+        }
+        if has(tokens, &["ende", "seitenende", "dokumentende", "schluss"]) {
+            return Some(Command::Scroll { down: true, amount: ScrollAmount::Edge });
+        }
+        // „scrolle 3 Seiten nach unten“, „eine Seite hoch“.
+        if let Some(i) = tokens.iter().position(|t| matches!(*t, "seite" | "seiten")) {
+            let count = if i > 0 { parse_number(tokens[i - 1]) } else { None };
+            let pages = count.or((tokens[i] == "seite").then_some(1));
+            if let Some(pages) = pages.filter(|p| (1..=200).contains(p)) {
+                return Some(Command::ScrollPages { down: !up, pages });
+            }
+        }
         let amount = if has(tokens, &["ganz"]) {
             ScrollAmount::Edge
         } else if has(tokens, &["viel", "weit", "mehr", "weiter"]) && !has(tokens, &["etwas"]) {
@@ -1992,6 +2012,29 @@ mod tests {
         assert!(!supported_on_android(&StartMenu));
         assert!(!supported_on_android(&StartSearch("x".into())));
         assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn scroll_to_edges_and_by_pages() {
+        let up_edge = vec![Scroll { down: false, amount: ScrollAmount::Edge }];
+        let down_edge = vec![Scroll { down: true, amount: ScrollAmount::Edge }];
+        for t in ["scrolle zum Anfang", "scrolle an den Anfang", "scrolle zum Seitenanfang", "scrolle ganz nach oben", "scrolle zum Beginn"] {
+            assert_eq!(cmds(t), up_edge, "{t}");
+        }
+        for t in ["scrolle zum Ende", "scrolle ans Ende", "scrolle zum Seitenende", "scrolle ganz nach unten", "scrolle bis zum Ende"] {
+            assert_eq!(cmds(t), down_edge, "{t}");
+        }
+        let pages = |down, pages| vec![ScrollPages { down, pages }];
+        assert_eq!(cmds("scrolle 3 Seiten nach unten"), pages(true, 3));
+        assert_eq!(cmds("scrolle drei Seiten nach oben"), pages(false, 3));
+        assert_eq!(cmds("scrolle eine Seite nach unten"), pages(true, 1));
+        assert_eq!(cmds("scrolle 2 Seiten runter"), pages(true, 2));
+        assert_eq!(cmds("scrolle zehn Seiten hoch"), pages(false, 10));
+        assert_eq!(cmds("scrolle eine Seite zurück"), pages(false, 1));
+        assert_eq!(cmds("scrolle nach unten"), vec![Scroll { down: true, amount: ScrollAmount::Normal }]);
+        assert_eq!(ScrollPages { down: true, pages: 3 }.describe(None), "3 Seiten nach unten");
+        assert_eq!(ScrollPages { down: false, pages: 1 }.describe(None), "1 Seite nach oben");
+        assert!(supported_on_android(&ScrollPages { down: true, pages: 2 }));
     }
 
     #[test]

@@ -170,3 +170,38 @@ pub fn scroll(down: bool, notches: i32) -> Result<(), String> {
     };
     send(&[input])
 }
+
+/// Dreht das Mausrad über der Mitte des Vordergrundfensters. Windows liefert das Rad an das Fenster
+/// unter dem Mauszeiger; läge der Zeiger woanders (z. B. auf der Folienleiste oder in einem anderen
+/// Fenster), würde das Falsche scrollen. Der Zeiger kehrt danach an seinen Platz zurück.
+pub fn scroll_foreground(down: bool, notches: i32) -> Result<(), String> {
+    use windows::Win32::Foundation::{POINT, RECT};
+    use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetForegroundWindow, GetWindowRect, SetCursorPos};
+    unsafe {
+        let mut old = POINT::default();
+        let have_old = GetCursorPos(&mut old).is_ok();
+        let mut rect = RECT::default();
+        if GetWindowRect(GetForegroundWindow(), &mut rect).is_ok() && rect.right > rect.left {
+            let _ = SetCursorPos((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2);
+            std::thread::sleep(std::time::Duration::from_millis(40));
+        }
+        let result = scroll(down, notches);
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        if have_old {
+            let _ = SetCursorPos(old.x, old.y);
+        }
+        result
+    }
+}
+
+/// Drückt „Bild hoch“ oder „Bild runter“ `times`-mal (Seite bzw. Folie weiter).
+pub fn page(down: bool, times: u32, pause_ms: u64) -> Result<(), String> {
+    let key = if down { VK_NEXT } else { VK_PRIOR };
+    for _ in 0..times {
+        press(&[key])?;
+        if pause_ms > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+        }
+    }
+    Ok(())
+}

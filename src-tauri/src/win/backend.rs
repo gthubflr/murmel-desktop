@@ -18,6 +18,28 @@ fn dry_run() -> bool {
     crate::selftest_log::test_env("MURMEL_DRY_RUN").is_some_and(|v| v == "1")
 }
 
+/// Ist das Vordergrundfenster eine Präsentation (Impress, PowerPoint)? Dort wechselt Strg+Pos1 nicht
+/// zuverlässig die Folie, „Bild hoch/runter“ aber immer.
+fn presentation_in_front() -> bool {
+    fenster::foreground().is_some_and(|w| {
+        let title = w.title.to_lowercase();
+        let process = w.process.to_lowercase();
+        title.contains("impress") || title.contains("powerpoint") || process == "powerpnt.exe" || process == "simpress.exe"
+    })
+}
+
+/// „Ganz nach oben/unten“: in Präsentationen mit Bild hoch/runter bis zur ersten/letzten Folie, sonst
+/// Strg+Pos1/Strg+Ende und zur Sicherheit ein langes Mausrad-Drehen über dem Vordergrundfenster.
+fn scroll_to_edge(down: bool) -> Result<(), String> {
+    if presentation_in_front() {
+        return keys::page(down, 400, 6);
+    }
+    let key = if down { Key::End } else { Key::Home };
+    keys::send_combo(&KeyCombo::ctrl(key))?;
+    std::thread::sleep(Duration::from_millis(150));
+    keys::scroll_foreground(down, 60)
+}
+
 fn lock_screen() -> Result<(), String> {
     if dry_run() {
         crate::selftest_log::line("Trockenlauf: Bildschirm sperren");
@@ -332,14 +354,15 @@ fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command
         }
         Command::Scroll { down, amount } => {
             match amount {
-                ScrollAmount::Edge => {
-                    let key = if *down { Key::End } else { Key::Home };
-                    keys::send_combo(&KeyCombo::ctrl(key))?;
-                }
-                ScrollAmount::Small => keys::scroll(*down, 2)?,
-                ScrollAmount::Normal => keys::scroll(*down, 5)?,
-                ScrollAmount::Large => keys::scroll(*down, 12)?,
+                ScrollAmount::Edge => scroll_to_edge(*down)?,
+                ScrollAmount::Small => keys::scroll_foreground(*down, 2)?,
+                ScrollAmount::Normal => keys::scroll_foreground(*down, 5)?,
+                ScrollAmount::Large => keys::scroll_foreground(*down, 12)?,
             }
+            done(command.describe(None))
+        }
+        Command::ScrollPages { down, pages } => {
+            keys::page(*down, *pages, 120)?;
             done(command.describe(None))
         }
         Command::Search { query, browser } => {

@@ -67,6 +67,16 @@ fn execute(
             bridge::act(app, "scroll", json!({ "down": down, "amount": amount }))?;
             ok(command.describe(None))
         }
+        Command::ScrollPages { down, pages } => {
+            // Eine „Seite“ ist ein großer Wisch; zwischen den Wischen eine Pause, bis der Inhalt steht.
+            for index in 0..*pages {
+                bridge::act(app, "scroll", json!({ "down": down, "amount": "large" }))?;
+                if index + 1 < *pages {
+                    std::thread::sleep(std::time::Duration::from_millis(450));
+                }
+            }
+            ok(command.describe(None))
+        }
         Command::Search { query, browser } => {
             // Eine Suchadresse im genannten Browser (oder im Standardbrowser).
             let url = Command::OpenUrl { url: murmel_logic::search_url(query), app: browser.clone() };

@@ -89,6 +89,11 @@ export const COMMANDS: CommandHelp[] = [
     what: "Dreht das Mausrad. Es scrollt das Fenster, über dem der Mauszeiger steht.",
   },
   {
+    group: "Scrollen",
+    say: ["Scrolle zum Anfang", "Scrolle zum Ende", "Scrolle 3 Seiten nach unten", "Scrolle eine Seite nach oben"],
+    what: "Springt ganz nach oben oder unten (in Impress und PowerPoint zur ersten bzw. letzten Folie) oder um ganze Seiten bzw. Folien weiter (Bild hoch/runter). „Ganz nach oben“ und „ganz nach unten“ gehen auch. Das Scrollen gilt dem Fenster im Vordergrund, nicht dem unter dem Mauszeiger.",
+  },
+  {
     group: "Web",
     say: ["suche in Firefox nach Wetter Berlin", "suche in Firefox Wetter Berlin", "suche nach Katzen"],
     what: "Holt den Browser nach vorn, springt in die Adressleiste, tippt den Suchbegriff, entfernt eine Autovervollständigung und drückt Enter (mit deiner Standardsuche). Der Suchbegriff geht bis zum Satzende. Läuft der Browser nicht, öffnet Murmel eine Google-Suche.",

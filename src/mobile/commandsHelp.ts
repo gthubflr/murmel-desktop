@@ -92,6 +92,11 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Navigation",
+    say: ["Scrolle zum Anfang", "Scrolle zum Ende", "Scrolle 3 Seiten nach unten", "Scrolle eine Seite nach oben"],
+    what: "Springt ganz nach oben oder unten oder scrollt um ganze Seiten (jeweils ein großer Wisch).",
+  },
+  {
+    group: "Navigation",
     say: ["zur Startseite", "Startbildschirm"],
     what: "Zeigt die Startseite.",
   },

@@ -55,6 +55,7 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Text | „Backspace“, „Entf“, „Wort löschen“, „die letzten drei Wörter löschen“, „lösche die nächsten zwei Wörter“, „lösche Zeile“, „Text löschen“ | Löscht im aktuellen Feld: ein Zeichen, Wörter links oder rechts vom Cursor, die Zeile oder alles |
 | Text | „Leertaste“, „neue Zeile“, „Enter“ | Leerzeichen, Zeilenumbruch oder Bestätigen |
 | Text | „Cursor ans Ende“, „Cursor an den Anfang“, „Zeilenanfang“, „Zeilenende“, „Cursor drei Zeichen nach links“ | Bewegt den Cursor im aktuellen Feld |
+| Scrollen | „Scrolle zum Anfang“, „Scrolle zum Ende“, „Scrolle 3 Seiten nach unten“, „Scrolle eine Seite nach oben“ | Ganz nach oben/unten bzw. um ganze Seiten (je ein großer Wisch) |
 | Scrollen | „scrolle nach unten“, „scrolle ganz nach oben“, „scrolle etwas nach unten“ | Wischt über den Bildschirm und scrollt die App im Vordergrund |
 | Web | „suche in Firefox nach Wetter Berlin“, „suche nach Katzen“ | Öffnet den Browser mit einer Google-Suche (ohne Browsernamen der Standardbrowser) |
 | Web | „öffne URL www.golem.de in Firefox“, „öffne golem punkt de“ | Öffnet die Seite im genannten Browser, sonst im Standardbrowser (Endung wie .de/.com nötig) |
