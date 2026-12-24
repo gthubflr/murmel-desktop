@@ -18,26 +18,56 @@ fn dry_run() -> bool {
     crate::selftest_log::test_env("MURMEL_DRY_RUN").is_some_and(|v| v == "1")
 }
 
-/// Ist das Vordergrundfenster eine Präsentation (Impress, PowerPoint)? Dort wechselt Strg+Pos1 nicht
-/// zuverlässig die Folie, „Bild hoch/runter“ aber immer.
-fn presentation_in_front() -> bool {
-    fenster::foreground().is_some_and(|w| {
-        let title = w.title.to_lowercase();
-        let process = w.process.to_lowercase();
-        title.contains("impress") || title.contains("powerpoint") || process == "powerpnt.exe" || process == "simpress.exe"
-    })
+/// Womit das Vordergrundfenster zur ersten oder letzten Seite springt.
+enum EdgeMode {
+    /// Impress im Bearbeiten: Esc (verlässt Textbearbeitung), dann Pos1/Ende springt zur ersten/letzten Folie.
+    /// Strg+Pos1/Ende wechselt dort nie die Folie, es markiert nur Objekte.
+    ImpressEditor,
+    /// Laufende Bildschirmpräsentation: Pos1/Ende, kein Esc (das würde die Präsentation beenden).
+    SlideShow,
+    /// PowerPoint: „Bild hoch/runter“ bis zum Rand.
+    PowerPoint,
+    /// Alles andere: Strg+Pos1/Strg+Ende und zur Sicherheit ein langes Mausrad-Drehen.
+    Generic,
 }
 
-/// „Ganz nach oben/unten“: in Präsentationen mit Bild hoch/runter bis zur ersten/letzten Folie, sonst
-/// Strg+Pos1/Strg+Ende und zur Sicherheit ein langes Mausrad-Drehen über dem Vordergrundfenster.
-fn scroll_to_edge(down: bool) -> Result<(), String> {
-    if presentation_in_front() {
-        return keys::page(down, 400, 6);
+fn edge_mode() -> EdgeMode {
+    let Some(w) = fenster::foreground() else { return EdgeMode::Generic };
+    let title = w.title.to_lowercase();
+    let process = w.process.to_lowercase();
+    if process == "powerpnt.exe" {
+        return if title.contains("bildschirmpräsentation") || title.contains("slide show") {
+            EdgeMode::SlideShow
+        } else {
+            EdgeMode::PowerPoint
+        };
     }
-    let key = if down { Key::End } else { Key::Home };
-    keys::send_combo(&KeyCombo::ctrl(key))?;
-    std::thread::sleep(Duration::from_millis(150));
-    keys::scroll_foreground(down, 60)
+    if w.class == "SALTMPSUBFRAME" || title.starts_with("präsentieren") || title.starts_with("presenting") {
+        return EdgeMode::SlideShow;
+    }
+    if title.contains("impress") {
+        return EdgeMode::ImpressEditor;
+    }
+    EdgeMode::Generic
+}
+
+/// „Ganz nach oben/unten“, je nach Programm.
+fn scroll_to_edge(down: bool) -> Result<(), String> {
+    let edge_key = if down { Key::End } else { Key::Home };
+    match edge_mode() {
+        EdgeMode::ImpressEditor => {
+            keys::send_combo(&KeyCombo::key(Key::Escape))?;
+            std::thread::sleep(Duration::from_millis(120));
+            keys::send_combo(&KeyCombo::key(edge_key))
+        }
+        EdgeMode::SlideShow => keys::send_combo(&KeyCombo::key(edge_key)),
+        EdgeMode::PowerPoint => keys::page(down, 400, 6),
+        EdgeMode::Generic => {
+            keys::send_combo(&KeyCombo::ctrl(edge_key))?;
+            std::thread::sleep(Duration::from_millis(150));
+            keys::scroll_foreground(down, 60)
+        }
+    }
 }
 
 fn lock_screen() -> Result<(), String> {
