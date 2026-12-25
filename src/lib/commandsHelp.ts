@@ -143,7 +143,7 @@ export const COMMANDS: CommandHelp[] = [
   {
     group: "Musik und Lautstärke",
     say: ["springe 3 Lieder vor", "gehe 2 Lieder zurück", "gehe zum ersten Lied", "gehe zum letzten Lied", "gehe zum Anfang der Playlist"],
-    what: "Mehrere Lieder vor oder zurück sowie zum ersten oder letzten Lied. Das geschieht mit der Medientaste „Nächstes/Vorheriges“, mehrfach gedrückt (zurück: ein Druck mehr, weil der erste das laufende Lied von vorn startet). „Erstes/letztes Lied“ drückt bis zu 100-mal; in längeren Wiedergabelisten wird der Rand dann nicht erreicht.",
+    what: "Mehrere Lieder vor oder zurück (die Medientaste „Nächstes/Vorheriges“ mehrfach gedrückt). „Zum ersten/letzten Lied“ geht unter Windows nicht: Player wie AIMP bieten dafür keine Schnittstelle, und die Tasten würden bei eingeschalteter Wiederholung über den Rand hinauslaufen.",
   },
   {
     group: "Musik und Lautstärke",

@@ -193,18 +193,13 @@ pub fn supported_on_android(command: &Command) -> bool {
     }
 }
 
-/// So viele Tastendrücke „Nächstes/Vorheriges“ gehen für „zum ersten/letzten Lied“ (Wiedergabelisten
-/// kennen keine „Sprung zum Anfang“-Taste; bei längeren Listen wird der Rand nicht erreicht).
-pub const MUSIC_EDGE_PRESSES: u32 = 100;
-
 impl Command {
-    /// Für Musikbefehle mit mehreren Schritten: (vorwärts?, Anzahl Tastendrücke). Zurück braucht
-    /// einen Druck mehr, weil der erste das laufende Lied von vorn startet.
+    /// Für „x Lieder vor/zurück“: (vorwärts?, Anzahl Tastendrücke). Ein Druck auf „Vorheriges“ geht bei
+    /// AIMP sofort ein Lied zurück (kein Neustart des laufenden Liedes), also genau x Drücke.
     pub fn music_plan(&self) -> Option<(bool, u32)> {
         match self {
             Command::MusicSkip { forward: true, count } => Some((true, *count)),
-            Command::MusicSkip { forward: false, count } => Some((false, count + 1)),
-            Command::MusicEdge { last } => Some((*last, MUSIC_EDGE_PRESSES)),
+            Command::MusicSkip { forward: false, count } => Some((false, *count)),
             _ => None,
         }
     }
@@ -2101,12 +2096,11 @@ mod tests {
 
     #[test]
     fn music_key_plan() {
-        // Vorwärts: so viele Tastendrücke wie Lieder. Zurück: einer mehr, denn der erste startet das
-        // laufende Lied von vorn (nach mehr als 3 Sekunden Spielzeit).
+        // So viele Tastendrücke wie Lieder, vorwärts wie zurück (AIMP geht sofort ein Lied zurück).
         assert_eq!(MusicSkip { forward: true, count: 3 }.music_plan(), Some((true, 3)));
-        assert_eq!(MusicSkip { forward: false, count: 3 }.music_plan(), Some((false, 4)));
-        assert_eq!(MusicEdge { last: true }.music_plan(), Some((true, MUSIC_EDGE_PRESSES)));
-        assert_eq!(MusicEdge { last: false }.music_plan(), Some((false, MUSIC_EDGE_PRESSES)));
+        assert_eq!(MusicSkip { forward: false, count: 3 }.music_plan(), Some((false, 3)));
+        // „Zum ersten/letzten Lied“ läuft über die Wiedergabeliste, nicht über Tasten.
+        assert_eq!(MusicEdge { last: true }.music_plan(), None);
         assert_eq!(MusicNext.music_plan(), None);
     }
 

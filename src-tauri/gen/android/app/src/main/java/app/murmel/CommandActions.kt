@@ -71,7 +71,34 @@ object CommandActions {
   }
 
   // ---- Musik und Lautstärke ----
+  /** Ist der Benachrichtigungszugriff für Murmel eingeschaltet (nötig für die Wiedergabeliste)? */
+  fun mediaAccess(context: Context): Boolean =
+    androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context)
+      .contains(context.packageName)
+
+  /** Springt in der Wiedergabeliste des laufenden Players zum ersten oder letzten Eintrag. */
+  private fun queueEdge(context: Context, last: Boolean): JSObject {
+    if (!mediaAccess(context)) {
+      return fail("Für den Sprung zum ersten oder letzten Lied fehlt der Wiedergabe-Zugriff. Bitte in Murmel unter Start „Wiedergabe-Zugriff“ erlauben.")
+    }
+    val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as android.media.session.MediaSessionManager
+    val sessions = try {
+      manager.getActiveSessions(android.content.ComponentName(context, MurmelMediaListener::class.java))
+    } catch (e: SecurityException) {
+      return fail("Der Wiedergabe-Zugriff ist nicht aktiv. Bitte in den Android-Einstellungen für Murmel einschalten.")
+    }
+    val session = sessions.firstOrNull { it.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING }
+      ?: sessions.firstOrNull()
+      ?: return fail("Es läuft kein Player.")
+    val queue = session.queue
+    if (queue.isNullOrEmpty()) return fail("Dieser Player stellt keine Wiedergabeliste bereit.")
+    val target = if (last) queue.last() else queue.first()
+    session.transportControls.skipToQueueItem(target.queueId)
+    return ok()
+  }
+
   fun media(context: Context, action: String): JSObject {
+    if (action == "first" || action == "last") return queueEdge(context, action == "last")
     val code = when (action) {
       "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
       "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE

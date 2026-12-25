@@ -326,10 +326,16 @@ fn execute(
             ok(String::new())
         }
         Command::MusicPause => media(app, command, "pause"),
-        Command::MusicSkip { .. } | Command::MusicEdge { .. } => {
+        Command::MusicEdge { last } => {
+            // Über die Wiedergabeliste des Players (Benachrichtigungszugriff); Tasten würden bei
+            // eingeschalteter Wiederholung über den Rand hinaus weiterlaufen.
+            bridge::act(app, "media", json!({ "action": if *last { "last" } else { "first" } }))?;
+            Ok(command.describe(None))
+        }
+        Command::MusicSkip { .. } => {
             // Mehrere Lieder: Medientaste „Nächstes/Vorheriges“ mehrmals mit kurzer Pause.
             let (forward, presses) = command.music_plan().unwrap_or((true, 0));
-            let gap = std::time::Duration::from_millis(if matches!(command, Command::MusicEdge { .. }) { 150 } else { 300 });
+            let gap = std::time::Duration::from_millis(300);
             for index in 0..presses {
                 media(app, command, if forward { "next" } else { "previous" })?;
                 if index + 1 < presses {

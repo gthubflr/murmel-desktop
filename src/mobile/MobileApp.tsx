@@ -1144,6 +1144,7 @@ interface AndroidStatus {
   overlay: boolean;
   accessibility: boolean;
   battery: boolean;
+  media_access?: boolean;
   calls?: boolean;
   calendar?: boolean;
   running: boolean;
@@ -1180,7 +1181,7 @@ function StepRow({
         <span className="m-chip de">{S.done}</span>
       ) : (
         <button className="m-btn primary m-step-btn" onClick={() => onRequest(kind)}>
-          {kind === "accessibility" || kind === "overlay" || kind === "battery"
+          {kind === "accessibility" || kind === "overlay" || kind === "battery" || kind === "media_access"
             ? S.openSettings
             : S.allow}
         </button>
@@ -1308,6 +1309,14 @@ function StartTab() {
             hint={S.permCalendarHint}
             ok={!!status.calendar}
             kind="calendar"
+            optional
+            onRequest={request}
+          />
+          <StepRow
+            title={S.permMediaAccess}
+            hint={S.permMediaAccessHint}
+            ok={!!status.media_access}
+            kind="media_access"
             optional
             onRequest={request}
           />

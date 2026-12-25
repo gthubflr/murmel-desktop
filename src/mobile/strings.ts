@@ -185,6 +185,9 @@ export const S = {
   permAccessibility: "Bedienungshilfe",
   permAccessibilityHint:
     "Fügt den Text in das Eingabefeld ein. In den Einstellungen unter Installierte Apps Murmel einschalten. Ist es grau: Android-Einstellungen, Apps, Murmel, oben rechts die drei Punkte, Eingeschränkte Einstellungen zulassen.",
+  permMediaAccess: "Wiedergabe-Zugriff",
+  permMediaAccessHint:
+    "Nur für „gehe zum ersten/letzten Lied“. Android nennt es Benachrichtigungszugriff; Murmel liest keine Benachrichtigungen, braucht die Berechtigung aber, um die Wiedergabeliste deines Players anzusprechen. In den Einstellungen Murmel einschalten.",
   permBattery: "Akku-Optimierung ausschalten",
   permBatteryHint: "Damit Android Murmel im Hintergrund nicht beendet.",
   optional: "Empfohlen",

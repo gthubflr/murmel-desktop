@@ -274,6 +274,7 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     ret.put("overlay", Settings.canDrawOverlays(activity))
     ret.put("accessibility", accessibilityEnabled() && PasteAccessibilityService.instance != null)
     ret.put("battery", power.isIgnoringBatteryOptimizations(activity.packageName))
+    ret.put("media_access", CommandActions.mediaAccess(activity))
     ret.put(
       "calls",
       granted(Manifest.permission.READ_CONTACTS) && granted(Manifest.permission.CALL_PHONE)
@@ -310,6 +311,8 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
         activity.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
       "battery" ->
         activity.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg))
+      "media_access" ->
+        activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
       else -> {
         invoke.reject("Unbekannte Berechtigung: $kind")
         return

@@ -23,6 +23,9 @@ pub struct AndroidStatus {
     /// Kalender lesen erlaubt
     #[serde(default)]
     pub calendar: bool,
+    /// Benachrichtigungszugriff für die Wiedergabeliste (zum ersten/letzten Lied)
+    #[serde(default)]
+    pub media_access: bool,
     /// Der schwebende Knopf (Vordergrunddienst) läuft
     pub running: bool,
     /// Ergebnis des letzten Einfügeversuchs, als Text (leer, wenn noch keiner lief)

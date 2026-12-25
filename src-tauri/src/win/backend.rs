@@ -184,10 +184,14 @@ fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command
             keys::media_play_pause()?;
             done(command.describe(None))
         }
-        Command::MusicSkip { .. } | Command::MusicEdge { .. } => {
+        Command::MusicEdge { .. } => Err(
+            "Zum ersten oder letzten Lied geht unter Windows nicht: der Player stellt dafür keine Schnittstelle bereit."
+                .to_string(),
+        ),
+        Command::MusicSkip { .. } => {
             // Mehrere Lieder: Taste „Nächstes/Vorheriges“ mehrmals mit kurzer Pause (Player brauchen sie).
             let (forward, presses) = command.music_plan().unwrap_or((true, 0));
-            let gap = Duration::from_millis(if matches!(command, Command::MusicEdge { .. }) { 150 } else { 300 });
+            let gap = Duration::from_millis(300);
             for index in 0..presses {
                 if forward {
                     keys::media_next()?;
