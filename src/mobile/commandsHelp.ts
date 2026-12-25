@@ -142,6 +142,11 @@ export const COMMANDS: CommandHelp[] = [
     what: "Zum nächsten oder vorherigen Titel.",
   },
   {
+    group: "Musik",
+    say: ["springe 3 Lieder vor", "gehe 2 Lieder zurück", "gehe zum ersten Lied", "gehe zum letzten Lied", "gehe zum Anfang der Playlist"],
+    what: "Mehrere Lieder vor oder zurück sowie zum ersten oder letzten Lied. Das geschieht mit der Medientaste „Nächstes/Vorheriges“, mehrfach gedrückt (zurück: ein Druck mehr, weil der erste das laufende Lied von vorn startet). „Erstes/letztes Lied“ drückt bis zu 100-mal; in längeren Wiedergabelisten wird der Rand dann nicht erreicht.",
+  },
+  {
     group: "Lautstärke",
     say: ["lauter", "leiser", "Lautstärke erhöhen", "Lautstärke runter"],
     what: "Medienlautstärke um eine Stufe ändern.",

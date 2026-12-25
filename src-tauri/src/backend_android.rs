@@ -326,6 +326,18 @@ fn execute(
             ok(String::new())
         }
         Command::MusicPause => media(app, command, "pause"),
+        Command::MusicSkip { .. } | Command::MusicEdge { .. } => {
+            // Mehrere Lieder: Medientaste „Nächstes/Vorheriges“ mehrmals mit kurzer Pause.
+            let (forward, presses) = command.music_plan().unwrap_or((true, 0));
+            let gap = std::time::Duration::from_millis(if matches!(command, Command::MusicEdge { .. }) { 150 } else { 300 });
+            for index in 0..presses {
+                media(app, command, if forward { "next" } else { "previous" })?;
+                if index + 1 < presses {
+                    std::thread::sleep(gap);
+                }
+            }
+            Ok(command.describe(None))
+        }
         Command::MusicNext => media(app, command, "next"),
         Command::MusicPrevious => media(app, command, "previous"),
         Command::VolumeUp => volume(app, command, "up"),

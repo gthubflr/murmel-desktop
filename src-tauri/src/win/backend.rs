@@ -184,6 +184,22 @@ fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command
             keys::media_play_pause()?;
             done(command.describe(None))
         }
+        Command::MusicSkip { .. } | Command::MusicEdge { .. } => {
+            // Mehrere Lieder: Taste „Nächstes/Vorheriges“ mehrmals mit kurzer Pause (Player brauchen sie).
+            let (forward, presses) = command.music_plan().unwrap_or((true, 0));
+            let gap = Duration::from_millis(if matches!(command, Command::MusicEdge { .. }) { 150 } else { 300 });
+            for index in 0..presses {
+                if forward {
+                    keys::media_next()?;
+                } else {
+                    keys::media_previous()?;
+                }
+                if index + 1 < presses {
+                    std::thread::sleep(gap);
+                }
+            }
+            done(command.describe(None))
+        }
         Command::MusicNext => {
             keys::media_next()?;
             done(command.describe(None))

@@ -54,6 +54,10 @@ pub enum Command {
     MusicPause,
     MusicNext,
     MusicPrevious,
+    /// So viele Lieder vor oder zurück („springe 3 Lieder vor“).
+    MusicSkip { forward: bool, count: u32 },
+    /// Zum ersten oder letzten Lied der Wiedergabeliste.
+    MusicEdge { last: bool },
     VolumeUp,
     VolumeDown,
     /// Lautstärke um so viele Prozent des Bereichs ändern (negativ = leiser).
@@ -189,7 +193,22 @@ pub fn supported_on_android(command: &Command) -> bool {
     }
 }
 
+/// So viele Tastendrücke „Nächstes/Vorheriges“ gehen für „zum ersten/letzten Lied“ (Wiedergabelisten
+/// kennen keine „Sprung zum Anfang“-Taste; bei längeren Listen wird der Rand nicht erreicht).
+pub const MUSIC_EDGE_PRESSES: u32 = 100;
+
 impl Command {
+    /// Für Musikbefehle mit mehreren Schritten: (vorwärts?, Anzahl Tastendrücke). Zurück braucht
+    /// einen Druck mehr, weil der erste das laufende Lied von vorn startet.
+    pub fn music_plan(&self) -> Option<(bool, u32)> {
+        match self {
+            Command::MusicSkip { forward: true, count } => Some((true, *count)),
+            Command::MusicSkip { forward: false, count } => Some((false, count + 1)),
+            Command::MusicEdge { last } => Some((*last, MUSIC_EDGE_PRESSES)),
+            _ => None,
+        }
+    }
+
     /// Kurze Beschriftung für die Rückmeldung. `app_label`: der echte Name der App.
     pub fn describe(&self, app_label: Option<&str>) -> String {
         match self {
@@ -217,6 +236,12 @@ impl Command {
             Command::MusicPause => "Pause".into(),
             Command::MusicNext => "Nächstes Lied".into(),
             Command::MusicPrevious => "Vorheriges Lied".into(),
+            Command::MusicSkip { forward, count } => format!(
+                "{count} {} {}",
+                if *count == 1 { "Lied" } else { "Lieder" },
+                if *forward { "vor" } else { "zurück" }
+            ),
+            Command::MusicEdge { last } => if *last { "Letztes Lied" } else { "Erstes Lied" }.into(),
             Command::VolumeUp => "Lauter".into(),
             Command::VolumeDown => "Leiser".into(),
             Command::VolumeMax => "Lautstärke maximal".into(),
@@ -943,6 +968,9 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
     {
         return Some(Command::VolumeDown);
     }
+    if let Some(jump) = music_jump(tokens) {
+        return Some(jump);
+    }
     if has(tokens, &["fenster"]) && tokens.len() <= 3 {
         let wants_next = has(tokens, &["naechstes", "naechste", "naechsten", "wechseln", "wechsle"]);
         if wants_next && !has(tokens, &["zu", "zum", "auf"]) {
@@ -1443,6 +1471,33 @@ fn open_app_name(tokens: &[&str]) -> Option<String> {
         .skip_while(|t| FILLERS.contains(t))
         .collect();
     (!name.is_empty()).then(|| name.join(" "))
+}
+
+/// „Springe 3 Lieder vor“, „gehe zum letzten Lied“, „gehe zum Anfang der Playlist“.
+fn music_jump(tokens: &[&str]) -> Option<Command> {
+    const SONGS: &[&str] = &["lied", "lieder", "titel", "song", "songs", "track", "tracks"];
+    const LISTS: &[&str] = &["playlist", "wiedergabeliste", "album"];
+    let song = has(tokens, SONGS);
+    if !song && !has(tokens, LISTS) {
+        return None;
+    }
+    let forward = has(tokens, &["vor", "vorwaerts", "weiter", "voran"]);
+    let backward = has(tokens, &["zurueck", "rueckwaerts"]);
+    // „zum ersten Lied“, „zum Anfang der Playlist“; „zum 1. Lied“ nur ohne Richtungswort.
+    if has(tokens, &["erste", "erstes", "ersten", "anfang", "beginn"])
+        || (has(tokens, &["zum", "zur"]) && has(tokens, &["1"]) && !forward && !backward)
+    {
+        return Some(Command::MusicEdge { last: false });
+    }
+    if has(tokens, &["letzte", "letztes", "letzten", "ende", "schluss"]) {
+        return Some(Command::MusicEdge { last: true });
+    }
+    if !song || forward == backward {
+        return None;
+    }
+    let at = tokens.iter().position(|t| SONGS.contains(t))?;
+    let count = if at > 0 { parse_number(tokens[at - 1]) } else { None }?;
+    (1..=50).contains(&count).then_some(Command::MusicSkip { forward, count })
 }
 
 /// Zahl aus Ziffern oder deutschem Zahlwort (0 bis 99, auch „fünfundzwanzig“).
@@ -2012,6 +2067,47 @@ mod tests {
         assert!(!supported_on_android(&StartMenu));
         assert!(!supported_on_android(&StartSearch("x".into())));
         assert_eq!(StartSearch("Rechner".into()).describe(None), "Startmenü: Rechner");
+    }
+
+    #[test]
+    fn music_jumps() {
+        let skip = |forward, count| vec![MusicSkip { forward, count }];
+        assert_eq!(cmds("springe 3 Lieder vor"), skip(true, 3));
+        assert_eq!(cmds("springe drei Lieder zurück"), skip(false, 3));
+        assert_eq!(cmds("gehe zwei Lieder vor"), skip(true, 2));
+        assert_eq!(cmds("gehe 5 Lieder zurück"), skip(false, 5));
+        assert_eq!(cmds("gehe ein Lied vor"), skip(true, 1));
+        assert_eq!(cmds("springe 2 Titel weiter"), skip(true, 2));
+        assert_eq!(cmds("gehe 4 Songs zurück"), skip(false, 4));
+        let first = vec![MusicEdge { last: false }];
+        let last = vec![MusicEdge { last: true }];
+        for t in ["gehe zum ersten Lied", "gehe zum 1. Lied", "springe zum ersten Lied", "gehe zum Anfang der Playlist", "gehe zum Anfang der Wiedergabeliste", "springe zum Anfang der Playlist"] {
+            assert_eq!(cmds(t), first, "{t}");
+        }
+        for t in ["gehe zum letzten Lied", "springe zum letzten Lied", "gehe zum Ende der Playlist", "springe zum Ende der Wiedergabeliste"] {
+            assert_eq!(cmds(t), last, "{t}");
+        }
+        // Bestehende Befehle bleiben.
+        assert_eq!(cmds("vorheriges Lied"), vec![MusicPrevious]);
+        assert_eq!(cmds("nächstes Lied"), vec![MusicNext]);
+        assert_eq!(cmds("scrolle zum Anfang"), vec![Scroll { down: false, amount: ScrollAmount::Edge }]);
+        assert_eq!(cmds("scrolle zum Ende"), vec![Scroll { down: true, amount: ScrollAmount::Edge }]);
+        assert_eq!(MusicSkip { forward: true, count: 3 }.describe(None), "3 Lieder vor");
+        assert_eq!(MusicSkip { forward: false, count: 1 }.describe(None), "1 Lied zurück");
+        assert_eq!(MusicEdge { last: false }.describe(None), "Erstes Lied");
+        assert_eq!(MusicEdge { last: true }.describe(None), "Letztes Lied");
+        assert!(supported_on_android(&MusicEdge { last: true }));
+    }
+
+    #[test]
+    fn music_key_plan() {
+        // Vorwärts: so viele Tastendrücke wie Lieder. Zurück: einer mehr, denn der erste startet das
+        // laufende Lied von vorn (nach mehr als 3 Sekunden Spielzeit).
+        assert_eq!(MusicSkip { forward: true, count: 3 }.music_plan(), Some((true, 3)));
+        assert_eq!(MusicSkip { forward: false, count: 3 }.music_plan(), Some((false, 4)));
+        assert_eq!(MusicEdge { last: true }.music_plan(), Some((true, MUSIC_EDGE_PRESSES)));
+        assert_eq!(MusicEdge { last: false }.music_plan(), Some((false, MUSIC_EDGE_PRESSES)));
+        assert_eq!(MusicNext.music_plan(), None);
     }
 
     #[test]

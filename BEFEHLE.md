@@ -24,6 +24,7 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Musik | „spiele Musik“, „Musik abspielen“ | Wiedergabe starten |
 | Musik | „Pause“, „Musik stopp“ | Anhalten |
 | Musik | „nächstes Lied“, „vorheriges Lied“, „Lied zurück“ | Titel wechseln |
+| Musik | „springe 3 Lieder vor“, „gehe 2 Lieder zurück“, „gehe zum ersten Lied“, „gehe zum letzten Lied“, „gehe zum Anfang/Ende der Playlist“ | Mehrfach „Nächstes/Vorheriges“ (zurück ein Druck mehr); erstes/letztes Lied bis zu 100 Drücke, in längeren Listen wird der Rand nicht erreicht |
 | Lautstärke | „lauter“, „leiser“, „Lautstärke erhöhen / runter“ | Medienlautstärke eine Stufe |
 | Lautstärke | „Lautstärke um 10 Prozent erhöhen“, „Ton 20 Prozent leiser“, „Ton um 10% lauter stellen“, „Lautstärke auf Maximum“, „Setze die Lautstärke auf 79%“ | Medienlautstärke um Prozent des Bereichs (mindestens eine Stufe), ganz auf oder auf einen Zielwert (gerundet auf die Stufen) |
 | Ton | „Lautstärke auf Null“, „Ton stummschalten“, „Ton aus“ | Schaltet Medien, Klingelton und Benachrichtigungen (nicht den Wecker) stumm und merkt sich die Lautstärken |
