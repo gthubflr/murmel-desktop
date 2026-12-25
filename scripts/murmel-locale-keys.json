@@ -78,15 +78,18 @@
           "add": "Add shortcut"
         },
         "kasas": {
-          "title": "Sockets (Kasa HS100/HS110)",
+          "title": "Sockets (Kasa HS100/HS110, Tapo P110/P115)",
           "description": "Name as you say it and the MAC address of the socket. Murmel finds the IP address in your home network by itself. If that fails, enter a fixed IP address. Switch them like lights: \"lamp on\", \"all lights off\".",
           "name": "Name (for example Floor lamp)",
           "mac": "MAC address (50:C7:BF:...)",
           "ip": "IP (optional)",
           "add": "Add socket",
-          "note": "Works only in the home network, with the older Kasa firmware (no login). The MAC address is on the socket label and in the Kasa app under device info.",
+          "note": "Works only in the home network. Kasa HS100/HS110 with the older firmware needs no login. The MAC address is on the socket label and in the Kasa app under device info. The type (Kasa or Tapo) is detected when switching.",
           "auth": "Authorization phrase (required)",
-          "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched. The same phrase is required for \"initiate self-destruct sequence\" and for cancelling it."
+          "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched. The same phrase is required for \"initiate self-destruct sequence\" and for cancelling it.",
+          "tapoEmail": "TP-Link account: e-mail (Tapo only)",
+          "tapoPassword": "TP-Link account: password (Tapo only)",
+          "tapoHint": "Needed only for Tapo P110/P115: e-mail and password of the TP-Link account used to set the socket up in the Tapo app. They stay on this computer and reach the socket in your home network only as a hash. A Tapo socket needs its fixed IP in its row (it is not found by MAC address). Not yet tested on a real device."
         }
       },
       "backup": {
@@ -251,15 +254,18 @@
           "add": "Kürzel hinzufügen"
         },
         "kasas": {
-          "title": "Steckdosen (Kasa HS100/HS110)",
+          "title": "Steckdosen (Kasa HS100/HS110, Tapo P110/P115)",
           "description": "Bezeichnung, wie du sie sprichst, und die MAC-Adresse der Steckdose. Die IP-Adresse findet Murmel im Heimnetz selbst. Klappt das nicht, trage eine feste IP-Adresse ein. Geschaltet wird wie bei Lichtern: „Stehlampe an“, „alle Lichter aus“.",
           "name": "Bezeichnung (z. B. Stehlampe)",
           "mac": "MAC-Adresse (50:C7:BF:…)",
           "ip": "IP (optional)",
           "add": "Steckdose hinzufügen",
-          "note": "Funktioniert nur im Heimnetz und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
+          "note": "Funktioniert nur im Heimnetz. Kasa HS100/HS110 mit der älteren Firmware braucht keine Anmeldung. Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo. Der Typ (Kasa oder Tapo) wird beim Schalten selbst erkannt.",
           "auth": "Autorisierungswort (nötig)",
-          "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. Dasselbe Wort ist nötig für „Selbstzerstörungssequenz initiieren“ und zum Abbrechen."
+          "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. Dasselbe Wort ist nötig für „Selbstzerstörungssequenz initiieren“ und zum Abbrechen.",
+          "tapoEmail": "TP-Link-Konto: E-Mail (nur für Tapo)",
+          "tapoPassword": "TP-Link-Konto: Passwort (nur für Tapo)",
+          "tapoHint": "Nur für Tapo P110/P115 nötig: E-Mail und Passwort des TP-Link-Kontos, mit dem die Steckdose in der Tapo-App eingerichtet wurde. Sie bleiben auf diesem Rechner und gelangen nur als Hash zur Steckdose im Heimnetz. Eine Tapo-Steckdose braucht ihre feste IP in der Zeile (sie wird nicht über die MAC-Adresse gesucht). Noch nicht an einem echten Gerät erprobt."
         }
       },
       "backup": {

@@ -100,7 +100,7 @@ export const S = {
   shellyAdd: "Licht hinzufügen",
   shellyPasswordNote:
     "Ein Passwort ist nur nötig, wenn du am Shelly eine Anmeldung eingeschaltet hast. Benutzer ist admin. Es wird in Klartext im privaten Datenordner der App gespeichert.",
-  kasaTitle: "Steckdosen (Kasa HS100/HS110)",
+  kasaTitle: "Steckdosen (Kasa HS100/HS110, Tapo P110/P115)",
   kasaHint:
     "Bezeichnung, wie du sie sprichst, und die MAC-Adresse der Steckdose. Die IP-Adresse sucht Murmel im Heim-WLAN selbst. Klappt das nicht, trage eine feste IP-Adresse ein. Geschaltet wird wie bei Lichtern: „Stehlampe an“, „alle Lichter aus“.",
   kasaName: "Bezeichnung (z. B. Stehlampe)",
@@ -121,7 +121,11 @@ export const S = {
   checkRunning: "Suche läuft …",
   checkNothing: "Keine Lichter und Steckdosen eingetragen.",
   kasaNote:
-    "Funktioniert nur im Heim-WLAN und mit der älteren Kasa-Firmware (ohne Anmeldung). Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo.",
+    "Funktioniert nur im Heim-WLAN. Kasa HS100/HS110 mit der älteren Firmware braucht keine Anmeldung. Die MAC-Adresse steht auf dem Aufkleber der Steckdose und in der Kasa-App unter Geräteinfo. Der Typ (Kasa oder Tapo) wird beim Schalten selbst erkannt.",
+  tapoEmail: "TP-Link-Konto: E-Mail (nur für Tapo)",
+  tapoPassword: "TP-Link-Konto: Passwort (nur für Tapo)",
+  tapoHint:
+    "Nur für Tapo P110/P115 nötig: E-Mail und Passwort des TP-Link-Kontos, mit dem die Steckdose in der Tapo-App eingerichtet wurde. Sie bleiben auf diesem Gerät und gelangen nur als Hash zur Steckdose im Heimnetz. Eine Tapo-Steckdose braucht ihre feste IP in der Zeile (sie wird nicht über die MAC-Adresse gesucht). Noch nicht an einem echten Gerät erprobt.",
   versionLabel: "Version",
   infoFilter: "Info und Befehle durchsuchen …",
   cmdListTitle: "Sprachbefehle",

@@ -998,13 +998,13 @@
         "description": "How Murmel finds lights (Shelly) and sockets (Kasa) on your home network. The button shows what is found and what is not."
       },
       "kasas": {
-        "title": "Sockets (Kasa HS100/HS110)",
+        "title": "Sockets (Kasa HS100/HS110, Tapo P110/P115)",
         "description": "Name as you say it and the MAC address of the socket. Murmel finds the IP address in your home network by itself. If that fails, enter a fixed IP address. Switch them like lights: \"lamp on\", \"all lights off\".",
         "name": "Name (for example Floor lamp)",
         "mac": "MAC address (50:C7:BF:...)",
         "ip": "IP (optional)",
         "add": "Add socket",
-        "note": "Works only in the home network, with the older Kasa firmware (no login). The MAC address is on the socket label and in the Kasa app under device info.",
+        "note": "Works only in the home network. Kasa HS100/HS110 with the older firmware needs no login. The MAC address is on the socket label and in the Kasa app under device info. The type (Kasa or Tapo) is detected when switching.",
         "auth": "Authorization phrase (required)",
         "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched. The same phrase is required for \"initiate self-destruct sequence\" and for cancelling it.",
         "searchNet": "Search network (empty = automatic)",
@@ -1012,7 +1012,10 @@
         "check": "Search and check devices",
         "checking": "Searching …",
         "hostSuffix": "Name suffix for lights (default: local)",
-        "hostSuffixHint": "Murmel also looks up lights (Shelly) by the name <id>.local. If yours are called <id>.lan, enter \"lan\" here. Sockets (Kasa) are still found by MAC address."
+        "hostSuffixHint": "Murmel also looks up lights (Shelly) by the name <id>.local. If yours are called <id>.lan, enter \"lan\" here. Sockets (Kasa) are still found by MAC address.",
+        "tapoEmail": "TP-Link account: e-mail (Tapo only)",
+        "tapoPassword": "TP-Link account: password (Tapo only)",
+        "tapoHint": "Needed only for Tapo P110/P115: e-mail and password of the TP-Link account used to set the socket up in the Tapo app. They stay on this computer and reach the socket in your home network only as a hash. A Tapo socket needs its fixed IP in its row (it is not found by MAC address). Not yet tested on a real device."
       }
     },
     "backup": {

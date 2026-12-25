@@ -3,6 +3,7 @@ mod android_bridge;
 mod android_selftest;
 mod device_check;
 mod kasa;
+mod tapo;
 mod lights;
 mod schedule_api;
 mod selftest_log;

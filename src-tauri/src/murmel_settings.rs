@@ -27,7 +27,8 @@ pub enum FeedbackMode {
     Voice,
 }
 
-/// Eine schaltbare Kasa-Steckdose (HS100/HS110): Bezeichnung, MAC-Adresse, optional feste IP.
+/// Eine schaltbare Steckdose (Kasa HS100/HS110, Tapo P110/P115): Bezeichnung, MAC-Adresse, optional
+/// feste IP. Der Typ wird beim Schalten erkannt (erst Kasa, dann Tapo).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, Type)]
 #[serde(default)]
 pub struct KasaDevice {
@@ -115,6 +116,10 @@ pub struct MurmelSettings {
     /// Autorisierungswort für Steckdosen (z. B. „Sesam öffne dich“). Es muss im selben Satz
     /// wie der Schaltbefehl vorkommen. Leer: Steckdosen lassen sich nicht schalten.
     pub kasa_auth: String,
+    /// TP-Link-Konto (E-Mail) für Tapo-Steckdosen P110/P115. Leer: Tapo wird nicht benutzt.
+    pub tapo_email: String,
+    /// Passwort dieses Kontos. Bleibt auf dem Gerät und gelangt nur als Hash zur Steckdose.
+    pub tapo_password: String,
     /// Aufnahme endet automatisch nach Stille (statt durch erneutes Tippen).
     pub auto_stop: bool,
     /// So viele Sekunden Stille nach dem Sprechen beenden die Aufnahme.
@@ -163,6 +168,8 @@ impl Default for MurmelSettings {
             shellys: default_shellys(),
             kasas: Vec::new(),
             kasa_auth: String::new(),
+            tapo_email: String::new(),
+            tapo_password: String::new(),
             auto_stop: false,
             silence_secs: 2.0,
             commands_enabled: false,
@@ -208,9 +215,12 @@ impl MurmelSettings {
             device.mac = device.mac.trim().to_string();
             device.ip = device.ip.trim().to_string();
         }
-        self.kasas.retain(|d| !d.name.is_empty() && !d.mac.is_empty());
+        // Tapo-Steckdosen brauchen die feste IP; MAC oder IP genügt.
+        self.kasas.retain(|d| !d.name.is_empty() && (!d.mac.is_empty() || !d.ip.is_empty()));
         self.kasas.truncate(40);
         self.kasa_auth = self.kasa_auth.trim().chars().take(100).collect();
+        self.tapo_email = self.tapo_email.trim().chars().take(200).collect();
+        self.tapo_password = self.tapo_password.chars().take(200).collect();
         self.calendar_read_count = self.calendar_read_count.min(50);
         self.search_net = self.search_net.trim().chars().take(40).collect();
         self.host_suffix = self.host_suffix.trim().trim_matches('.').chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')).take(40).collect();

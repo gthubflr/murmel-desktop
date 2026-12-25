@@ -218,6 +218,21 @@ fn try_switch(ip: &str, on: bool) -> bool {
     }
 }
 
+/// Versucht es als Tapo-Steckdose (P110/P115), falls ein TP-Link-Konto eingetragen ist.
+fn try_tapo(ip: &str, on: bool) -> bool {
+    let settings = crate::murmel_settings::current();
+    if !crate::tapo::configured(&settings.tapo_email, &settings.tapo_password) {
+        return false;
+    }
+    match crate::tapo::switch(ip, &settings.tapo_email, &settings.tapo_password, on) {
+        Ok(()) => true,
+        Err(error) => {
+            crate::selftest_log::line(&format!("Tapo: {ip}: {error}"));
+            false
+        }
+    }
+}
+
 /// Schaltet eine Steckdose. Eine gemerkte IP, die nicht mehr antwortet (neue Adresse vom Router),
 /// wird verworfen und das Gerät einmal neu gesucht, außer die Suche lief gerade eben schon
 /// (`searched`). Eine fest eingetragene IP wird nie ersetzt.
@@ -228,7 +243,7 @@ fn switch_one(device: &KasaDevice, on: bool, searched: bool) -> bool {
     }
     let manual = device.ip.trim().parse::<Ipv4Addr>().is_ok();
     if let Some(ip) = known_ip(device) {
-        if try_switch(&ip, on) {
+        if try_switch(&ip, on) || try_tapo(&ip, on) {
             return true;
         }
         if manual {
@@ -243,7 +258,7 @@ fn switch_one(device: &KasaDevice, on: bool, searched: bool) -> bool {
     match cached(&mac) {
         Some(ip) => {
             crate::selftest_log::line(&format!("Kasa: Gerät gefunden unter {ip}"));
-            try_switch(&ip, on)
+            try_switch(&ip, on) || try_tapo(&ip, on)
         }
         None => false,
     }
@@ -316,7 +331,9 @@ pub fn diagnose(devices: &[KasaDevice]) -> Vec<String> {
             None if mac.len() != 12 => {
                 lines.push(format!("{name}: MAC-Adresse unlesbar (12 Ziffern oder Buchstaben a-f nötig)"));
             }
-            None => lines.push(format!("{name}: nicht gefunden. Die Abfrage im Netz blieb ohne Antwort.")),
+            None => lines.push(format!(
+                "{name}: nicht gefunden. Die Abfrage im Netz blieb ohne Antwort. (Eine Tapo-Steckdose wird nicht über die MAC-Adresse gesucht: feste IP eintragen.)"
+            )),
             Some(ip) => {
                 let started = Instant::now();
                 match exchange(&ip, KASA_SYSINFO_REQUEST) {
@@ -324,7 +341,24 @@ pub fn diagnose(devices: &[KasaDevice]) -> Vec<String> {
                         "{name}: erreichbar unter {ip} ({how}, {} ms)",
                         started.elapsed().as_millis()
                     )),
-                    Err(e) => lines.push(format!("{name}: {ip} ({how}) nicht erreichbar: {e}")),
+                    Err(e) => {
+                        let settings = crate::murmel_settings::current();
+                        if !crate::tapo::configured(&settings.tapo_email, &settings.tapo_password) {
+                            lines.push(format!(
+                                "{name}: {ip} ({how}) nicht erreichbar: {e}. Eine Tapo-Steckdose (P110/P115) braucht das TP-Link-Konto in den Einstellungen."
+                            ));
+                        } else {
+                            match crate::tapo::probe(&ip, &settings.tapo_email, &settings.tapo_password) {
+                                Ok(model) => lines.push(format!(
+                                    "{name}: Tapo {model} erreichbar unter {ip} ({how}, {} ms)",
+                                    started.elapsed().as_millis()
+                                )),
+                                Err(tapo_error) => lines.push(format!(
+                                    "{name}: {ip} ({how}) nicht erreichbar (Kasa: {e}; Tapo: {tapo_error})"
+                                )),
+                            }
+                        }
+                    }
                 }
             }
         }

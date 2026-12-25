@@ -407,6 +407,8 @@ interface MurmelSettings {
   shellys: ShellyDevice[];
   kasas: KasaDevice[];
   kasa_auth: string;
+  tapo_email: string;
+  tapo_password: string;
   auto_stop: boolean;
   silence_secs: number;
   commands_enabled: boolean;
@@ -534,6 +536,8 @@ function SettingsTab() {
         shellys: next.shellys,
         kasas: next.kasas,
         kasa_auth: next.kasa_auth,
+        tapo_email: next.tapo_email,
+        tapo_password: next.tapo_password,
       });
     } catch (e) {
       setError(`${S.saveFailed}: ${String(e)}`);
@@ -936,6 +940,27 @@ function SettingsTab() {
             onBlur={() => void save(settings)}
           />
           <p className="m-note">{S.kasaAuthHint}</p>
+          <input
+            className="m-search"
+            type="text"
+            autoComplete="off"
+            placeholder={S.tapoEmail}
+            aria-label={S.tapoEmail}
+            value={settings.tapo_email}
+            onChange={(e) => setSettings({ ...settings, tapo_email: e.target.value })}
+            onBlur={() => void save(settings)}
+          />
+          <input
+            className="m-search"
+            type="password"
+            autoComplete="off"
+            placeholder={S.tapoPassword}
+            aria-label={S.tapoPassword}
+            value={settings.tapo_password}
+            onChange={(e) => setSettings({ ...settings, tapo_password: e.target.value })}
+            onBlur={() => void save(settings)}
+          />
+          <p className="m-note">{S.tapoHint}</p>
           <p className="m-note">{S.kasaNote}</p>
         </div>
       )}

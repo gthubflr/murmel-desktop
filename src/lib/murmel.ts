@@ -53,6 +53,8 @@ export interface MurmelSettings {
   key_links: LinkEntry[];
   kasas: KasaDevice[];
   kasa_auth: string;
+  tapo_email: string;
+  tapo_password: string;
 }
 
 export interface UseMurmelSettings {

@@ -386,6 +386,26 @@ export const CommandsSettings: React.FC = () => {
                 {t("settings.commands.kasas.authHint")}
               </span>
             </div>
+            <div className="px-4 py-2 flex gap-2 items-center flex-wrap">
+              <Field
+                value={settings.tapo_email}
+                placeholder={t("settings.commands.kasas.tapoEmail")}
+                onChange={(tapo_email) => edit({ tapo_email })}
+                onBlur={() => void save()}
+                className="w-64"
+              />
+              <Field
+                type="password"
+                value={settings.tapo_password}
+                placeholder={t("settings.commands.kasas.tapoPassword")}
+                onChange={(tapo_password) => edit({ tapo_password })}
+                onBlur={() => void save()}
+                className="w-48"
+              />
+              <span className="text-xs text-ink-3">
+                {t("settings.commands.kasas.tapoHint")}
+              </span>
+            </div>
             <div className="px-4 py-2 space-y-2">
               <Button
                 variant="secondary"
