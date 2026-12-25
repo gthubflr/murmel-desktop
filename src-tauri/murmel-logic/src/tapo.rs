@@ -193,6 +193,74 @@ pub fn parse_info(json: &str) -> Option<(String, String)> {
     (mac.len() == 12).then_some((model, mac))
 }
 
+
+/// Anschlüsse, auf denen Tapo-Geräte auf die Suche antworten.
+pub const DISCOVERY_PORTS: [u16; 2] = [20002, 20004];
+
+/// Ein öffentlicher RSA-Schlüssel, den die Suchnachricht mitschickt (das Gerät verschlüsselt damit
+/// Teile seiner Antwort; wir lesen nur die unverschlüsselten Felder). Den passenden privaten
+/// Schlüssel gibt es nicht und wird nicht gebraucht.
+const DISCOVERY_PEM: &str = "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnogKuUqFpCHW9xsYrEU9\ncUleJnINSmXsf9UQiV1q3BsZM6rULVHe710sUkCCGXOohWnijb17WKjRjF3EtYfQ\netRm+9Uiaf2rctaYued7cxf9xdlM4MFNx3DGoA7fTQOOMgkwLtKQz1tWUYmHeCty\nxE9do0bmBjMLU2sIMDMwnkhcJ67DOOKG+K/ZjhU41yvNYGEd3StG06Ef2U7XUW64\noPYXI7S+VQMyAj2ST3HQO+gz0svQMMTW8aqbGy8UKR60/fIc2YGRafc1csoHQv6c\nHndcubnj7HEoWNBqcAIhcyjhU1WsyUfgBIZVqRdw+pQwEaozGjWUf/EPpIATqCL4\nAwIDAQAB\n-----END PUBLIC KEY-----\n";
+
+/// CRC-32 (IEEE, wie zlib).
+fn crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xFFFF_FFFFu32;
+    for byte in data {
+        crc ^= u32::from(*byte);
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+        }
+    }
+    !crc
+}
+
+/// Die Suchnachricht für Port 20002/20004: 16 Byte Kopf (Version 2, Abfrage, Länge, Kennung,
+/// Prüfsumme) und ein JSON mit dem öffentlichen Schlüssel. `serial` ist eine beliebige Kennung.
+pub fn discovery_query(serial: u32) -> Vec<u8> {
+    let payload = serde_json::json!({ "params": { "rsa_key": DISCOVERY_PEM } }).to_string();
+    let mut message = Vec::with_capacity(16 + payload.len());
+    message.extend_from_slice(&[2, 0, 0, 1]);
+    message.extend_from_slice(&(payload.len() as u16).to_be_bytes());
+    message.extend_from_slice(&[17, 0]);
+    message.extend_from_slice(&serial.to_be_bytes());
+    message.extend_from_slice(&0x5A6B_7C8Du32.to_be_bytes());
+    message.extend_from_slice(payload.as_bytes());
+    let crc = crc32(&message);
+    message[12..16].copy_from_slice(&crc.to_be_bytes());
+    message
+}
+
+/// Ein gefundenes Tapo-Gerät.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Found {
+    /// MAC, normalisiert (12 Hex-Ziffern).
+    pub mac: String,
+    /// Modell, z. B. „P110(EU)“.
+    pub model: String,
+    /// Verschlüsselungsart laut Gerät: „KLAP“, „AES“ …
+    pub encrypt_type: String,
+    /// Spricht das Gerät nur HTTPS?
+    pub https: bool,
+}
+
+/// Liest eine Antwort auf [`discovery_query`] (16 Byte Kopf, dann JSON).
+pub fn parse_discovery(data: &[u8]) -> Option<Found> {
+    let value: serde_json::Value = serde_json::from_slice(data.get(16..)?).ok()?;
+    let result = value.get("result")?;
+    let mac = crate::kasa::normalize_mac(result.get("mac").and_then(|v| v.as_str())?);
+    if mac.len() != 12 {
+        return None;
+    }
+    let scheme = result.get("mgt_encrypt_schm");
+    let text = |key: &str| scheme.and_then(|s| s.get(key)).and_then(|v| v.as_str()).unwrap_or_default().to_string();
+    Some(Found {
+        mac,
+        model: result.get("device_model").and_then(|v| v.as_str()).unwrap_or_default().to_string(),
+        encrypt_type: text("encrypt_type"),
+        https: scheme.and_then(|s| s.get("is_support_https")).and_then(|v| v.as_bool()).unwrap_or(false),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -274,5 +342,28 @@ mod tests {
         let info = r#"{"error_code":0,"result":{"model":"P110","mac":"50-C7-BF-01-02-03"}}"#;
         assert_eq!(parse_info(info), Some(("P110".to_string(), "50C7BF010203".to_string())));
         assert_eq!(parse_info(r#"{"result":{"model":"P110"}}"#), None);
+    }
+
+    #[test]
+    fn discovery_query_matches_reference() {
+        // Unabhängig mit Python erzeugt (struct, binascii.crc32, gleicher Schlüssel, Kennung 0x01020304).
+        assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
+        let query = discovery_query(0x0102_0304);
+        let text: String = query.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(text, "0200000101e51100010203048d61ecc07b22706172616d73223a7b227273615f6b6579223a222d2d2d2d2d424547494e205055424c4943204b45592d2d2d2d2d5c6e4d494942496a414e42676b71686b6947397730424151454641414f43415138414d49494243674b43415145416e6f674b755571467043485739787359724555395c6e63556c654a6e494e536d587366395551695631713342735a4d3672554c56486537313073556b434347584f6f68576e696a623137574b6a526a463345745966515c6e6574526d2b3955696166327263746159756564376378663978646c4d344d464e783344476f41376654514f4f4d676b774c744b517a31745755596d48654374795c6e784539646f30626d426a4d4c553273494d444d776e6b68634a3637444f4f4b472b4b2f5a6a6855343179764e59474564335374473036456632553758555736345c6e6f5059584937532b56514d79416a3253543348514f2b677a307376514d4d545738617162477938554b5236302f664963325947526166633163736f48517636635c6e486e646375626e6a3748456f574e42716341496863796a68553157737955666742495a56715264772b70517745616f7a476a5755662f45507049415471434c345c6e41774944415141425c6e2d2d2d2d2d454e44205055424c4943204b45592d2d2d2d2d5c6e227d7d");
+    }
+
+    #[test]
+    fn parses_discovery_reply() {
+        let json = r#"{"error_code":0,"result":{"device_type":"SMART.TAPOPLUG","device_model":"P110(EU)","ip":"192.168.1.50","mac":"50-C7-BF-01-02-03","mgt_encrypt_schm":{"is_support_https":false,"encrypt_type":"KLAP","http_port":80,"lv":2}}}"#;
+        let mut data = vec![2u8, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        data.extend_from_slice(json.as_bytes());
+        let found = parse_discovery(&data).unwrap();
+        assert_eq!(found.mac, "50C7BF010203");
+        assert_eq!(found.model, "P110(EU)");
+        assert_eq!(found.encrypt_type, "KLAP");
+        assert!(!found.https);
+        assert_eq!(parse_discovery(b"zu kurz"), None);
+        assert_eq!(parse_discovery(&[0u8; 20]), None);
     }
 }

@@ -125,7 +125,7 @@ export const S = {
   tapoEmail: "TP-Link-Konto: E-Mail (nur für Tapo)",
   tapoPassword: "TP-Link-Konto: Passwort (nur für Tapo)",
   tapoHint:
-    "Nur für Tapo P110/P115 nötig: E-Mail und Passwort des TP-Link-Kontos, mit dem die Steckdose in der Tapo-App eingerichtet wurde. Sie bleiben auf diesem Gerät und gelangen nur als Hash zur Steckdose im Heimnetz. Eine Tapo-Steckdose braucht ihre feste IP in der Zeile (sie wird nicht über die MAC-Adresse gesucht). Noch nicht an einem echten Gerät erprobt.",
+    "Nur für Tapo P110/P115 nötig: E-Mail und Passwort des TP-Link-Kontos, mit dem die Steckdose in der Tapo-App eingerichtet wurde. Sie bleiben auf diesem Gerät und gelangen nur als Hash zur Steckdose im Heimnetz. Wird die Tapo-Steckdose über die MAC-Adresse nicht gefunden, trage ihre feste IP in der Zeile ein. Noch nicht an einem echten Gerät erprobt.",
   versionLabel: "Version",
   infoFilter: "Info und Befehle durchsuchen …",
   cmdListTitle: "Sprachbefehle",

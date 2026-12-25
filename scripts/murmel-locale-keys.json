@@ -89,7 +89,7 @@
           "authHint": "Must be said in the same sentence, e.g. \"Computer, level 10 authorization, floor lamp on\". Without this phrase set, sockets are never switched. The same phrase is required for \"initiate self-destruct sequence\" and for cancelling it.",
           "tapoEmail": "TP-Link account: e-mail (Tapo only)",
           "tapoPassword": "TP-Link account: password (Tapo only)",
-          "tapoHint": "Needed only for Tapo P110/P115: e-mail and password of the TP-Link account used to set the socket up in the Tapo app. They stay on this computer and reach the socket in your home network only as a hash. A Tapo socket needs its fixed IP in its row (it is not found by MAC address). Not yet tested on a real device."
+          "tapoHint": "Needed only for Tapo P110/P115: e-mail and password of the TP-Link account used to set the socket up in the Tapo app. They stay on this computer and reach the socket in your home network only as a hash. If a Tapo socket is not found by its MAC address, enter its fixed IP in its row. Not yet tested on a real device."
         }
       },
       "backup": {
@@ -265,7 +265,7 @@
           "authHint": "Muss im selben Satz gesagt werden, z. B. „Computer, Sesam öffne dich, Stehlampe an“. Ohne eingestelltes Wort schaltet Murmel keine Steckdose. Dasselbe Wort ist nötig für „Selbstzerstörungssequenz initiieren“ und zum Abbrechen.",
           "tapoEmail": "TP-Link-Konto: E-Mail (nur für Tapo)",
           "tapoPassword": "TP-Link-Konto: Passwort (nur für Tapo)",
-          "tapoHint": "Nur für Tapo P110/P115 nötig: E-Mail und Passwort des TP-Link-Kontos, mit dem die Steckdose in der Tapo-App eingerichtet wurde. Sie bleiben auf diesem Rechner und gelangen nur als Hash zur Steckdose im Heimnetz. Eine Tapo-Steckdose braucht ihre feste IP in der Zeile (sie wird nicht über die MAC-Adresse gesucht). Noch nicht an einem echten Gerät erprobt."
+          "tapoHint": "Nur für Tapo P110/P115 nötig: E-Mail und Passwort des TP-Link-Kontos, mit dem die Steckdose in der Tapo-App eingerichtet wurde. Sie bleiben auf diesem Rechner und gelangen nur als Hash zur Steckdose im Heimnetz. Wird die Tapo-Steckdose über die MAC-Adresse nicht gefunden, trage ihre feste IP in der Zeile ein. Noch nicht an einem echten Gerät erprobt."
         }
       },
       "backup": {

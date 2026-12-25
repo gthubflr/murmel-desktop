@@ -6,7 +6,8 @@
 use crate::murmel_settings::KasaDevice;
 use murmel_logic::{
     kasa_decrypt, kasa_directed_broadcast, parse_search_net, search_net_hosts, kasa_is_search_address, kasa_parse_sysinfo, kasa_relay_ok, kasa_relay_request, kasa_tcp_body_len,
-    kasa_tcp_frame, kasa_udp_frame, normalize_mac, KASA_PORT, KASA_SYSINFO_REQUEST,
+    kasa_tcp_frame, kasa_udp_frame, normalize_mac, tapo_discovery_query, tapo_parse_discovery, TapoFound, KASA_PORT,
+    KASA_SYSINFO_REQUEST, TAPO_DISCOVERY_PORTS,
 };
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -32,6 +33,9 @@ fn host_override() -> Option<(String, u16)> {
 fn port() -> u16 {
     host_override().map_or(KASA_PORT, |(_, port)| port)
 }
+
+/// Zuletzt gefundene Tapo-Geräte: IP -> Angaben aus der Suche (für die Prüfung).
+static TAPO_FOUND: Mutex<Option<HashMap<String, TapoFound>>> = Mutex::new(None);
 
 fn cached(mac: &str) -> Option<String> {
     IPS.lock().ok()?.as_ref()?.get(mac).cloned()
@@ -78,10 +82,16 @@ fn local_nets() -> Vec<LocalNet> {
 
 /// Ziele der Suche für ein Netz: der Broadcast des Netzes und der allgemeine Broadcast.
 fn search_targets(net: &LocalNet) -> Vec<SocketAddr> {
-    vec![
+    let mut targets = vec![
         SocketAddr::from((net.broadcast, KASA_PORT)),
         SocketAddr::from((Ipv4Addr::BROADCAST, KASA_PORT)),
-    ]
+    ];
+    // Tapo-Geräte antworten auf eine eigene Suche (Port 20002/20004).
+    for port in TAPO_DISCOVERY_PORTS {
+        targets.push(SocketAddr::from((net.broadcast, port)));
+        targets.push(SocketAddr::from((Ipv4Addr::BROADCAST, port)));
+    }
+    targets
 }
 
 /// Das eingestellte Suchnetz (Netzadresse, Maskenlänge), falls eines gesetzt und lesbar ist.
@@ -132,14 +142,22 @@ pub fn discover() -> HashMap<String, String> {
         if let Some((network, prefix)) = configured_net() {
             if let Ok(socket) = UdpSocket::bind("0.0.0.0:0") {
                 let broadcast = kasa_directed_broadcast(network, std::net::Ipv4Addr::from(u32::MAX << (32 - u32::from(prefix))));
-                let mut targets = vec![SocketAddr::from((broadcast, KASA_PORT))];
-                targets.extend(search_net_hosts(network, prefix).into_iter().map(|ip| SocketAddr::from((ip, KASA_PORT))));
+                let mut targets = Vec::new();
+                for port in std::iter::once(KASA_PORT).chain(TAPO_DISCOVERY_PORTS) {
+                    targets.push(SocketAddr::from((broadcast, port)));
+                }
+                targets.extend(
+                    search_net_hosts(network, prefix)
+                        .into_iter()
+                        .flat_map(|ip| std::iter::once(KASA_PORT).chain(TAPO_DISCOVERY_PORTS).map(move |port| SocketAddr::from((ip, port)))),
+                );
                 sockets.push((socket, targets));
             }
         }
         if sockets.is_empty() {
             if let Ok(socket) = UdpSocket::bind("0.0.0.0:0") {
-                sockets.push((socket, vec![SocketAddr::from((Ipv4Addr::BROADCAST, KASA_PORT))]));
+                let targets = std::iter::once(KASA_PORT).chain(TAPO_DISCOVERY_PORTS).map(|port| SocketAddr::from((Ipv4Addr::BROADCAST, port))).collect();
+                sockets.push((socket, targets));
             }
         }
     }
@@ -148,6 +166,7 @@ pub fn discover() -> HashMap<String, String> {
         let _ = socket.set_read_timeout(Some(Duration::from_millis(60)));
     }
     let frame = kasa_udp_frame(KASA_SYSINFO_REQUEST);
+    let tapo_frame = tapo_discovery_query(std::process::id());
     let start = Instant::now();
     let mut sent = 0;
     let mut buffer = [0u8; 4096];
@@ -156,13 +175,23 @@ pub fn discover() -> HashMap<String, String> {
         if sent == 0 || (sent == 1 && start.elapsed() > Duration::from_millis(1000)) {
             for (socket, targets) in &sockets {
                 for target in targets {
-                    let _ = socket.send_to(&frame, target);
+                    let payload = if TAPO_DISCOVERY_PORTS.contains(&target.port()) { &tapo_frame } else { &frame };
+                    let _ = socket.send_to(payload, target);
                 }
             }
             sent += 1;
         }
         for (socket, _) in &sockets {
             if let Ok((len, from)) = socket.recv_from(&mut buffer) {
+                if TAPO_DISCOVERY_PORTS.contains(&from.port()) {
+                    if let Some(tapo) = tapo_parse_discovery(&buffer[..len]) {
+                        found.insert(tapo.mac.clone(), from.ip().to_string());
+                        if let Ok(mut map) = TAPO_FOUND.lock() {
+                            map.get_or_insert_with(HashMap::new).insert(from.ip().to_string(), tapo);
+                        }
+                    }
+                    continue;
+                }
                 let reply = String::from_utf8_lossy(&kasa_decrypt(&buffer[..len])).to_string();
                 if let Some(info) = kasa_parse_sysinfo(&reply) {
                     found.insert(info.mac, from.ip().to_string());
@@ -316,7 +345,17 @@ pub fn diagnose(devices: &[KasaDevice]) -> Vec<String> {
     ));
     for (mac, ip) in &found {
         remember(mac, ip);
-        lines.push(format!("  gefunden: {mac} unter {ip}"));
+        let tapo = TAPO_FOUND.lock().ok().and_then(|m| m.as_ref().and_then(|m| m.get(ip).cloned()));
+        match tapo {
+            Some(t) if t.https || (!t.encrypt_type.is_empty() && !t.encrypt_type.eq_ignore_ascii_case("KLAP")) => lines.push(format!(
+                "  gefunden: {mac} unter {ip} (Tapo {}, Verschlüsselung {}{}: von Murmel nicht unterstützt, nur KLAP)",
+                t.model,
+                t.encrypt_type,
+                if t.https { ", HTTPS" } else { "" }
+            )),
+            Some(t) => lines.push(format!("  gefunden: {mac} unter {ip} (Tapo {})", t.model)),
+            None => lines.push(format!("  gefunden: {mac} unter {ip}")),
+        }
     }
     for device in devices {
         let mac = normalize_mac(&device.mac);
@@ -332,7 +371,7 @@ pub fn diagnose(devices: &[KasaDevice]) -> Vec<String> {
                 lines.push(format!("{name}: MAC-Adresse unlesbar (12 Ziffern oder Buchstaben a-f nötig)"));
             }
             None => lines.push(format!(
-                "{name}: nicht gefunden. Die Abfrage im Netz blieb ohne Antwort. (Eine Tapo-Steckdose wird nicht über die MAC-Adresse gesucht: feste IP eintragen.)"
+                "{name}: nicht gefunden. Die Abfrage im Netz blieb ohne Antwort. (Bei einer Tapo-Steckdose hilft eine feste IP in der Zeile, falls die Suche sie nicht findet.)"
             )),
             Some(ip) => {
                 let started = Instant::now();

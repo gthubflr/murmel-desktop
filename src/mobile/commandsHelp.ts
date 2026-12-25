@@ -224,7 +224,7 @@ export const COMMANDS: CommandHelp[] = [
   {
     group: "Lichter",
     say: ["Flur an", "schalte Kellerlicht aus", "Wohnzimmer Lampe an", "alle Lichter aus"],
-    what: "Schaltet Shelly-Lichter und Steckdosen (Kasa HS100/HS110, experimentell auch Tapo P110/P115 mit TP-Link-Konto und fester IP) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Sesam öffne dich, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heim-WLAN.",
+    what: "Schaltet Shelly-Lichter und Steckdosen (Kasa HS100/HS110, experimentell auch Tapo P110/P115 mit TP-Link-Konto nur falls die Suche sie nicht findet) aus den Listen in den Einstellungen. Steckdosen schalten nur, wenn im selben Satz das Autorisierungswort aus den Einstellungen vorkommt, z. B. „Sesam öffne dich, Stehlampe an“. Trifft ein Wort mehrere Lichter (z. B. „Keller“), gehen alle an oder aus. Nur im Heim-WLAN.",
   },
   {
     group: "Web",

@@ -1015,7 +1015,7 @@
         "hostSuffixHint": "Murmel also looks up lights (Shelly) by the name <id>.local. If yours are called <id>.lan, enter \"lan\" here. Sockets (Kasa) are still found by MAC address.",
         "tapoEmail": "TP-Link account: e-mail (Tapo only)",
         "tapoPassword": "TP-Link account: password (Tapo only)",
-        "tapoHint": "Needed only for Tapo P110/P115: e-mail and password of the TP-Link account used to set the socket up in the Tapo app. They stay on this computer and reach the socket in your home network only as a hash. A Tapo socket needs its fixed IP in its row (it is not found by MAC address). Not yet tested on a real device."
+        "tapoHint": "Needed only for Tapo P110/P115: e-mail and password of the TP-Link account used to set the socket up in the Tapo app. They stay on this computer and reach the socket in your home network only as a hash. If a Tapo socket is not found by its MAC address, enter its fixed IP in its row. Not yet tested on a real device."
       }
     },
     "backup": {
