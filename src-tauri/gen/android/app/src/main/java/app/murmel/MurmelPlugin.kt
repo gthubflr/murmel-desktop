@@ -223,6 +223,14 @@ class KindOnlyArgs {
 }
 
 @InvokeArg
+class SpeakTextArgs {
+  lateinit var text: String
+  lateinit var lang: String
+  var rate: Float = 1f
+  var pitch: Float = 1f
+}
+
+@InvokeArg
 class FeedbackArgs {
   lateinit var kind: String
   lateinit var text: String
@@ -752,6 +760,13 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   fun feedback(invoke: Invoke) {
     val args = invoke.parseArgs(FeedbackArgs::class.java)
     Feedback.show(appContext, args.kind, args.text, args.mode, args.vibrate, args.rate, args.pitch)
+    invoke.resolve()
+  }
+
+  @Command
+  fun speakText(invoke: Invoke) {
+    val args = invoke.parseArgs(SpeakTextArgs::class.java)
+    Feedback.speakText(appContext, args.text, args.lang, args.rate, args.pitch)
     invoke.resolve()
   }
 

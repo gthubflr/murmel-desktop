@@ -373,6 +373,16 @@ pub fn feedback(
     );
 }
 
+/// Liest `text` mit der Android-Systemstimme der Sprache `lang` vor (z. B. "fr").
+pub fn speak_text(app: &AppHandle, text: &str, lang: &str, rate: f32, pitch: f32) -> Result<(), String> {
+    let _ignored: serde_json::Value = call(
+        app,
+        "speakText",
+        serde_json::json!({ "text": text, "lang": lang, "rate": rate, "pitch": pitch }),
+    )?;
+    Ok(())
+}
+
 /// Meldet dem Knopf den Zustand (`idle`, `recording`, `transcribing`). Läuft in einem
 /// eigenen Thread, weil der Aufruf blockiert und der Aufrufer der Hauptthread sein kann.
 pub fn set_state(app: &AppHandle, state: &'static str) {

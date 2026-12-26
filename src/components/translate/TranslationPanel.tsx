@@ -62,12 +62,10 @@ function languageName(code: string, ui: string): string {
   }
 }
 
-function speak(text: string, lang: string) {
-  if (!text || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang;
-  window.speechSynthesis.speak(u);
+/** Liest mit der Systemstimme des Geräts vor (nativ, nicht mit der Stimme der Web-Ansicht). */
+function speak(text: string, lang: string, onError: (message: string) => void) {
+  if (!text.trim()) return;
+  invoke("translate_speak", { text, lang }).catch((e) => onError(String(e)));
 }
 
 /** Der Bereich „Übersetzung“: gleiche Oberfläche unter Windows (Seitenleiste) und Android (Reiter). */
@@ -151,7 +149,6 @@ export function TranslationPanel({ language }: { language: string }) {
   useEffect(
     () => () => {
       void invoke("translate_end", { keepLoaded: keepRef.current }).catch(() => undefined);
-      window.speechSynthesis?.cancel();
     },
     [],
   );
@@ -252,7 +249,7 @@ export function TranslationPanel({ language }: { language: string }) {
           setHistory((h) => [turn, ...h]);
           setOutput(r.translated);
         }
-        if (settings.translate_speak) speak(r.translated, tgt);
+        if (settings.translate_speak) speak(r.translated, tgt, setError);
       } catch (e) {
         const msg = String(e);
         setError(
@@ -284,7 +281,7 @@ export function TranslationPanel({ language }: { language: string }) {
     try {
       const out = await invoke<string>("translate_text", { text: input, source: srcArg, target });
       setOutput(out);
-      if (settings?.translate_speak) speak(out, target);
+      if (settings?.translate_speak) speak(out, target, setError);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -411,7 +408,7 @@ export function TranslationPanel({ language }: { language: string }) {
             <button disabled={!output} onClick={() => void copy()}>
               {copied ? L.copied : L.copy}
             </button>
-            <button disabled={!output} onClick={() => speak(output, target)}>
+            <button disabled={!output} onClick={() => speak(output, target, setError)}>
               {L.speak}
             </button>
           </div>
@@ -449,7 +446,7 @@ export function TranslationPanel({ language }: { language: string }) {
                 <div key={i} className={`tr-turn ${t.speaker}`}>
                   {t.original && <div className="tr-orig">{t.original}</div>}
                   <div className="tr-trans">{t.translated}</div>
-                  <button onClick={() => speak(t.translated, t.to)}>{L.speak}</button>
+                  <button onClick={() => speak(t.translated, t.to, setError)}>{L.speak}</button>
                 </div>
               ))}
             </div>

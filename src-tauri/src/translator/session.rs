@@ -281,3 +281,43 @@ pub fn translate_options(app: AppHandle, model_id_setting: String, source: Optio
     sources.dedup();
     Ok(OptionsInfo { sources, auto_ok: stt.detects_language, targets })
 }
+
+/// Liest einen Text mit der Systemstimme der Sprache `lang` vor (Windows: WinRT-Stimmen, Android: TextToSpeech).
+#[tauri::command]
+#[specta::specta]
+pub async fn translate_speak(app: AppHandle, text: String, lang: String) -> Result<(), String> {
+    let text = text.trim().to_string();
+    if text.is_empty() {
+        return Ok(());
+    }
+    let s = crate::murmel_settings::current();
+    speak_native(app, text, lang, s.speech_rate, s.speech_pitch).await
+}
+
+#[cfg(windows)]
+async fn speak_native(app: AppHandle, text: String, lang: String, rate: f32, pitch: f32) -> Result<(), String> {
+    let generation = crate::audio_feedback::speech_generation();
+    let (wav, _voice) = tokio::task::spawn_blocking(move || {
+        crate::win::speech::synthesize_for_language(&text, rate, pitch, &lang)
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    std::thread::spawn(move || {
+        if let Err(e) = crate::audio_feedback::play_speech_bytes(&app, wav, generation) {
+            log::warn!("Vorlesen nicht abspielbar: {e}");
+        }
+    });
+    Ok(())
+}
+
+#[cfg(target_os = "android")]
+async fn speak_native(app: AppHandle, text: String, lang: String, rate: f32, pitch: f32) -> Result<(), String> {
+    tokio::task::spawn_blocking(move || crate::android_bridge::speak_text(&app, &text, &lang, rate, pitch))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[cfg(not(any(windows, target_os = "android")))]
+async fn speak_native(_app: AppHandle, _text: String, _lang: String, _rate: f32, _pitch: f32) -> Result<(), String> {
+    Err("Vorlesen gibt es nur unter Windows und Android".to_string())
+}

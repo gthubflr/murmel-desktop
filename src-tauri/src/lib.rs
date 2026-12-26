@@ -832,6 +832,7 @@ pub fn run(cli_args: CliArgs) {
             translator::session::translate_record_stop,
             translator::session::translate_stt_caps,
             translator::session::translate_check,
+            translator::session::translate_speak,
             translator::session::translate_options,
             schedule_api::list_schedule,
             schedule_api::delete_schedule_item,

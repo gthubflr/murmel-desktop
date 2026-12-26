@@ -105,7 +105,7 @@ struct CatalogModel {
 #[derive(Deserialize, Default)]
 struct CatalogTranslation {
     #[serde(default)]
-    pairs: Vec<(String, String)>,
+    pairs: Option<Vec<(String, String)>>,
 }
 
 #[derive(Deserialize)]
@@ -344,7 +344,7 @@ pub fn translation_pairs(model_id: &str) -> Vec<(String, String)> {
         .iter()
         .find(|m| m.id == model_id)
         .and_then(|m| m.translation.as_ref())
-        .map(|t| t.pairs.clone())
+        .and_then(|t| t.pairs.clone())
         .unwrap_or_default()
 }
 

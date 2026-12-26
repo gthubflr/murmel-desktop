@@ -4,11 +4,14 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.widget.Toast
 import java.util.Locale
 
 /**
@@ -182,5 +185,78 @@ object Feedback {
       }
     })
     engine.speak(item.text, TextToSpeech.QUEUE_FLUSH, null, "murmel-feedback")
+  }
+
+  // ---- Vorlesen von Übersetzungen: eigene Stimme je Zielsprache, getrennt von den Befehlsansagen.
+  private var phraseTts: TextToSpeech? = null
+  private var phraseReady = false
+
+  private class Phrase(val text: String, val lang: String, val rate: Float, val pitch: Float)
+
+  private var phrasePending: Phrase? = null
+
+  private fun toast(context: Context, message: String) {
+    Handler(Looper.getMainLooper()).post {
+      Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    }
+  }
+
+  /** Liest `text` mit einer Systemstimme der Sprache `lang` (z. B. "fr") vor. */
+  fun speakText(context: Context, text: String, lang: String, rate: Float, pitch: Float) {
+    val ctx = context.applicationContext
+    val item = Phrase(text, lang, rate, pitch)
+    if (phraseTts == null) {
+      phrasePending = item
+      phraseTts = TextToSpeech(ctx) { status ->
+        if (status == TextToSpeech.SUCCESS) {
+          phraseReady = true
+          phrasePending?.let { sayPhrase(ctx, it) }
+        } else {
+          toast(ctx, "Murmel: Sprachausgabe nicht verfügbar")
+        }
+        phrasePending = null
+      }
+      return
+    }
+    if (phraseReady) sayPhrase(ctx, item) else phrasePending = item
+  }
+
+  private fun sayPhrase(context: Context, item: Phrase) {
+    val engine = phraseTts ?: return
+    val locale = Locale.forLanguageTag(item.lang)
+    val available = engine.setLanguage(locale)
+    if (available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED) {
+      toast(context, "Murmel: Keine Stimme für ${locale.getDisplayLanguage(Locale.GERMAN)} installiert (Einstellungen > Text-in-Sprache)")
+      return
+    }
+    // Eine Offline-Stimme dieser Sprache, wenn die gewählte nicht passt oder Netz braucht.
+    val current = engine.voice
+    if (current == null || current.isNetworkConnectionRequired || current.locale.language != locale.language) {
+      engine.voices?.firstOrNull { it.locale.language == locale.language && !it.isNetworkConnectionRequired }
+        ?.let { engine.voice = it }
+    }
+    engine.setSpeechRate(item.rate)
+    engine.setPitch(item.pitch)
+    val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    val attributes = AudioAttributes.Builder()
+      .setUsage(AudioAttributes.USAGE_MEDIA)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+      .build()
+    val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+      .setAudioAttributes(attributes)
+      .build()
+    audio.requestAudioFocus(focus)
+    engine.setAudioAttributes(attributes)
+    engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+      override fun onStart(utteranceId: String?) {}
+      override fun onDone(utteranceId: String?) {
+        audio.abandonAudioFocusRequest(focus)
+      }
+      @Deprecated("Deprecated in Java")
+      override fun onError(utteranceId: String?) {
+        audio.abandonAudioFocusRequest(focus)
+      }
+    })
+    engine.speak(item.text, TextToSpeech.QUEUE_FLUSH, null, "murmel-phrase")
   }
 }

@@ -14,6 +14,34 @@ pub fn synthesize(
     pitch: f32,
     wanted_voice: &str,
 ) -> Result<(Vec<u8>, String), String> {
+    run(text, rate, pitch, &|_, candidates| murmel_logic::pick_voice(candidates, wanted_voice))
+}
+
+/// Wie `synthesize`, aber mit einer Stimme der Sprache `lang` (z. B. "fr"). Gibt es keine, ist das ein Fehler
+/// mit Hinweis, statt mit einer falschen Stimme zu sprechen.
+pub fn synthesize_for_language(text: &str, rate: f32, pitch: f32, lang: &str) -> Result<(Vec<u8>, String), String> {
+    let lang = lang.to_ascii_lowercase();
+    let found = std::cell::Cell::new(false);
+    let result = run(text, rate, pitch, &|_, candidates| {
+        let i = candidates.iter().position(|c| {
+            let l = c.language.to_ascii_lowercase();
+            l == lang || l.starts_with(&format!("{lang}-"))
+        });
+        found.set(i.is_some());
+        i
+    });
+    if !found.get() {
+        return Err(format!("Keine Windows-Stimme für die Sprache „{lang}“ installiert"));
+    }
+    result
+}
+
+fn run(
+    text: &str,
+    rate: f32,
+    pitch: f32,
+    choose: &dyn Fn(&[windows::Media::SpeechSynthesis::VoiceInformation], &[murmel_logic::VoiceCandidate]) -> Option<usize>,
+) -> Result<(Vec<u8>, String), String> {
     unsafe {
         // Schon initialisiert ist kein Fehler (S_FALSE bzw. anderer Modus).
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
@@ -25,7 +53,7 @@ pub fn synthesize(
     if let Ok(voices) = SpeechSynthesizer::AllVoices() {
         let voices: Vec<_> = voices.into_iter().collect();
         let candidates = candidates(&voices);
-        if let Some(i) = murmel_logic::pick_voice(&candidates, wanted_voice) {
+        if let Some(i) = choose(&voices, &candidates) {
             if synthesizer.SetVoice(&voices[i]).is_ok() {
                 voice_name = candidates[i].name.clone();
             }
