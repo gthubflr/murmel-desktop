@@ -28,7 +28,13 @@ jobs:
           for f in model.bin config.json shared_vocabulary.json source.spm target.spm; do curl -fsSL -o $f $B/$f || echo "fehlt: $f"; done
           ls -la
           cd ..
-          probe/ct2/target/release/ct2probe.exe m
+          probe/ct2/target/release/ct2probe.exe opus m
+          mkdir -p n && cd n
+          N=https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/main
+          for f in model.bin config.json shared_vocabulary.txt sentencepiece.bpe.model; do curl -fsSL -o $f $N/$f || echo "fehlt: $f"; done
+          ls -la
+          cd ..
+          probe/ct2/target/release/ct2probe.exe nllb n
 
   android:
     runs-on: ubuntu-latest

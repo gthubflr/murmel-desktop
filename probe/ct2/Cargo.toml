@@ -9,3 +9,4 @@ publish = false
 
 [dependencies]
 ct2rs = { version = "0.12", default-features = false, features = ["ruy", "sentencepiece"] }
+anyhow = "1"

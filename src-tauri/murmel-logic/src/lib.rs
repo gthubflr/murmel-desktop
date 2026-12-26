@@ -17,6 +17,7 @@ mod shelly;
 mod selftest;
 mod silence;
 mod textedit;
+mod translate;
 mod windows;
 
 pub use commands::{
@@ -37,3 +38,4 @@ pub use shelly::{info_id as shelly_info_id, digest_field, digest_header, parse_s
 pub use schedule::{describe_alarm, seconds_until_alarm, Fired, Item, LocalTime, Schedule};
 pub use backup::{decrypt as backup_decrypt, encrypt as backup_encrypt, missing_keys, MIN_PASSWORD_CHARS};
 pub use tapo::{discovery_query as tapo_discovery_query, parse_discovery as tapo_parse_discovery, Found as TapoFound, DISCOVERY_PORTS as TAPO_DISCOVERY_PORTS, new_seed as tapo_new_seed, auth_hash as tapo_auth_hash, match_handshake1 as tapo_match_handshake1, parse_info as tapo_parse_info, response_ok as tapo_response_ok, switch_request as tapo_switch_request, Matched as TapoMatched, Session as TapoSession, INFO_REQUEST as TAPO_INFO_REQUEST, PORT as TAPO_PORT};
+pub use translate::{conversation_turn, nllb_code, plan as translate_plan, plan_text as translate_plan_text, sanitize_pair, source_languages as translate_source_languages, target_languages as translate_target_languages, Plan as TranslatePlan, Reason as TranslateReason, SttCaps, TextCaps};
