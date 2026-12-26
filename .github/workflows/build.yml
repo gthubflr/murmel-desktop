@@ -69,14 +69,6 @@ jobs:
           "$sdk\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           Write-Host "Vulkan-SDK bereit: $sdk"
 
-      # CTranslate2 nutzt eine Linux-Funktion für die Thread-Zuordnung, die Android nicht kennt: abschalten.
-      - name: CTranslate2 für Android anpassen
-        run: |
-          cargo fetch --manifest-path src-tauri/Cargo.toml --target aarch64-linux-android
-          F=$(ls ~/.cargo/registry/src/*/ct2rs-sys-*/CTranslate2/src/thread_pool.cc)
-          sed -i 's/#if !defined(__linux__) || defined(_OPENMP)/#if !defined(__linux__) || defined(__ANDROID__) || defined(_OPENMP)/' "$F"
-          grep -c "__ANDROID__" "$F"
-
       - name: Pakete installieren
         run: bun install --frozen-lockfile
 
@@ -166,6 +158,14 @@ jobs:
             echo "RUSTFLAGS=-L native=$RUNNER_TEMP/stubs"
           } >> "$GITHUB_ENV"
           echo "$TOOLBIN" >> "$GITHUB_PATH"
+
+      # CTranslate2 nutzt eine Linux-Funktion für die Thread-Zuordnung, die Android nicht kennt: abschalten.
+      - name: CTranslate2 für Android anpassen
+        run: |
+          cargo fetch --manifest-path src-tauri/Cargo.toml --target aarch64-linux-android
+          F=$(ls ~/.cargo/registry/src/*/ct2rs-sys-*/CTranslate2/src/thread_pool.cc)
+          sed -i 's/#if !defined(__linux__) || defined(_OPENMP)/#if !defined(__linux__) || defined(__ANDROID__) || defined(_OPENMP)/' "$F"
+          grep -c "__ANDROID__" "$F"
 
       - name: Pakete installieren
         run: bun install --frozen-lockfile
