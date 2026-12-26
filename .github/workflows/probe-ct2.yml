@@ -17,6 +17,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Bauen
         shell: pwsh
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
         run: cargo build --release --manifest-path probe/ct2/Cargo.toml
       - name: Modell laden und übersetzen
         shell: bash
@@ -47,6 +49,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$API" "ndk;$NDK_VERSION" > /dev/null
           NDK="$ANDROID_HOME/ndk/$NDK_VERSION"
           TOOLBIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          printf 'set(ANDROID_ABI arm64-v8a)\nset(ANDROID_PLATFORM android-26)\ninclude(%s/build/cmake/android.toolchain.cmake)\n' "$NDK" > "$RUNNER_TEMP/tc.cmake"
           {
             echo "ANDROID_NDK_HOME=$NDK"
             echo "ANDROID_NDK=$NDK"
@@ -55,7 +58,7 @@ jobs:
             echo "AR_aarch64_linux_android=$TOOLBIN/llvm-ar"
             echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLBIN/aarch64-linux-android$API-clang"
             echo "CMAKE_GENERATOR=Ninja"
-            echo "CMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake"
+            echo "CMAKE_TOOLCHAIN_FILE=$RUNNER_TEMP/tc.cmake"
             echo "CMAKE_ANDROID_ARCH_ABI=arm64-v8a"
             echo "ANDROID_PLATFORM=android-26"
           } >> "$GITHUB_ENV"
