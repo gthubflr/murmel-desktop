@@ -4,6 +4,7 @@ import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
 import { S } from "./strings";
 import { TranslationPanel } from "@/components/translate/TranslationPanel";
+import { TranslatorBackup } from "@/components/translate/TranslatorBackup";
 import { COMMANDS } from "./commandsHelp";
 import androidConf from "../../src-tauri/tauri.android.conf.json";
 
@@ -428,6 +429,7 @@ interface MurmelSettings {
   translate_speak: boolean;
   translate_force_text: boolean;
   translate_keep_loaded: boolean;
+  translate_voices: { lang: string; voice: string }[];
 }
 
 function SettingsTab() {
@@ -1140,6 +1142,9 @@ function SettingsTab() {
             {backupMsg.text}
           </div>
         )}
+      </div>
+      <div className="m-card">
+        <TranslatorBackup language="de" />
       </div>
       </div>
       {error && <div className="m-result bad">{error}</div>}

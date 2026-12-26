@@ -190,10 +190,8 @@ object Feedback {
   // ---- Vorlesen von Übersetzungen: eigene Stimme je Zielsprache, getrennt von den Befehlsansagen.
   private var phraseTts: TextToSpeech? = null
   private var phraseReady = false
-
-  private class Phrase(val text: String, val lang: String, val rate: Float, val pitch: Float)
-
-  private var phrasePending: Phrase? = null
+  private var phraseFailed = false
+  private val phraseQueue = ArrayList<(TextToSpeech?) -> Unit>()
 
   private fun toast(context: Context, message: String) {
     Handler(Looper.getMainLooper()).post {
@@ -201,42 +199,88 @@ object Feedback {
     }
   }
 
-  /** Liest `text` mit einer Systemstimme der Sprache `lang` (z. B. "fr") vor. */
-  fun speakText(context: Context, text: String, lang: String, rate: Float, pitch: Float) {
+  /** Führt `block` mit der Übersetzungs-Sprachausgabe aus, sobald sie bereit ist (`null`, wenn sie nicht startet). */
+  private fun withPhraseEngine(context: Context, block: (TextToSpeech?) -> Unit) {
     val ctx = context.applicationContext
-    val item = Phrase(text, lang, rate, pitch)
-    if (phraseTts == null) {
-      phrasePending = item
-      phraseTts = TextToSpeech(ctx) { status ->
-        if (status == TextToSpeech.SUCCESS) {
-          phraseReady = true
-          phrasePending?.let { sayPhrase(ctx, it) }
-        } else {
-          toast(ctx, "Murmel: Sprachausgabe nicht verfügbar")
-        }
-        phrasePending = null
-      }
+    if (phraseFailed) {
+      block(null)
       return
     }
-    if (phraseReady) sayPhrase(ctx, item) else phrasePending = item
+    if (phraseReady) {
+      block(phraseTts)
+      return
+    }
+    phraseQueue.add(block)
+    if (phraseTts != null) return
+    phraseTts = TextToSpeech(ctx) { status ->
+      if (status == TextToSpeech.SUCCESS) {
+        phraseReady = true
+      } else {
+        phraseFailed = true
+        toast(ctx, "Murmel: Sprachausgabe nicht verfügbar")
+      }
+      val waiting = ArrayList(phraseQueue)
+      phraseQueue.clear()
+      waiting.forEach { it(if (phraseReady) phraseTts else null) }
+    }
   }
 
-  private fun sayPhrase(context: Context, item: Phrase) {
-    val engine = phraseTts ?: return
-    val locale = Locale.forLanguageTag(item.lang)
+  /** Namen der Offline-Stimmen des Systems für die Sprache `lang` (z. B. "fr"), alphabetisch. */
+  fun voices(context: Context, lang: String, done: (List<String>) -> Unit) {
+    withPhraseEngine(context) { engine ->
+      val code = Locale.forLanguageTag(lang).language
+      val names = engine?.voices
+        ?.filter { it.locale.language == code && !it.isNetworkConnectionRequired }
+        ?.map { it.name }
+        ?.sorted()
+        ?: emptyList()
+      done(names)
+    }
+  }
+
+  /** Öffnet die Sprachausgabe-Einstellungen: dort lassen sich Stimmen und Sprachen installieren. */
+  fun openVoiceSettings(context: Context) {
+    val ctx = context.applicationContext
+    val intent = android.content.Intent("com.android.settings.TTS_SETTINGS")
+      .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+      ctx.startActivity(intent)
+    } catch (e: Exception) {
+      ctx.startActivity(
+        android.content.Intent(android.provider.Settings.ACTION_SETTINGS)
+          .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+      )
+    }
+  }
+
+  /** Liest `text` mit einer Systemstimme der Sprache `lang` vor; `voice` wählt eine bestimmte Stimme (leer = Standard). */
+  fun speakText(context: Context, text: String, lang: String, voice: String, rate: Float, pitch: Float) {
+    val ctx = context.applicationContext
+    withPhraseEngine(ctx) { engine ->
+      if (engine != null) sayPhrase(ctx, engine, text, lang, voice, rate, pitch)
+    }
+  }
+
+  private fun sayPhrase(
+    context: Context, engine: TextToSpeech, text: String, lang: String, voice: String, rate: Float, pitch: Float
+  ) {
+    val locale = Locale.forLanguageTag(lang)
     val available = engine.setLanguage(locale)
     if (available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED) {
-      toast(context, "Murmel: Keine Stimme für ${locale.getDisplayLanguage(Locale.GERMAN)} installiert (Einstellungen > Text-in-Sprache)")
+      toast(context, "Murmel: Keine Stimme für ${locale.getDisplayLanguage(Locale.GERMAN)} installiert (Einstellungen > Sprachausgabe)")
       return
     }
-    // Eine Offline-Stimme dieser Sprache, wenn die gewählte nicht passt oder Netz braucht.
+    val offline = engine.voices?.filter { it.locale.language == locale.language && !it.isNetworkConnectionRequired }
+    // Gewählte Stimme, sonst eine Offline-Stimme dieser Sprache, wenn die aktuelle nicht passt oder Netz braucht.
+    val chosen = if (voice.isNotEmpty()) offline?.firstOrNull { it.name == voice } else null
     val current = engine.voice
-    if (current == null || current.isNetworkConnectionRequired || current.locale.language != locale.language) {
-      engine.voices?.firstOrNull { it.locale.language == locale.language && !it.isNetworkConnectionRequired }
-        ?.let { engine.voice = it }
+    if (chosen != null) {
+      engine.voice = chosen
+    } else if (current == null || current.isNetworkConnectionRequired || current.locale.language != locale.language) {
+      offline?.firstOrNull()?.let { engine.voice = it }
     }
-    engine.setSpeechRate(item.rate)
-    engine.setPitch(item.pitch)
+    engine.setSpeechRate(rate)
+    engine.setPitch(pitch)
     val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val attributes = AudioAttributes.Builder()
       .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -257,6 +301,6 @@ object Feedback {
         audio.abandonAudioFocusRequest(focus)
       }
     })
-    engine.speak(item.text, TextToSpeech.QUEUE_FLUSH, null, "murmel-phrase")
+    engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "murmel-phrase")
   }
 }

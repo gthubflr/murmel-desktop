@@ -14,6 +14,7 @@ use tauri::{AppHandle, Emitter};
 
 #[cfg(feature = "translate-text")]
 mod engine;
+pub mod backup;
 pub mod session;
 
 #[derive(Deserialize)]

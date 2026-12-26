@@ -373,13 +373,29 @@ pub fn feedback(
     );
 }
 
-/// Liest `text` mit der Android-Systemstimme der Sprache `lang` vor (z. B. "fr").
-pub fn speak_text(app: &AppHandle, text: &str, lang: &str, rate: f32, pitch: f32) -> Result<(), String> {
+/// Liest `text` mit der Android-Systemstimme der Sprache `lang` (z. B. "fr") vor. `voice` ist der Name einer
+/// bestimmten Stimme (leer = Standard).
+pub fn speak_text(app: &AppHandle, text: &str, lang: &str, voice: &str, rate: f32, pitch: f32) -> Result<(), String> {
     let _ignored: serde_json::Value = call(
         app,
         "speakText",
-        serde_json::json!({ "text": text, "lang": lang, "rate": rate, "pitch": pitch }),
+        serde_json::json!({ "text": text, "lang": lang, "voice": voice, "rate": rate, "pitch": pitch }),
     )?;
+    Ok(())
+}
+
+/// Namen der Offline-Stimmen des Systems für die Sprache `lang`.
+pub fn list_voices(app: &AppHandle, lang: &str) -> Result<Vec<String>, String> {
+    let v: serde_json::Value = call(app, "listVoices", serde_json::json!({ "lang": lang }))?;
+    Ok(v.get("voices")
+        .and_then(|x| x.as_array())
+        .map(|a| a.iter().filter_map(|n| n.as_str().map(str::to_string)).collect())
+        .unwrap_or_default())
+}
+
+/// Öffnet die Sprachausgabe-Einstellungen von Android (dort lassen sich Stimmen installieren).
+pub fn open_voice_settings(app: &AppHandle) -> Result<(), String> {
+    let _ignored: serde_json::Value = call(app, "openVoiceSettings", serde_json::json!({}))?;
     Ok(())
 }
 

@@ -96,6 +96,8 @@ transcribe-cpp = { version = "0.6.0", default-features = false, features = [
   "serde",
 ] }
 ferrous-opencc = "0.2.3"
+# Sicherung der Übersetzungsmodelle als ZIP (ohne Kompression).
+zip = { version = "2", default-features = false }
 # Textübersetzer: Opus-MT je Sprachpaar und NLLB-200 (offline). "ruy" = schnelle int8-Rechnung auf ARM.
 ct2rs = { version = "0.12", default-features = false, features = ["ruy", "sentencepiece"], optional = true }
 clap = { version = "4", features = ["derive"] }

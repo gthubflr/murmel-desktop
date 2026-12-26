@@ -8,6 +8,8 @@ import { Input } from "../../ui/Input";
 import { Alert } from "../../ui/Alert";
 import { Select } from "../../ui/Select";
 import { useModelStore } from "@/stores/modelStore";
+import { TranslatorBackup } from "@/components/translate/TranslatorBackup";
+import { translateLabels } from "@/components/translate/labels";
 
 interface Message {
   ok: boolean;
@@ -15,7 +17,7 @@ interface Message {
 }
 
 export const BackupSettings: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const models = useModelStore((s) => s.models);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
@@ -160,6 +162,12 @@ export const BackupSettings: React.FC = () => {
             </Alert>
           </div>
         )}
+      </SettingsGroup>
+
+      <SettingsGroup title={translateLabels(i18n.language).backupTitle}>
+        <div className="px-4 py-3">
+          <TranslatorBackup language={i18n.language} />
+        </div>
       </SettingsGroup>
     </div>
   );

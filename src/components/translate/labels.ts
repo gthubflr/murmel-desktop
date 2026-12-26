@@ -51,6 +51,31 @@ const de = {
   mb: "MB",
   direct: "direkt",
   viaText: "über Textübersetzer",
+  filter: "Sprache suchen …",
+  noMatch: "Keine Sprache gefunden",
+  voice: "Stimme",
+  voiceDefault: "Standardstimme des Systems",
+  voiceFor: "Stimme für",
+  voiceNone: "Für diese Sprache ist keine Stimme installiert.",
+  voiceInstall: "Weitere Stimmen installieren",
+  voiceHelpWindows:
+    "Windows: Einstellungen > Zeit und Sprache > Sprache und Region > Sprache hinzufügen (mit „Sprachausgabe“), oder Einstellungen > Barrierefreiheit > Sprachausgabe > Stimmen hinzufügen.",
+  voiceHelpAndroid:
+    "Android: Einstellungen > System > Sprachen > Sprachausgabe > Google > Stimmendaten installieren, dort die Sprache wählen und herunterladen.",
+  rate: "Sprechtempo",
+  pitch: "Tonhöhe",
+  voiceShared: "Tempo und Tonhöhe gelten auch für die Sprachausgabe der Befehle.",
+  backupTitle: "Übersetzungsmodelle sichern",
+  backupHint:
+    "Sichert alle heruntergeladenen Textübersetzer in eine ZIP-Datei, damit du sie auf einem neuen Gerät nicht neu laden musst. Die Datei ist nicht verschlüsselt (die Modelle sind öffentlich).",
+  backupExport: "Übersetzungsmodelle sichern",
+  backupImport: "Übersetzungsmodelle zurückspielen",
+  backupExported: "Gesichert:",
+  backupImported: "Zurückgespielt:",
+  backupNone: "Es sind keine Übersetzungsmodelle installiert.",
+  backupBad: "Das ist keine Sicherung von Übersetzungsmodellen.",
+  backupEmpty: "In der Datei sind keine Übersetzungsmodelle.",
+  models: "Modelle",
 };
 
 const en: typeof de = {
@@ -105,6 +130,31 @@ const en: typeof de = {
   mb: "MB",
   direct: "direct",
   viaText: "via text translator",
+  filter: "Search language …",
+  noMatch: "No language found",
+  voice: "Voice",
+  voiceDefault: "System default voice",
+  voiceFor: "Voice for",
+  voiceNone: "No voice is installed for this language.",
+  voiceInstall: "Install more voices",
+  voiceHelpWindows:
+    "Windows: Settings > Time & language > Language & region > Add a language (with speech), or Settings > Accessibility > Narrator > Add voices.",
+  voiceHelpAndroid:
+    "Android: Settings > System > Languages > Text-to-speech output > Google > Install voice data, then pick the language and download it.",
+  rate: "Speaking rate",
+  pitch: "Pitch",
+  voiceShared: "Rate and pitch also apply to the spoken answers of voice commands.",
+  backupTitle: "Back up translation models",
+  backupHint:
+    "Saves all downloaded text translators into a ZIP file so you do not have to download them again on a new device. The file is not encrypted (the models are public).",
+  backupExport: "Back up translation models",
+  backupImport: "Restore translation models",
+  backupExported: "Saved:",
+  backupImported: "Restored:",
+  backupNone: "No translation models are installed.",
+  backupBad: "This is not a translation model backup.",
+  backupEmpty: "The file contains no translation models.",
+  models: "models",
 };
 
 export type TranslateLabels = typeof de;

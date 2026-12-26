@@ -303,6 +303,7 @@ pub fn translate_options(app: AppHandle, model_id_setting: String, source: Optio
 }
 
 /// Liest einen Text mit der Systemstimme der Sprache `lang` vor (Windows: WinRT-Stimmen, Android: TextToSpeech).
+/// Welche Stimme, bestimmen die Einstellungen (`translate_voices`), sonst die erste passende des Systems.
 #[tauri::command]
 #[specta::specta]
 pub async fn translate_speak(app: AppHandle, text: String, lang: String) -> Result<(), String> {
@@ -311,14 +312,29 @@ pub async fn translate_speak(app: AppHandle, text: String, lang: String) -> Resu
         return Ok(());
     }
     let s = crate::murmel_settings::current();
-    speak_native(app, text, lang, s.speech_rate, s.speech_pitch).await
+    let voice = s.translate_voices.iter().find(|v| v.lang == lang).map(|v| v.voice.clone()).unwrap_or_default();
+    speak_native(app, text, lang, voice, s.speech_rate, s.speech_pitch).await
+}
+
+/// Namen der installierten Stimmen für eine Sprache.
+#[tauri::command]
+#[specta::specta]
+pub async fn translate_voices(app: AppHandle, lang: String) -> Result<Vec<String>, String> {
+    list_native(app, lang).await
+}
+
+/// Öffnet die Systemeinstellungen, in denen sich Stimmen für weitere Sprachen installieren lassen.
+#[tauri::command]
+#[specta::specta]
+pub fn translate_open_voice_settings(app: AppHandle) -> Result<(), String> {
+    open_settings_native(&app)
 }
 
 #[cfg(windows)]
-async fn speak_native(app: AppHandle, text: String, lang: String, rate: f32, pitch: f32) -> Result<(), String> {
+async fn speak_native(app: AppHandle, text: String, lang: String, voice: String, rate: f32, pitch: f32) -> Result<(), String> {
     let generation = crate::audio_feedback::speech_generation();
-    let (wav, _voice) = tokio::task::spawn_blocking(move || {
-        crate::win::speech::synthesize_for_language(&text, rate, pitch, &lang)
+    let (wav, _name) = tokio::task::spawn_blocking(move || {
+        crate::win::speech::synthesize_for_language(&text, rate, pitch, &lang, &voice)
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -331,13 +347,53 @@ async fn speak_native(app: AppHandle, text: String, lang: String, rate: f32, pit
 }
 
 #[cfg(target_os = "android")]
-async fn speak_native(app: AppHandle, text: String, lang: String, rate: f32, pitch: f32) -> Result<(), String> {
-    tokio::task::spawn_blocking(move || crate::android_bridge::speak_text(&app, &text, &lang, rate, pitch))
+async fn speak_native(app: AppHandle, text: String, lang: String, voice: String, rate: f32, pitch: f32) -> Result<(), String> {
+    tokio::task::spawn_blocking(move || crate::android_bridge::speak_text(&app, &text, &lang, &voice, rate, pitch))
         .await
         .map_err(|e| e.to_string())?
 }
 
 #[cfg(not(any(windows, target_os = "android")))]
-async fn speak_native(_app: AppHandle, _text: String, _lang: String, _rate: f32, _pitch: f32) -> Result<(), String> {
+async fn speak_native(_app: AppHandle, _text: String, _lang: String, _voice: String, _rate: f32, _pitch: f32) -> Result<(), String> {
     Err("Vorlesen gibt es nur unter Windows und Android".to_string())
+}
+
+#[cfg(windows)]
+async fn list_native(_app: AppHandle, lang: String) -> Result<Vec<String>, String> {
+    tokio::task::spawn_blocking(move || crate::win::speech::voices_for_language(&lang))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "android")]
+async fn list_native(app: AppHandle, lang: String) -> Result<Vec<String>, String> {
+    tokio::task::spawn_blocking(move || crate::android_bridge::list_voices(&app, &lang))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[cfg(not(any(windows, target_os = "android")))]
+async fn list_native(_app: AppHandle, _lang: String) -> Result<Vec<String>, String> {
+    Ok(Vec::new())
+}
+
+#[cfg(windows)]
+fn open_settings_native(_app: &AppHandle) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    std::process::Command::new("cmd")
+        .args(["/C", "start", "", "ms-settings:speech"])
+        .creation_flags(0x0800_0000)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(target_os = "android")]
+fn open_settings_native(app: &AppHandle) -> Result<(), String> {
+    crate::android_bridge::open_voice_settings(app)
+}
+
+#[cfg(not(any(windows, target_os = "android")))]
+fn open_settings_native(_app: &AppHandle) -> Result<(), String> {
+    Err("Nur unter Windows und Android".to_string())
 }

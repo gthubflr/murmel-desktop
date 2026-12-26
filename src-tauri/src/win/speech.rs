@@ -17,16 +17,27 @@ pub fn synthesize(
     run(text, rate, pitch, &|_, candidates| murmel_logic::pick_voice(candidates, wanted_voice))
 }
 
-/// Wie `synthesize`, aber mit einer Stimme der Sprache `lang` (z. B. "fr"). Gibt es keine, ist das ein Fehler
-/// mit Hinweis, statt mit einer falschen Stimme zu sprechen.
-pub fn synthesize_for_language(text: &str, rate: f32, pitch: f32, lang: &str) -> Result<(Vec<u8>, String), String> {
+/// Wie `synthesize`, aber mit einer Stimme der Sprache `lang` (z. B. "fr"). `wanted` ist der Anzeigename einer
+/// bestimmten Stimme (leer = die erste dieser Sprache). Gibt es keine, ist das ein Fehler mit Hinweis, statt mit einer
+/// falschen Stimme zu sprechen.
+pub fn synthesize_for_language(
+    text: &str,
+    rate: f32,
+    pitch: f32,
+    lang: &str,
+    wanted: &str,
+) -> Result<(Vec<u8>, String), String> {
     let lang = lang.to_ascii_lowercase();
     let found = std::cell::Cell::new(false);
     let result = run(text, rate, pitch, &|_, candidates| {
-        let i = candidates.iter().position(|c| {
+        let matching = |c: &murmel_logic::VoiceCandidate| {
             let l = c.language.to_ascii_lowercase();
             l == lang || l.starts_with(&format!("{lang}-"))
-        });
+        };
+        let i = candidates
+            .iter()
+            .position(|c| matching(c) && !wanted.is_empty() && c.name == wanted)
+            .or_else(|| candidates.iter().position(matching));
         found.set(i.is_some());
         i
     });
@@ -34,6 +45,27 @@ pub fn synthesize_for_language(text: &str, rate: f32, pitch: f32, lang: &str) ->
         return Err(format!("Keine Windows-Stimme für die Sprache „{lang}“ installiert"));
     }
     result
+}
+
+/// Anzeigenamen der installierten Stimmen für die Sprache `lang`.
+pub fn voices_for_language(lang: &str) -> Vec<String> {
+    unsafe {
+        let _ = RoInitialize(RO_INIT_MULTITHREADED);
+    }
+    let lang = lang.to_ascii_lowercase();
+    let Ok(voices) = SpeechSynthesizer::AllVoices() else { return Vec::new() };
+    let voices: Vec<_> = voices.into_iter().collect();
+    let mut names: Vec<String> = candidates(&voices)
+        .into_iter()
+        .filter(|c| {
+            let l = c.language.to_ascii_lowercase();
+            l == lang || l.starts_with(&format!("{lang}-"))
+        })
+        .map(|c| c.name)
+        .collect();
+    names.sort();
+    names.dedup();
+    names
 }
 
 fn run(

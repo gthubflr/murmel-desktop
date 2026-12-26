@@ -195,6 +195,21 @@ mod android {
         }
     }
 
+    /// Lässt eine Datei wählen und kopiert sie nach `dir`; gibt den Pfad der Kopie zurück.
+    pub fn pick_into(app: &AppHandle, dir: &Path) -> Result<std::path::PathBuf, String> {
+        let result = bridge::act_raw(
+            app,
+            "modelImport",
+            serde_json::json!({ "dir": dir.to_string_lossy() }),
+        )?;
+        if !result.ok {
+            return Err(result.message.unwrap_or_else(|| "Einlesen fehlgeschlagen".into()));
+        }
+        let k: KotlinImported = serde_json::from_str(&result.json.ok_or("Keine Antwort")?)
+            .map_err(|_| "Antwort nicht lesbar".to_string())?;
+        Ok(k.tmp.into())
+    }
+
     pub fn import_model(app: &AppHandle, manager: &ModelManager) -> Result<String, String> {
         let result = bridge::act_raw(
             app,
@@ -278,6 +293,24 @@ mod desktop {
         std::fs::copy(path, target).map(|_| ()).map_err(|e| format!("Sichern fehlgeschlagen: {e}"))
     }
 
+    /// Lässt eine Datei wählen und kopiert sie nach `dir`; gibt den Pfad der Kopie zurück.
+    pub fn pick_into(app: &AppHandle, dir: &Path) -> Result<std::path::PathBuf, String> {
+        let source = match test_file() {
+            Some(path) => path,
+            None => app
+                .dialog()
+                .file()
+                .add_filter("ZIP-Datei", &["zip"])
+                .blocking_pick_file()
+                .ok_or("Abgebrochen")?
+                .into_path()
+                .map_err(|e| e.to_string())?,
+        };
+        let tmp = dir.join("murmel-import.tmp");
+        std::fs::copy(&source, &tmp).map_err(|e| format!("Datei lässt sich nicht lesen: {e}"))?;
+        Ok(tmp)
+    }
+
     pub fn import_model(app: &AppHandle, manager: &ModelManager) -> Result<String, String> {
         let source = match test_file() {
             Some(path) => path,
@@ -323,6 +356,18 @@ mod desktop {
 use android as platform;
 #[cfg(not(target_os = "android"))]
 use desktop as platform;
+
+// ---------------------------------------------------------------- Dateien für andere Teile der App
+
+/// Speichert die Datei `path` unter `name` an einem Ort nach Wahl (Dateidialog bzw. Android-Dokumentenauswahl).
+pub fn save_file(app: &AppHandle, path: &Path, name: &str) -> Result<(), String> {
+    platform::export_model(app, path, name)
+}
+
+/// Lässt eine Datei wählen und kopiert sie als temporäre Datei nach `dir`. Gibt deren Pfad zurück.
+pub fn pick_file_into(app: &AppHandle, dir: &Path) -> Result<std::path::PathBuf, String> {
+    platform::pick_into(app, dir)
+}
 
 // ---------------------------------------------------------------- Befehle (alle Systeme)
 

@@ -63,6 +63,7 @@ export interface MurmelSettings {
   translate_speak: boolean;
   translate_force_text: boolean;
   translate_keep_loaded: boolean;
+  translate_voices: { lang: string; voice: string }[];
 }
 
 export interface UseMurmelSettings {

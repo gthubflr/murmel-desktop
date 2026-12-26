@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useModelStore } from "@/stores/modelStore";
 import { translateLabels } from "./labels";
+import { LanguagePicker } from "./LanguagePicker";
 import "./translate.css";
 
 interface Settings {
@@ -14,6 +15,9 @@ interface Settings {
   translate_speak: boolean;
   translate_force_text: boolean;
   translate_keep_loaded: boolean;
+  translate_voices: { lang: string; voice: string }[];
+  speech_rate: number;
+  speech_pitch: number;
   [key: string]: unknown;
 }
 interface SttCapsInfo {
@@ -58,6 +62,7 @@ interface Turn {
 }
 
 const AUTO = "auto";
+const isAndroid = /android/i.test(navigator.userAgent);
 
 // Manche Web-Ansichten kennen diese Namen nicht und zeigen nur den Code.
 const FALLBACK_NAMES: Record<string, { de: string; en: string }> = {
@@ -105,6 +110,7 @@ export function TranslationPanel({ language }: { language: string }) {
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<Turn[]>([]);
   const [progress, setProgress] = useState<Record<string, number>>({});
+  const [voices, setVoices] = useState<string[]>([]);
   const keepRef = useRef(false);
 
   const refreshTranslators = useCallback(async () => {
@@ -209,6 +215,14 @@ export function TranslationPanel({ language }: { language: string }) {
       .then(setPlan)
       .catch((e) => setError(String(e)));
   }, [settings === null, sttModel, source, target, forceText, translators]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Installierte Stimmen für die Zielsprache (für das Stimmenmenü).
+  useEffect(() => {
+    if (!settings) return;
+    invoke<string[]>("translate_voices", { lang: target })
+      .then(setVoices)
+      .catch(() => setVoices([]));
+  }, [settings === null, target]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const downloadMissing = async (ids: string[]) => {
     for (const id of ids) {
@@ -329,19 +343,18 @@ export function TranslationPanel({ language }: { language: string }) {
 
   const name = (c: string) => languageName(c, ui);
   const langSelect = (value: string, onChange: (v: string) => void, list: string[], withAuto: boolean, label: string) => (
-    <label className="tr-field">
-      <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {withAuto && options?.auto_ok && <option value={AUTO}>{L.auto}</option>}
-        {[...list]
-          .sort((a, b) => name(a).localeCompare(name(b), ui))
-          .map((c) => (
-            <option key={c} value={c}>
-              {name(c)}
-            </option>
-          ))}
-      </select>
-    </label>
+    <LanguagePicker
+      label={label}
+      value={value}
+      ui={ui}
+      filterPlaceholder={L.filter}
+      noMatch={L.noMatch}
+      onChange={onChange}
+      items={[
+        ...(withAuto && options?.auto_ok ? [{ code: AUTO, label: L.auto }] : []),
+        ...list.map((c) => ({ code: c, label: name(c) })),
+      ]}
+    />
   );
 
   const swap = () => {
@@ -496,6 +509,74 @@ export function TranslationPanel({ language }: { language: string }) {
       )}
 
       {error && <div className="tr-error">{error}</div>}
+
+      <h3>{L.voice}</h3>
+      <label className="tr-field">
+        <span>
+          {L.voiceFor} {name(target)}
+        </span>
+        <select
+          value={settings.translate_voices.find((v) => v.lang === target)?.voice ?? ""}
+          onChange={(e) =>
+            void save({
+              translate_voices: [
+                ...settings.translate_voices.filter((v) => v.lang !== target),
+                ...(e.target.value ? [{ lang: target, voice: e.target.value }] : []),
+              ],
+            })
+          }
+        >
+          <option value="">{L.voiceDefault}</option>
+          {voices.map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      {voices.length === 0 && <p className="tr-warn">{L.voiceNone}</p>}
+      <div className="tr-row">
+        <button onClick={() => void invoke("translate_open_voice_settings").catch((e) => setError(String(e)))}>
+          {L.voiceInstall}
+        </button>
+        <button disabled={!output} onClick={() => speak(output, target, setError)}>
+          {L.speak}
+        </button>
+      </div>
+      <p className="tr-help">{isAndroid ? L.voiceHelpAndroid : L.voiceHelpWindows}</p>
+      <label className="tr-field">
+        <span>{L.rate}</span>
+        <div className="tr-slider">
+          <input
+            type="range"
+            min={0.5}
+            max={2}
+            step={0.1}
+            value={settings.speech_rate}
+            onChange={(e) => setSettings({ ...settings, speech_rate: Number(e.target.value) })}
+            onPointerUp={() => void save({ speech_rate: settings.speech_rate })}
+            onKeyUp={() => void save({ speech_rate: settings.speech_rate })}
+          />
+          <span>{settings.speech_rate.toFixed(1)}</span>
+        </div>
+      </label>
+      <label className="tr-field">
+        <span>{L.pitch}</span>
+        <div className="tr-slider">
+          <input
+            type="range"
+            min={0.5}
+            max={2}
+            step={0.1}
+            value={settings.speech_pitch}
+            onChange={(e) => setSettings({ ...settings, speech_pitch: Number(e.target.value) })}
+            onPointerUp={() => void save({ speech_pitch: settings.speech_pitch })}
+            onKeyUp={() => void save({ speech_pitch: settings.speech_pitch })}
+          />
+          <span>{settings.speech_pitch.toFixed(1)}</span>
+        </div>
+      </label>
+      <p className="tr-help">{L.voiceShared}</p>
 
       <h3>{L.textTranslators}</h3>
       <ul className="tr-models">

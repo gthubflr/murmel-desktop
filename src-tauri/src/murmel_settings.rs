@@ -166,6 +166,16 @@ pub struct MurmelSettings {
     pub translate_force_text: bool,
     /// Modelle der Übersetzung nach dem Verlassen des Bereichs geladen lassen (braucht mehr Arbeitsspeicher).
     pub translate_keep_loaded: bool,
+    /// Gewählte Stimme zum Vorlesen je Sprache (fehlt eine Sprache, nimmt das System seine Standardstimme).
+    pub translate_voices: Vec<TranslateVoice>,
+}
+
+/// Stimme zum Vorlesen einer Sprache.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize, Type)]
+#[serde(default)]
+pub struct TranslateVoice {
+    pub lang: String,
+    pub voice: String,
 }
 
 impl Default for MurmelSettings {
@@ -209,6 +219,7 @@ impl Default for MurmelSettings {
             translate_speak: false,
             translate_force_text: false,
             translate_keep_loaded: false,
+            translate_voices: Vec::new(),
         }
     }
 }
@@ -238,6 +249,12 @@ impl MurmelSettings {
         self.translate_target = code(&self.translate_target, &defaults.translate_target);
         self.conv_lang_a = code(&self.conv_lang_a, &defaults.conv_lang_a);
         self.conv_lang_b = code(&self.conv_lang_b, &defaults.conv_lang_b);
+        self.translate_voices.retain(|v| !v.lang.trim().is_empty() && !v.voice.trim().is_empty());
+        self.translate_voices.truncate(60);
+        for v in &mut self.translate_voices {
+            v.lang = v.lang.trim().chars().take(8).collect();
+            v.voice = v.voice.trim().chars().take(200).collect();
+        }
         self.speech_pitch = fix(self.speech_pitch, MIN_SPEECH, MAX_SPEECH, defaults.speech_pitch);
         for device in &mut self.shellys {
             device.id = device.id.trim().to_string();
