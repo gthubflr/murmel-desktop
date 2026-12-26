@@ -63,6 +63,12 @@ jobs:
             echo "ANDROID_PLATFORM=android-26"
           } >> "$GITHUB_ENV"
           echo "$TOOLBIN" >> "$GITHUB_PATH"
+      - name: Android-Anpassung (keine Thread-Zuordnung)
+        run: |
+          cargo fetch --manifest-path probe/ct2/Cargo.toml --target aarch64-linux-android
+          F=$(ls ~/.cargo/registry/src/*/ct2rs-sys-*/CTranslate2/src/thread_pool.cc)
+          sed -i 's/#if !defined(__linux__) || defined(_OPENMP)/#if !defined(__linux__) || defined(__ANDROID__) || defined(_OPENMP)/' "$F"
+          grep -n "__ANDROID__" "$F"
       - name: Bauen
         run: cargo build --release --target aarch64-linux-android --manifest-path probe/ct2/Cargo.toml
       - uses: actions/upload-artifact@v4
