@@ -342,7 +342,7 @@ static LANGUAGES: Lazy<HashSet<String>> = Lazy::new(|| {
 pub fn translation_pairs(model_id: &str) -> Vec<(String, String)> {
     ROOT.models
         .iter()
-        .find(|m| m.id == model_id)
+        .find(|m| m.id == model_id || model_id.starts_with(&format!("{}/", m.repository)))
         .and_then(|m| m.translation.as_ref())
         .and_then(|t| t.pairs.clone())
         .unwrap_or_default()

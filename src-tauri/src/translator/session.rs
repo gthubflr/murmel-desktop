@@ -16,8 +16,8 @@ use tauri::{AppHandle, Manager};
 
 const BINDING: &str = "translate";
 
-/// Standardmodell des Bereichs, wenn nichts gewählt ist.
-const DEFAULT_MODEL: &str = "canary-180m-flash";
+/// Standardmodell des Bereichs, wenn nichts gewählt ist (Teil der Registry-ID "repo/datei.gguf").
+const DEFAULT_MODEL: &str = "canary-180m-flash-gguf";
 
 #[derive(Serialize, Type, Clone)]
 pub struct TranslateOutput {
@@ -31,9 +31,18 @@ pub struct TranslateOutput {
     pub mode: String,
 }
 
+/// Die Registry-ID des Erkennungsmodells: die Wahl der Einstellung, sonst das Standardmodell.
 fn model_id(app: &AppHandle, setting: &str) -> String {
     let s = setting.trim();
-    if s.is_empty() { DEFAULT_MODEL.to_string() } else { s.to_string() }
+    if !s.is_empty() {
+        return s.to_string();
+    }
+    app.state::<Arc<ModelManager>>()
+        .get_available_models()
+        .into_iter()
+        .find(|m| m.id.contains(DEFAULT_MODEL))
+        .map(|m| m.id)
+        .unwrap_or_else(|| DEFAULT_MODEL.to_string())
 }
 
 /// Fähigkeiten des Erkennungsmodells aus dem Katalog.
@@ -52,7 +61,10 @@ pub(crate) fn stt_caps(app: &AppHandle, model: &str) -> Result<SttCaps, String> 
 pub fn translate_stt_caps(app: AppHandle, model_id_setting: String) -> Result<SttCapsInfo, String> {
     let model = model_id(&app, &model_id_setting);
     let c = stt_caps(&app, &model)?;
+    let info = app.state::<Arc<ModelManager>>().get_model_info(&model);
     Ok(SttCapsInfo {
+        model_name: info.as_ref().map(|m| m.name.clone()).unwrap_or_default(),
+        downloaded: info.as_ref().is_some_and(|m| m.is_downloaded),
         model,
         languages: c.languages,
         detects_language: c.detects_language,
@@ -62,7 +74,11 @@ pub fn translate_stt_caps(app: AppHandle, model_id_setting: String) -> Result<St
 
 #[derive(Serialize, Type, Clone)]
 pub struct SttCapsInfo {
+    /// Registry-ID des gewählten (oder Standard-)Erkennungsmodells.
     pub model: String,
+    pub model_name: String,
+    /// Die Modelldatei ist auf dem Gerät.
+    pub downloaded: bool,
     pub languages: Vec<String>,
     pub detects_language: bool,
     pub pairs: Vec<String>,
@@ -73,6 +89,10 @@ pub struct SttCapsInfo {
 #[specta::specta]
 pub async fn translate_begin(app: AppHandle, model_id_setting: String) -> Result<(), String> {
     let model = model_id(&app, &model_id_setting);
+    let downloaded = app.state::<Arc<ModelManager>>().get_model_info(&model).is_some_and(|m| m.is_downloaded);
+    if !downloaded {
+        return Err("model_not_downloaded".to_string());
+    }
     let tm = app.state::<Arc<TranscriptionManager>>().inner().clone();
     tokio::task::spawn_blocking(move || {
         if tm.get_current_model().as_deref() == Some(model.as_str()) && tm.is_model_loaded() {

@@ -16,6 +16,11 @@ interface Settings {
   translate_keep_loaded: boolean;
   [key: string]: unknown;
 }
+interface SttCapsInfo {
+  model: string;
+  model_name: string;
+  downloaded: boolean;
+}
 interface OptionsInfo {
   sources: string[];
   auto_ok: boolean;
@@ -76,6 +81,9 @@ export function TranslationPanel({ language }: { language: string }) {
 
   const [settings, setSettings] = useState<Settings | null>(null);
   const [options, setOptions] = useState<OptionsInfo | null>(null);
+  const [caps, setCaps] = useState<SttCapsInfo | null>(null);
+  const modelDownloading = useModelStore((s) => (caps ? !!s.downloadingModels[caps.model] : false));
+  const modelProgress = useModelStore((s) => (caps ? s.downloadProgress[caps.model] : undefined));
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [translators, setTranslators] = useState<TranslatorInfo[]>([]);
   const [loadingModel, setLoadingModel] = useState(false);
@@ -132,9 +140,18 @@ export function TranslationPanel({ language }: { language: string }) {
   const forceText = settings?.translate_force_text ?? false;
   const srcArg = source === AUTO ? null : source;
 
-  // Das Erkennungsmodell dieses Bereichs laden; beim Verlassen kommt das Befehlsmodell zurück.
+  // Welches Erkennungsmodell gilt (Standard oder Wahl) und ob es auf dem Gerät ist.
   useEffect(() => {
     if (!settings) return;
+    invoke<SttCapsInfo>("translate_stt_caps", { modelIdSetting: sttModel })
+      .then(setCaps)
+      .catch((e) => setError(String(e)));
+  }, [settings === null, sttModel, models]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Das Erkennungsmodell dieses Bereichs laden; beim Verlassen kommt das Befehlsmodell zurück.
+  const modelReady = caps?.downloaded ?? false;
+  useEffect(() => {
+    if (!settings || !modelReady) return;
     let alive = true;
     setLoadingModel(true);
     invoke("translate_begin", { modelIdSetting: sttModel })
@@ -145,7 +162,7 @@ export function TranslationPanel({ language }: { language: string }) {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings === null, sttModel]);
+  }, [settings === null, sttModel, modelReady]);
   useEffect(
     () => () => {
       void invoke("translate_end", { keepLoaded: keepRef.current }).catch(() => undefined);
@@ -342,6 +359,19 @@ export function TranslationPanel({ language }: { language: string }) {
           ))}
         </select>
       </label>
+      {caps && !caps.downloaded && (
+        <div className="tr-need">
+          <span>
+            {L.modelMissing}: {caps.model_name || caps.model}
+          </span>
+          <button
+            disabled={modelDownloading}
+            onClick={() => void useModelStore.getState().downloadModel(caps.model)}
+          >
+            {modelDownloading ? `${Math.round(modelProgress?.percentage ?? 0)} %` : L.download}
+          </button>
+        </div>
+      )}
       {loadingModel && <p className="tr-note">{L.loading}</p>}
 
       <div className="tr-tabs">
