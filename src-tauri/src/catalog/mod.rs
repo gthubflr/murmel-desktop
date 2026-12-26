@@ -97,6 +97,15 @@ struct CatalogModel {
     min_engine: Option<String>,
     /// Every published file, keyed by quant.
     files: HashMap<String, CatalogFile>,
+    /// Richtungen, die das Modell selbst übersetzen kann (nur Modelle mit `translate`).
+    #[serde(default)]
+    translation: Option<CatalogTranslation>,
+}
+
+#[derive(Deserialize, Default)]
+struct CatalogTranslation {
+    #[serde(default)]
+    pairs: Vec<(String, String)>,
 }
 
 #[derive(Deserialize)]
@@ -329,6 +338,16 @@ static LANGUAGES: Lazy<HashSet<String>> = Lazy::new(|| {
 });
 
 /// Whether the picker offers this language identity.
+/// Paare (Quelle, Ziel), die das Modell selbst übersetzt. Leer, wenn es keine eigene Übersetzung hat.
+pub fn translation_pairs(model_id: &str) -> Vec<(String, String)> {
+    ROOT.models
+        .iter()
+        .find(|m| m.id == model_id)
+        .and_then(|m| m.translation.as_ref())
+        .map(|t| t.pairs.clone())
+        .unwrap_or_default()
+}
+
 pub fn offers_language(identity: &str) -> bool {
     LANGUAGES.contains(identity)
 }

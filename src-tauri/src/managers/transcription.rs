@@ -254,6 +254,8 @@ pub struct TranscriptionManager {
     watcher_handle: Arc<Mutex<Option<thread::JoinHandle<()>>>>,
     is_loading: Arc<Mutex<bool>>,
     loading_condvar: Arc<Condvar>,
+    /// Gesetzt, solange eine Aufnahme des Bereichs „Übersetzung“ erkannt wird: (Eingabesprache, Ziel).
+    translation_run: Mutex<Option<(String, Option<String>)>>,
     reload_model_on_next_use: Arc<AtomicBool>,
     /// Routes real-time audio frames to the active streaming worker; see
     /// [`StreamRouter`]. Shared with the audio recorder so per-frame feeds skip
@@ -292,6 +294,7 @@ impl TranscriptionManager {
             watcher_handle: Arc::new(Mutex::new(None)),
             is_loading: Arc::new(Mutex::new(false)),
             loading_condvar: Arc::new(Condvar::new()),
+            translation_run: Mutex::new(None),
             reload_model_on_next_use: Arc::new(AtomicBool::new(false)),
             router: Arc::new(StreamRouter::new()),
             stream_active: Arc::new(AtomicBool::new(false)),
@@ -982,6 +985,21 @@ impl TranscriptionManager {
         Ok(self.complete(Instant::now(), audio, None)?.text)
     }
 
+    /// Eine Aufnahme für den Bereich „Übersetzung“: `source` ist die gesprochene Sprache (None = automatisch),
+    /// `target` das Übersetzungsziel, falls das Modell selbst übersetzen soll. Die Einstellungen bleiben unberührt.
+    pub fn transcribe_translating(
+        &self,
+        audio: Vec<f32>,
+        source: Option<&str>,
+        target: Option<&str>,
+    ) -> Result<Transcription> {
+        *self.translation_run.lock().unwrap() =
+            Some((source.unwrap_or("auto").to_string(), target.map(str::to_string)));
+        let result = self.complete(Instant::now(), audio, None);
+        *self.translation_run.lock().unwrap() = None;
+        result
+    }
+
     /// Transcribe a finished recording: what its live decode produced, or a
     /// batch run of the whole recording when there is no live result.
     pub fn transcribe_recording(&self, samples: Vec<f32>) -> Result<Transcription> {
@@ -1092,8 +1110,21 @@ impl TranscriptionManager {
         let active_model = self
             .get_current_model()
             .unwrap_or_else(|| settings.selected_model.clone());
+        // Lauf des Bereichs „Übersetzung“: Eingabesprache und Ziel kommen von dort, nicht aus den Einstellungen.
+        let run = self.translation_run.lock().unwrap().clone();
+        let mut settings = settings;
+        if let Some((source, _)) = &run {
+            settings.selected_language = source.clone();
+            settings.translate_to_english = false;
+        }
         let plan = self.language_plan(&settings, &active_model, &info);
-        let setup = self.setup_for(&info, &settings, &plan, audio);
+        let mut setup = self.setup_for(&info, &settings, &plan, audio);
+        if let Some((source, Some(target))) = run {
+            setup.run_options.task = Task::Translate;
+            setup.run_options.language = Some(source);
+            setup.run_options.target_language = Some(target);
+            setup.output_was_translated = true;
+        }
         Ok(BatchContext {
             info,
             settings,

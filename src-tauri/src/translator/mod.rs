@@ -14,6 +14,11 @@ use tauri::{AppHandle, Emitter};
 
 #[cfg(feature = "translate-text")]
 mod engine;
+mod session;
+pub use session::{
+    translate_begin, translate_end, translate_record_cancel, translate_record_start, translate_record_stop,
+    translate_stt_caps,
+};
 
 #[derive(Deserialize)]
 struct CatalogFile {
