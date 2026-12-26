@@ -1,0 +1,68 @@
+# Probebau: lässt sich CTranslate2 (Textübersetzer) für Windows x64 und Android arm64 bauen?
+# Nur von Hand startbar. Berührt die Murmel-Bauten nicht.
+name: Probebau CTranslate2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Bauen
+        shell: pwsh
+        run: cargo build --release --manifest-path probe/ct2/Cargo.toml
+      - name: Modell laden und übersetzen
+        shell: bash
+        run: |
+          mkdir -p m && cd m
+          B=https://huggingface.co/gaudi/opus-mt-fr-de-ctranslate2/resolve/main
+          for f in model.bin config.json shared_vocabulary.json source.spm target.spm; do curl -fsSL -o $f $B/$f || echo "fehlt: $f"; done
+          ls -la
+          cd ..
+          probe/ct2/target/release/ct2probe.exe m
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NDK_VERSION: 27.2.12479018
+      API: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: NDK einrichten
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$API" "ndk;$NDK_VERSION" > /dev/null
+          NDK="$ANDROID_HOME/ndk/$NDK_VERSION"
+          TOOLBIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          {
+            echo "ANDROID_NDK_HOME=$NDK"
+            echo "ANDROID_NDK=$NDK"
+            echo "CC_aarch64_linux_android=$TOOLBIN/aarch64-linux-android$API-clang"
+            echo "CXX_aarch64_linux_android=$TOOLBIN/aarch64-linux-android$API-clang++"
+            echo "AR_aarch64_linux_android=$TOOLBIN/llvm-ar"
+            echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLBIN/aarch64-linux-android$API-clang"
+            echo "CMAKE_GENERATOR=Ninja"
+            echo "CMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake"
+            echo "CMAKE_ANDROID_ARCH_ABI=arm64-v8a"
+            echo "ANDROID_PLATFORM=android-26"
+          } >> "$GITHUB_ENV"
+          echo "$TOOLBIN" >> "$GITHUB_PATH"
+      - name: Bauen
+        run: cargo build --release --target aarch64-linux-android --manifest-path probe/ct2/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct2probe-android
+          path: probe/ct2/target/aarch64-linux-android/release/ct2probe

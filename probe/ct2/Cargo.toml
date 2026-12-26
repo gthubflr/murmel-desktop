@@ -1,0 +1,11 @@
+[package]
+name = "ct2probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Probebau für den Textübersetzer (CTranslate2). Nicht Teil von Murmel selbst.
+[workspace]
+
+[dependencies]
+ct2rs = { version = "0.12", default-features = false, features = ["ruy", "sentencepiece"] }
