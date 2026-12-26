@@ -178,3 +178,106 @@ pub async fn translate_record_stop(
         TranslatePlan::Impossible(r) => Err(reason_text(r).into()),
     }
 }
+
+#[derive(Serialize, Type, Clone)]
+pub struct PlanInfo {
+    /// "dictate", "direct", "two_step" oder "impossible".
+    pub plan: String,
+    /// Bei "impossible": need_source_language, source_not_supported, need_text_translator, language_not_supported.
+    pub reason: Option<String>,
+    /// Modelle, die zum Übersetzen noch fehlen (Katalog-IDs), leer wenn alles da ist.
+    pub missing: Vec<String>,
+    /// Gesamtgröße der fehlenden Modelle in Megabyte.
+    pub missing_mb: f64,
+    /// Namen der fehlenden Modelle.
+    pub missing_names: Vec<String>,
+}
+
+#[derive(Serialize, Type, Clone)]
+pub struct OptionsInfo {
+    /// Wählbare Eingabesprachen (ohne "auto").
+    pub sources: Vec<String>,
+    /// "Automatisch" ist wählbar.
+    pub auto_ok: bool,
+    /// Zielsprachen, die möglich sind (teils erst nach dem Herunterladen eines Textübersetzers).
+    pub targets: Vec<String>,
+}
+
+fn nllb_languages() -> Vec<String> {
+    super::catalog().iter().find(|e| e.kind == "nllb").map(|e| e.languages.clone()).unwrap_or_default()
+}
+
+/// Welche Textübersetzer fehlen, damit `src` → `tgt` geht: das Paarmodell, sonst zwei über Englisch, sonst NLLB.
+fn suggest(app: &AppHandle, src: &str, tgt: &str) -> Vec<&'static super::Entry> {
+    let cat = super::catalog();
+    let opus = |a: &str, b: &str| cat.iter().find(|e| e.kind == "opus" && e.source.as_deref() == Some(a) && e.target.as_deref() == Some(b));
+    let need = |e: &'static super::Entry| !super::is_downloaded(app, &e.id);
+    if let Some(e) = opus(src, tgt) {
+        return if need(e) { vec![e] } else { vec![] };
+    }
+    if src != "en" && tgt != "en" {
+        if let (Some(a), Some(b)) = (opus(src, "en"), opus("en", tgt)) {
+            return [a, b].into_iter().filter(|e| need(e)).collect();
+        }
+    }
+    match cat.iter().find(|e| e.kind == "nllb" && e.languages.iter().any(|l| l == src) && e.languages.iter().any(|l| l == tgt)) {
+        Some(e) if need(e) => vec![e],
+        _ => vec![],
+    }
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn translate_check(
+    app: AppHandle,
+    model_id_setting: String,
+    source: Option<String>,
+    target: String,
+    force_text: bool,
+) -> Result<PlanInfo, String> {
+    let model = model_id(&app, &model_id_setting);
+    let stt = stt_caps(&app, &model)?;
+    let caps = installed_caps(&app);
+    let text = if caps.all.is_empty() && caps.pairs.is_empty() { None } else { Some(&caps) };
+    let plan = translate_plan(source.as_deref(), &target, &stt, text, force_text);
+    let (name, reason) = match &plan {
+        TranslatePlan::Dictate { .. } => ("dictate", None),
+        TranslatePlan::Direct { .. } => ("direct", None),
+        TranslatePlan::TwoStep { .. } | TranslatePlan::TextOnly { .. } => ("two_step", None),
+        TranslatePlan::Impossible(r) => ("impossible", Some(reason_text(*r).to_string())),
+    };
+    // Was fehlt? Nur sinnvoll, wenn die Quelle bekannt ist und die Sprachen das Erkennungsmodell erlauben.
+    let missing_entries = match (&plan, source.as_deref()) {
+        (TranslatePlan::Impossible(TranslateReason::NeedTextTranslator | TranslateReason::LanguageNotSupported), Some(src)) => {
+            suggest(&app, src, &target)
+        }
+        _ => vec![],
+    };
+    Ok(PlanInfo {
+        plan: name.to_string(),
+        reason,
+        missing: missing_entries.iter().map(|e| e.id.clone()).collect(),
+        missing_mb: missing_entries.iter().map(|e| e.total_size() as f64 / 1_000_000.0).sum(),
+        missing_names: missing_entries.iter().map(|e| e.name.clone()).collect(),
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn translate_options(app: AppHandle, model_id_setting: String, source: Option<String>) -> Result<OptionsInfo, String> {
+    let model = model_id(&app, &model_id_setting);
+    let stt = stt_caps(&app, &model)?;
+    let mut targets = nllb_languages();
+    if let Some(s) = source.as_deref() {
+        targets.push(s.to_string());
+        targets.extend(stt.pairs.iter().filter(|(a, _)| a == s).map(|(_, b)| b.clone()));
+    } else {
+        // Automatisch: erkannte Sprache unbekannt, Ziele nur über Textübersetzer.
+    }
+    targets.sort();
+    targets.dedup();
+    let mut sources = stt.languages.clone();
+    sources.sort();
+    sources.dedup();
+    Ok(OptionsInfo { sources, auto_ok: stt.detects_language, targets })
+}

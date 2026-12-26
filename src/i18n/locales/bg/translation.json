@@ -22,7 +22,8 @@
     "about": "За приложението",
     "commands": "Voice commands",
     "backup": "Backup",
-    "timers": "Timers"
+    "timers": "Timers",
+    "translate": "Translation"
   },
   "onboarding": {
     "customModelDescription": "Не се поддържа официално",

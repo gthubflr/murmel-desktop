@@ -1,0 +1,512 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { useModelStore } from "@/stores/modelStore";
+import { translateLabels } from "./labels";
+import "./translate.css";
+
+interface Settings {
+  translate_stt_model: string;
+  translate_source: string;
+  translate_target: string;
+  conv_lang_a: string;
+  conv_lang_b: string;
+  translate_speak: boolean;
+  translate_force_text: boolean;
+  translate_keep_loaded: boolean;
+  [key: string]: unknown;
+}
+interface OptionsInfo {
+  sources: string[];
+  auto_ok: boolean;
+  targets: string[];
+}
+interface PlanInfo {
+  plan: "dictate" | "direct" | "two_step" | "impossible";
+  reason: string | null;
+  missing: string[];
+  missing_mb: number;
+  missing_names: string[];
+}
+interface TranslatorInfo {
+  id: string;
+  name: string;
+  kind: string;
+  source: string | null;
+  target: string | null;
+  license: string;
+  size_mb: number;
+  downloaded: boolean;
+}
+interface Output {
+  original: string;
+  translated: string;
+  source: string | null;
+  mode: string;
+}
+interface Turn {
+  speaker: "a" | "b";
+  original: string;
+  translated: string;
+  from: string;
+  to: string;
+}
+
+const AUTO = "auto";
+
+function languageName(code: string, ui: string): string {
+  try {
+    return new Intl.DisplayNames([ui], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+function speak(text: string, lang: string) {
+  if (!text || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  window.speechSynthesis.speak(u);
+}
+
+/** Der Bereich „Übersetzung“: gleiche Oberfläche unter Windows (Seitenleiste) und Android (Reiter). */
+export function TranslationPanel({ language }: { language: string }) {
+  const L = translateLabels(language);
+  const ui = language || "en";
+  const models = useModelStore((s) => s.models);
+
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [options, setOptions] = useState<OptionsInfo | null>(null);
+  const [plan, setPlan] = useState<PlanInfo | null>(null);
+  const [translators, setTranslators] = useState<TranslatorInfo[]>([]);
+  const [loadingModel, setLoadingModel] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [recording, setRecording] = useState<null | "single" | "a" | "b">(null);
+  const [mode, setMode] = useState<"single" | "conversation">("single");
+  const [input, setInput] = useState("");
+  const [output, setOutput] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [history, setHistory] = useState<Turn[]>([]);
+  const [progress, setProgress] = useState<Record<string, number>>({});
+  const keepRef = useRef(false);
+
+  const refreshTranslators = useCallback(async () => {
+    setTranslators(await invoke<TranslatorInfo[]>("translator_list"));
+  }, []);
+
+  // Einstellungen laden.
+  useEffect(() => {
+    invoke<Settings>("get_murmel_settings")
+      .then(setSettings)
+      .catch((e) => setError(String(e)));
+    void refreshTranslators();
+  }, [refreshTranslators]);
+
+  // Fortschritt der Downloads.
+  useEffect(() => {
+    const un = listen<{ id: string; done: number; total: number }>("translator-progress", (e) => {
+      const { id, done, total } = e.payload;
+      setProgress((p) => ({ ...p, [id]: total > 0 ? done / total : 0 }));
+    });
+    return () => void un.then((f) => f());
+  }, []);
+
+  const save = useCallback(
+    async (patch: Partial<Settings>) => {
+      if (!settings) return;
+      const next = { ...settings, ...patch };
+      setSettings(next);
+      try {
+        setSettings(await invoke<Settings>("set_murmel_settings", { settings: next }));
+      } catch (e) {
+        setError(String(e));
+      }
+    },
+    [settings],
+  );
+
+  keepRef.current = settings?.translate_keep_loaded ?? false;
+  const sttModel = settings?.translate_stt_model ?? "";
+  const source = settings?.translate_source ?? "de";
+  const target = settings?.translate_target ?? "en";
+  const forceText = settings?.translate_force_text ?? false;
+  const srcArg = source === AUTO ? null : source;
+
+  // Das Erkennungsmodell dieses Bereichs laden; beim Verlassen kommt das Befehlsmodell zurück.
+  useEffect(() => {
+    if (!settings) return;
+    let alive = true;
+    setLoadingModel(true);
+    invoke("translate_begin", { modelIdSetting: sttModel })
+      .then(() => alive && setError(null))
+      .catch((e) => alive && setError(`${L.loadFailed}: ${String(e)}`))
+      .finally(() => alive && setLoadingModel(false));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings === null, sttModel]);
+  useEffect(
+    () => () => {
+      void invoke("translate_end", { keepLoaded: keepRef.current }).catch(() => undefined);
+      window.speechSynthesis?.cancel();
+    },
+    [],
+  );
+
+  // Wählbare Sprachen zum Modell.
+  useEffect(() => {
+    if (!settings) return;
+    invoke<OptionsInfo>("translate_options", { modelIdSetting: sttModel, source: srcArg })
+      .then(setOptions)
+      .catch((e) => setError(String(e)));
+  }, [settings === null, sttModel, source]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Passt die Auswahl nicht zum Modell, wird sie ersetzt.
+  useEffect(() => {
+    if (!settings || !options) return;
+    const patch: Partial<Settings> = {};
+    if (source !== AUTO && !options.sources.includes(source)) patch.translate_source = options.sources[0];
+    if (source === AUTO && !options.auto_ok) patch.translate_source = options.sources[0];
+    if (!options.targets.includes(target) && options.targets.length) patch.translate_target = options.targets[0];
+    if (Object.keys(patch).length) void save(patch);
+  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Weg und fehlende Modelle für die aktuelle Wahl.
+  const checkPair = useCallback(
+    (src: string | null, tgt: string) =>
+      invoke<PlanInfo>("translate_check", { modelIdSetting: sttModel, source: src, target: tgt, forceText }),
+    [sttModel, forceText],
+  );
+  useEffect(() => {
+    if (!settings) return;
+    checkPair(srcArg, target)
+      .then(setPlan)
+      .catch((e) => setError(String(e)));
+  }, [settings === null, sttModel, source, target, forceText, translators]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const downloadMissing = async (ids: string[]) => {
+    for (const id of ids) {
+      try {
+        await invoke("translator_download", { id });
+      } catch (e) {
+        setError(String(e));
+        break;
+      }
+    }
+    await refreshTranslators();
+  };
+
+  const reasonText = (r: string | null): string => {
+    switch (r) {
+      case "need_source_language":
+        return L.needsSource;
+      case "source_not_supported":
+        return L.sourceNotSupported;
+      case "need_text_translator":
+        return L.needTextTranslator;
+      default:
+        return L.languageNotSupported;
+    }
+  };
+
+  const downloadedAsr = useMemo(
+    () => models.filter((m) => m.is_downloaded).sort((a, b) => a.name.localeCompare(b.name)),
+    [models],
+  );
+
+  // Aufnahme: ein Tipp startet, der nächste beendet und übersetzt.
+  const toggleRecord = async (who: "single" | "a" | "b") => {
+    if (!settings) return;
+    setError(null);
+    if (recording) {
+      if (recording !== who) return;
+      setRecording(null);
+      setBusy(true);
+      try {
+        const [src, tgt] =
+          who === "single"
+            ? [srcArg, target]
+            : who === "a"
+              ? [settings.conv_lang_a, settings.conv_lang_b]
+              : [settings.conv_lang_b, settings.conv_lang_a];
+        const r = await invoke<Output>("translate_record_stop", {
+          modelIdSetting: sttModel,
+          source: src,
+          target: tgt,
+          forceText,
+        });
+        if (who === "single") {
+          setInput(r.original || input);
+          setOutput(r.translated);
+        } else {
+          const turn: Turn = {
+            speaker: who,
+            original: r.original,
+            translated: r.translated,
+            from: src ?? "",
+            to: tgt,
+          };
+          setHistory((h) => [turn, ...h]);
+          setOutput(r.translated);
+        }
+        if (settings.translate_speak) speak(r.translated, tgt);
+      } catch (e) {
+        const msg = String(e);
+        setError(
+          ["need_source_language", "source_not_supported", "need_text_translator", "language_not_supported"].includes(msg)
+            ? reasonText(msg)
+            : msg,
+        );
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    try {
+      await invoke("translate_record_start");
+      setRecording(who);
+    } catch (e) {
+      setError(String(e));
+    }
+  };
+
+  const translateText = async () => {
+    if (!input.trim()) return;
+    if (!srcArg) {
+      setError(L.noSourceForText);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const out = await invoke<string>("translate_text", { text: input, source: srcArg, target });
+      setOutput(out);
+      if (settings?.translate_speak) speak(out, target);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* Zwischenablage nicht verfügbar */
+    }
+  };
+
+  if (!settings) return error ? <div className="tr-error">{error}</div> : null;
+
+  const name = (c: string) => languageName(c, ui);
+  const langSelect = (value: string, onChange: (v: string) => void, list: string[], withAuto: boolean, label: string) => (
+    <label className="tr-field">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {withAuto && options?.auto_ok && <option value={AUTO}>{L.auto}</option>}
+        {list.map((c) => (
+          <option key={c} value={c}>
+            {name(c)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const swap = () => {
+    if (source === AUTO || !options?.sources.includes(target)) return;
+    void save({ translate_source: target, translate_target: source });
+    setInput(output);
+    setOutput(input);
+  };
+
+  const missing = plan?.missing.length ? plan : null;
+  const planOk = plan && plan.plan !== "impossible";
+
+  return (
+    <div className="tr-root">
+      <h2>{L.title}</h2>
+      <p className="tr-note">{L.intro}</p>
+
+      <label className="tr-field">
+        <span>{L.model}</span>
+        <select value={sttModel} onChange={(e) => void save({ translate_stt_model: e.target.value })}>
+          <option value="">{L.modelDefault}</option>
+          {downloadedAsr.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {loadingModel && <p className="tr-note">{L.loading}</p>}
+
+      <div className="tr-tabs">
+        <button className={mode === "single" ? "on" : ""} onClick={() => setMode("single")}>
+          {L.modeSingle}
+        </button>
+        <button className={mode === "conversation" ? "on" : ""} onClick={() => setMode("conversation")}>
+          {L.modeConversation}
+        </button>
+      </div>
+
+      {mode === "single" ? (
+        <>
+          <div className="tr-langs">
+            {langSelect(source, (v) => void save({ translate_source: v }), options?.sources ?? [], true, L.from)}
+            <button className="tr-swap" title={L.swap} aria-label={L.swap} onClick={swap}>
+              ⇄
+            </button>
+            {langSelect(target, (v) => void save({ translate_target: v }), options?.targets ?? [], false, L.to)}
+          </div>
+
+          {plan?.plan === "impossible" && <p className="tr-warn">{reasonText(plan.reason)}</p>}
+          {planOk && <p className="tr-note">{plan.plan === "direct" ? L.direct : plan.plan === "two_step" ? L.viaText : ""}</p>}
+          {missing && (
+            <div className="tr-need">
+              <span>
+                {L.needs}: {missing.missing_names.join(", ")} ({Math.round(missing.missing_mb)} {L.mb})
+              </span>
+              <button disabled={missing.missing.some((id) => progress[id] > 0 && progress[id] < 1)} onClick={() => void downloadMissing(missing.missing)}>
+                {L.download}
+              </button>
+              {missing.missing.map((id) => progress[id] > 0 && progress[id] < 1 && <progress key={id} value={progress[id]} max={1} />)}
+            </div>
+          )}
+
+          <label className="tr-field">
+            <span>{L.input}</span>
+            <textarea
+              value={input}
+              placeholder={L.inputPlaceholder}
+              onChange={(e) => setInput(e.target.value)}
+              rows={4}
+            />
+          </label>
+          <div className="tr-row">
+            <button
+              className={`tr-mic${recording === "single" ? " rec" : ""}`}
+              disabled={loadingModel || busy || (recording !== null && recording !== "single")}
+              onClick={() => void toggleRecord("single")}
+            >
+              {recording === "single" ? `■ ${L.micStop}` : `● ${L.micStart}`}
+            </button>
+            <button disabled={busy || !input.trim()} onClick={() => void translateText()}>
+              {L.translate}
+            </button>
+            {busy && <span className="tr-note">{L.working}</span>}
+          </div>
+
+          <label className="tr-field">
+            <span>{L.output}</span>
+            <textarea value={output} placeholder={L.outputPlaceholder} readOnly rows={4} />
+          </label>
+          <div className="tr-row">
+            <button disabled={!output} onClick={() => void copy()}>
+              {copied ? L.copied : L.copy}
+            </button>
+            <button disabled={!output} onClick={() => speak(output, target)}>
+              {L.speak}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="tr-langs">
+            {langSelect(settings.conv_lang_a, (v) => void save({ conv_lang_a: v }), options?.sources ?? [], false, "A")}
+            {langSelect(settings.conv_lang_b, (v) => void save({ conv_lang_b: v }), options?.targets ?? [], false, "B")}
+          </div>
+          <div className="tr-conv">
+            <button
+              className={`tr-mic big${recording === "a" ? " rec" : ""}`}
+              disabled={loadingModel || busy || (recording !== null && recording !== "a")}
+              onClick={() => void toggleRecord("a")}
+            >
+              {recording === "a" ? `■ ${L.micStop}` : `● ${name(settings.conv_lang_a)}`}
+            </button>
+            <button
+              className={`tr-mic big${recording === "b" ? " rec" : ""}`}
+              disabled={loadingModel || busy || (recording !== null && recording !== "b")}
+              onClick={() => void toggleRecord("b")}
+            >
+              {recording === "b" ? `■ ${L.micStop}` : `● ${name(settings.conv_lang_b)}`}
+            </button>
+          </div>
+          {busy && <p className="tr-note">{L.working}</p>}
+          {history.length > 0 && (
+            <div className="tr-history">
+              <div className="tr-row">
+                <strong>{L.history}</strong>
+                <button onClick={() => setHistory([])}>{L.clearHistory}</button>
+              </div>
+              {history.map((t, i) => (
+                <div key={i} className={`tr-turn ${t.speaker}`}>
+                  {t.original && <div className="tr-orig">{t.original}</div>}
+                  <div className="tr-trans">{t.translated}</div>
+                  <button onClick={() => speak(t.translated, t.to)}>{L.speak}</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {error && <div className="tr-error">{error}</div>}
+
+      <h3>{L.textTranslators}</h3>
+      <ul className="tr-models">
+        {translators.filter((m) => m.downloaded).length === 0 && <li className="tr-note">{L.none}</li>}
+        {translators
+          .filter((m) => m.downloaded)
+          .map((m) => (
+            <li key={m.id}>
+              <span>
+                {m.name} ({Math.round(m.size_mb)} {L.mb})
+                {m.kind === "nllb" && <em> {L.nllbLicense}</em>}
+              </span>
+              <button
+                onClick={() =>
+                  void invoke("translator_delete", { id: m.id }).then(refreshTranslators)
+                }
+              >
+                {L.deleteModel}
+              </button>
+            </li>
+          ))}
+      </ul>
+
+      <label className="tr-check">
+        <input
+          type="checkbox"
+          checked={settings.translate_speak}
+          onChange={(e) => void save({ translate_speak: e.target.checked })}
+        />
+        <span>{L.speakOption}</span>
+      </label>
+      <label className="tr-check">
+        <input type="checkbox" checked={forceText} onChange={(e) => void save({ translate_force_text: e.target.checked })} />
+        <span>
+          {L.forceText}
+          <small>{L.forceTextHint}</small>
+        </span>
+      </label>
+      <label className="tr-check">
+        <input
+          type="checkbox"
+          checked={settings.translate_keep_loaded}
+          onChange={(e) => void save({ translate_keep_loaded: e.target.checked })}
+        />
+        <span>
+          {L.keepLoaded}
+          <small>{L.keepLoadedHint}</small>
+        </span>
+      </label>
+    </div>
+  );
+}

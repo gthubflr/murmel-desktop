@@ -22,7 +22,8 @@
     "about": "關於",
     "commands": "Voice commands",
     "backup": "Backup",
-    "timers": "Timers"
+    "timers": "Timers",
+    "translate": "Translation"
   },
   "onboarding": {
     "customModelDescription": "官方不支援",

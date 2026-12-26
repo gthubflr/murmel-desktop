@@ -3,7 +3,8 @@
     "sidebar": {
       "commands": "Voice commands",
       "backup": "Backup",
-      "timers": "Timers"
+      "timers": "Timers",
+      "translate": "Translation"
     },
     "settings": {
       "general": {
@@ -179,7 +180,8 @@
     "sidebar": {
       "commands": "Sprachbefehle",
       "backup": "Sicherung",
-      "timers": "Timer"
+      "timers": "Timer",
+      "translate": "Übersetzung"
     },
     "settings": {
       "general": {

@@ -22,7 +22,8 @@
     "about": "बारेमा",
     "commands": "Voice commands",
     "backup": "Backup",
-    "timers": "Timers"
+    "timers": "Timers",
+    "translate": "Translation"
   },
   "onboarding": {
     "customModelDescription": "आधिकारिक रूपमा समर्थित छैन",

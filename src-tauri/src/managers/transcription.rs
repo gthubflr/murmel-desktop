@@ -255,7 +255,7 @@ pub struct TranscriptionManager {
     is_loading: Arc<Mutex<bool>>,
     loading_condvar: Arc<Condvar>,
     /// Gesetzt, solange eine Aufnahme des Bereichs „Übersetzung“ erkannt wird: (Eingabesprache, Ziel).
-    translation_run: Mutex<Option<(String, Option<String>)>>,
+    translation_run: Arc<Mutex<Option<(String, Option<String>)>>>,
     reload_model_on_next_use: Arc<AtomicBool>,
     /// Routes real-time audio frames to the active streaming worker; see
     /// [`StreamRouter`]. Shared with the audio recorder so per-frame feeds skip
@@ -294,7 +294,7 @@ impl TranscriptionManager {
             watcher_handle: Arc::new(Mutex::new(None)),
             is_loading: Arc::new(Mutex::new(false)),
             loading_condvar: Arc::new(Condvar::new()),
-            translation_run: Mutex::new(None),
+            translation_run: Arc::new(Mutex::new(None)),
             reload_model_on_next_use: Arc::new(AtomicBool::new(false)),
             router: Arc::new(StreamRouter::new()),
             stream_active: Arc::new(AtomicBool::new(false)),

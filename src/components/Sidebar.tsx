@@ -7,6 +7,7 @@ import {
   FlaskConical,
   History,
   Info,
+  Languages,
   Mic,
   SlidersHorizontal,
   Sparkles,
@@ -26,6 +27,7 @@ import {
 import { CommandsSettings } from "./settings/commands/CommandsSettings";
 import { BackupSettings } from "./settings/backup/BackupSettings";
 import { TimersSettings } from "./settings/timers/TimersSettings";
+import { TranslateSettings } from "./settings/translate/TranslateSettings";
 
 export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
@@ -69,6 +71,13 @@ export const SECTIONS_CONFIG = {
     icon: Mic,
     component: CommandsSettings,
     // Sprachbefehle gibt es nur unter Windows (und in der Android-App).
+    enabled: () => osType() === "windows",
+  },
+  translate: {
+    labelKey: "sidebar.translate",
+    icon: Languages,
+    component: TranslateSettings,
+    // Übersetzung (Sprache und Text) gibt es unter Windows und in der Android-App.
     enabled: () => osType() === "windows",
   },
   timers: {

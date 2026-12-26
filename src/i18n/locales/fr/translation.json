@@ -22,7 +22,8 @@
     "about": "À propos",
     "commands": "Voice commands",
     "backup": "Backup",
-    "timers": "Timers"
+    "timers": "Timers",
+    "translate": "Translation"
   },
   "onboarding": {
     "customModelDescription": "Non officiellement pris en charge",

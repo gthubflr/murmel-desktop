@@ -22,7 +22,8 @@
     "about": "O aplikaci",
     "commands": "Voice commands",
     "backup": "Backup",
-    "timers": "Timers"
+    "timers": "Timers",
+    "translate": "Translation"
   },
   "onboarding": {
     "customModelDescription": "Oficiálně nepodporováno",

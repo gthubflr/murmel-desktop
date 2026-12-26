@@ -22,7 +22,8 @@
     "about": "정보",
     "commands": "Voice commands",
     "backup": "Backup",
-    "timers": "Timers"
+    "timers": "Timers",
+    "translate": "Translation"
   },
   "onboarding": {
     "customModelDescription": "공식 지원되지 않음",

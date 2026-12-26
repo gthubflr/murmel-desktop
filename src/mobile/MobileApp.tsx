@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
 import { S } from "./strings";
+import { TranslationPanel } from "@/components/translate/TranslationPanel";
 import { COMMANDS } from "./commandsHelp";
 import androidConf from "../../src-tauri/tauri.android.conf.json";
 
@@ -1404,7 +1405,7 @@ function InfoTab() {
   );
 }
 
-type Tab = "start" | "models" | "settings" | "info";
+type Tab = "start" | "models" | "translate" | "settings" | "info";
 
 export default function MobileApp() {
   const [tab, setTab] = useState<Tab>("start");
@@ -1424,6 +1425,7 @@ export default function MobileApp() {
   const tabs: [Tab, string][] = [
     ["start", S.tabStart],
     ["models", S.tabModels],
+    ["translate", S.tabTranslate],
     ["settings", S.tabSettings],
     ["info", S.tabInfo],
   ];
@@ -1436,6 +1438,7 @@ export default function MobileApp() {
       <main className="m-main">
         {tab === "start" && <StartTab />}
         {tab === "models" && <ModelsTab />}
+        {tab === "translate" && <TranslationPanel language="de" />}
         {tab === "settings" && <SettingsTab />}
         {tab === "info" && <InfoTab />}
       </main>

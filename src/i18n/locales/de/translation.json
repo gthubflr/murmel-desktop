@@ -22,7 +22,8 @@
     "about": "Info",
     "commands": "Sprachbefehle",
     "backup": "Sicherung",
-    "timers": "Timer"
+    "timers": "Timer",
+    "translate": "Übersetzung"
   },
   "onboarding": {
     "customModelDescription": "Nicht offiziell unterstützt",

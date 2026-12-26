@@ -3,6 +3,7 @@ export const S = {
   appName: "Murmel",
   tabModels: "Modelle",
   tabInfo: "Info",
+  tabTranslate: "Übersetzen",
   activeModel: "Aktives Modell",
   noModelSelected: "Noch kein Modell gewählt",
   chooseModelHint:
