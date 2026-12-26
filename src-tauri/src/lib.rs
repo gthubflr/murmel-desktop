@@ -37,6 +37,7 @@ mod llm_client;
 mod managers;
 mod memory;
 mod murmel_settings;
+mod translator;
 mod notices;
 mod overlay;
 mod paste_tx;
@@ -818,6 +819,12 @@ pub fn run(cli_args: CliArgs) {
             secure_input::run_keyboard_diagnostic,
             murmel_settings::get_murmel_settings,
             murmel_settings::list_speech_voices,
+            translator::translator_list,
+            translator::translator_caps,
+            translator::translator_download,
+            translator::translator_delete,
+            translator::translator_unload,
+            translator::translate_text,
             schedule_api::list_schedule,
             schedule_api::delete_schedule_item,
             schedule_api::clear_schedule,

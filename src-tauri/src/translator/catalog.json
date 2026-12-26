@@ -1,0 +1,4362 @@
+{
+ "version": 1,
+ "models": [
+  {
+   "id": "opus-bg-de",
+   "kind": "opus",
+   "name": "Opus-MT bg→de",
+   "repository": "gaudi/opus-mt-bg-de-ctranslate2",
+   "revision": "224c85c840c961879b901c7c034706922c117bba",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151510449,
+     "sha256": "f30d1ae92a0510e73d2a03efecabc6041742d36d027693c1d8ade48a5f76e47f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2110865
+    },
+    {
+     "name": "source.spm",
+     "size": 1014706,
+     "sha256": "8276037bb04a891dc44eb7554c993477aed83be87c462e7173389dfe2c0d319b"
+    },
+    {
+     "name": "target.spm",
+     "size": 828343,
+     "sha256": "9d2126d9c902d0de9bd5b367641608c9a261c744b89d03e0288e058c54e63090"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-en",
+   "kind": "opus",
+   "name": "Opus-MT bg→en",
+   "repository": "gaudi/opus-mt-bg-en-ctranslate2",
+   "revision": "dae8c89f8b91aa07df07d9411562e54092234ddc",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152231727,
+     "sha256": "2994affeb78a80ffd64f4874208e7ea408f29535428489291c817fb9c5f611e8"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2051571
+    },
+    {
+     "name": "source.spm",
+     "size": 996555,
+     "sha256": "9202eec091ecf5fd631e32495baf1bf94d90051e9bf65d37586ba0ef05b5d2ee"
+    },
+    {
+     "name": "target.spm",
+     "size": 788459,
+     "sha256": "51e135d125406df3634347bfd769ac5f3ab4716ed819068edc35c38802e008aa"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-es",
+   "kind": "opus",
+   "name": "Opus-MT bg→es",
+   "repository": "gaudi/opus-mt-bg-es-ctranslate2",
+   "revision": "55d6f31d97a761e9413e5f13bbf73709e27e80e4",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152264559,
+     "sha256": "23a14c5effa20516565c184c6ae4ae10b2d8c5b2731df6ec6030034cda167aff"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2121162
+    },
+    {
+     "name": "source.spm",
+     "size": 1011258,
+     "sha256": "56a91f2d64b117451873d537ef5e4bc7630b3de188af08e0bc0bdc940cb5ba62"
+    },
+    {
+     "name": "target.spm",
+     "size": 821178,
+     "sha256": "f4b6fd03205eeec156a39572ef6b2a2f7492e50242a8b5b10fb760c31404b4b3"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-fi",
+   "kind": "opus",
+   "name": "Opus-MT bg→fi",
+   "repository": "gaudi/opus-mt-bg-fi-ctranslate2",
+   "revision": "49d03d4d684e02041efec64c93f9df81f8110872",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150442383,
+     "sha256": "b6aa286de142a7d1cc6c7168312d5c8eb027efe8d17f90fb3c9af2bb20ea461d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2024649
+    },
+    {
+     "name": "source.spm",
+     "size": 988586,
+     "sha256": "df6c93083cc0bcd05db10d368c968dd26563dcc10fad0d626843739788efe29b"
+    },
+    {
+     "name": "target.spm",
+     "size": 826963,
+     "sha256": "e34e2d262d7eac17525f39f193d55271c286ee9ee7b6722a9058c539bf13cd6c"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-fr",
+   "kind": "opus",
+   "name": "Opus-MT bg→fr",
+   "repository": "gaudi/opus-mt-bg-fr-ctranslate2",
+   "revision": "e94de3dc9428820fc77bc8ff2a641d7a5f2f6fb7",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151893147,
+     "sha256": "cc7dd38a053cfff05282e78437f69d210e5357bd9341e4345a2e33db4dddbac3"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2121173
+    },
+    {
+     "name": "source.spm",
+     "size": 1011860,
+     "sha256": "d0234b35ba69c4f869623319be08054e5789f17b8f397fbe581be0fb351d5269"
+    },
+    {
+     "name": "target.spm",
+     "size": 818199,
+     "sha256": "44a8eb8ab18f8bfce7e0f5b40a851d7100b19cf3c62cdffb37d0073e7306f51d"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-it",
+   "kind": "opus",
+   "name": "Opus-MT bg→it",
+   "repository": "gaudi/opus-mt-bg-it-ctranslate2",
+   "revision": "ee5ae2fb093c19193862bee826ca99d0070b770d",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "it",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151877757,
+     "sha256": "1d26f0e4ec8e3f29eab579249303d5ff2b15ff799749235b4b6c8ffc0d0ea674"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2102459
+    },
+    {
+     "name": "source.spm",
+     "size": 1013885,
+     "sha256": "17081538af84f224aa9c01de8b6dd37c4888e1b3c8832d3b634f32edb03d4018"
+    },
+    {
+     "name": "target.spm",
+     "size": 822639,
+     "sha256": "2d8691fd766a64404987eb8ab0e1addfd52b15d14bc8556997baf35de1cddd3d"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-sv",
+   "kind": "opus",
+   "name": "Opus-MT bg→sv",
+   "repository": "gaudi/opus-mt-bg-sv-ctranslate2",
+   "revision": "cb338f13e73622ca4dd24186422cf5fb5629b855",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "sv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149699559,
+     "sha256": "a473f4ded75f3e7ec27f93f33808530cc93c417f05ea288e471ac41340bb1910"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1994742
+    },
+    {
+     "name": "source.spm",
+     "size": 989124,
+     "sha256": "b6aa5c64d2f2d64d0e35b2950065ea89237ad4ab64ecbf385244650e1a2eabe0"
+    },
+    {
+     "name": "target.spm",
+     "size": 810868,
+     "sha256": "b5473ebe959daf66daafe34f93370f44f618a78e0b2f8a6812f93e65e4277319"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-ru",
+   "kind": "opus",
+   "name": "Opus-MT bg→ru",
+   "repository": "gaudi/opus-mt-bg-ru-ctranslate2",
+   "revision": "c46ac846f89d699a83de4b27347702a8901bf3f6",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147611649,
+     "sha256": "29da744f11cab5341c0ce5f0a8ecc98ad554375a38160598ec1a3d1fc5de0806"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2898492
+    },
+    {
+     "name": "source.spm",
+     "size": 1014601,
+     "sha256": "09be2edab8df6b7678d513865f83bf7b28361321817b6895adf3b7f1143afe39"
+    },
+    {
+     "name": "target.spm",
+     "size": 1014666,
+     "sha256": "bade5342006b79a8c3d3e68c650e1ef2801315ec63ea298e003860376df2e8cc"
+    }
+   ]
+  },
+  {
+   "id": "opus-bg-uk",
+   "kind": "opus",
+   "name": "Opus-MT bg→uk",
+   "repository": "gaudi/opus-mt-bg-uk-ctranslate2",
+   "revision": "d088cf76c5b66d11b832eeb07a2604e1262aaa9a",
+   "license": "CC-BY-4.0",
+   "source": "bg",
+   "target": "uk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150246417,
+     "sha256": "0c04b4aa4f0bee0b8d151f27c8b094f62537114e7c2668fdf37b6d7be4d15f64"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 3166748
+    },
+    {
+     "name": "source.spm",
+     "size": 1046284,
+     "sha256": "2a3d0eeeb1507acc692d8f81bdc625ea9a374898948dbd0a8f0950d7424085ee"
+    },
+    {
+     "name": "target.spm",
+     "size": 1034580,
+     "sha256": "8021317f09a7f9f5829dfaf3393e7bae8a4ed75cf1d3869e2d53ec040925ff4b"
+    }
+   ]
+  },
+  {
+   "id": "opus-cs-de",
+   "kind": "opus",
+   "name": "Opus-MT cs→de",
+   "repository": "gaudi/opus-mt-cs-de-ctranslate2",
+   "revision": "8da5ac7623135c1c2ea15302791cd24d40f30781",
+   "license": "CC-BY-4.0",
+   "source": "cs",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148559673,
+     "sha256": "1d7e84584c55bd33b7f59430f80a17e8e3428aaa3a92118b020a4c0463ab7938"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1166437
+    },
+    {
+     "name": "source.spm",
+     "size": 823430,
+     "sha256": "b7bd1556ea7c8357195d8bfda93573d3fa5823c2e53129827e38e454d485c627"
+    },
+    {
+     "name": "target.spm",
+     "size": 818487,
+     "sha256": "e1f271f31de0b5a2047d1adacac11a6ba0d82a85b5dfc6cb71bbf80363e5ea5f"
+    }
+   ]
+  },
+  {
+   "id": "opus-cs-en",
+   "kind": "opus",
+   "name": "Opus-MT cs→en",
+   "repository": "gaudi/opus-mt-cs-en-ctranslate2",
+   "revision": "6426c4ee8993817151bd29135fe816478982511b",
+   "license": "CC-BY-4.0",
+   "source": "cs",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152945823,
+     "sha256": "d2c8d981cca12852da8f529f7897a4d35140b6f5f3139daa947905e8201d7e54"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1295006
+    },
+    {
+     "name": "source.spm",
+     "size": 829548,
+     "sha256": "a2e6d98cdd54d80ad404ad493a7755e723c8d619e998840eba682e3e3fe25e33"
+    },
+    {
+     "name": "target.spm",
+     "size": 788721,
+     "sha256": "8cb772d24cbd559a9e0c5dfd4726e1201b07497af59189f107dd812bff1909e7"
+    }
+   ]
+  },
+  {
+   "id": "opus-cs-fi",
+   "kind": "opus",
+   "name": "Opus-MT cs→fi",
+   "repository": "gaudi/opus-mt-cs-fi-ctranslate2",
+   "revision": "1ebdd546ee15a2edaa7467286f7c2f8f389733c6",
+   "license": "CC-BY-4.0",
+   "source": "cs",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149357901,
+     "sha256": "10b6ba3c45614b4d3c20c5aad1b21e724805597d29b18b268e672948c78018d4"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1206155
+    },
+    {
+     "name": "source.spm",
+     "size": 821757,
+     "sha256": "9bbce9c6940f44508592615073242d8e6227b1bde6eb8c738174a4e136dc621c"
+    },
+    {
+     "name": "target.spm",
+     "size": 830972,
+     "sha256": "fe85ef1abdbe53d65ced82d7debebfbb8fd62797a14aab148fe9cf640f9c2ec0"
+    }
+   ]
+  },
+  {
+   "id": "opus-cs-fr",
+   "kind": "opus",
+   "name": "Opus-MT cs→fr",
+   "repository": "gaudi/opus-mt-cs-fr-ctranslate2",
+   "revision": "fefadbae318be0f30fc1866977ff4217a32f7220",
+   "license": "CC-BY-4.0",
+   "source": "cs",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148666377,
+     "sha256": "3d79a5edf79a3fd68a794246e69c30ac5656d78113271fda8cce82c1fbcf961b"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1183879
+    },
+    {
+     "name": "source.spm",
+     "size": 824330,
+     "sha256": "d4aac96dff9979af65819841eb4781bdf02e79d80da66a029ca90dfffc73bd3f"
+    },
+    {
+     "name": "target.spm",
+     "size": 806590,
+     "sha256": "96240d3472fd50918088ad5b39b1680ff725094458fa85a2ee07e0cf89aff1ce"
+    }
+   ]
+  },
+  {
+   "id": "opus-cs-sv",
+   "kind": "opus",
+   "name": "Opus-MT cs→sv",
+   "repository": "gaudi/opus-mt-cs-sv-ctranslate2",
+   "revision": "9f18e481f0485c87ffd37453ba74e399042ded43",
+   "license": "CC-BY-4.0",
+   "source": "cs",
+   "target": "sv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147788121,
+     "sha256": "fcca227c6939a4f9cfd128075e01db81e87b868a1c365ce016111ebea8eee62d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1169949
+    },
+    {
+     "name": "source.spm",
+     "size": 824764,
+     "sha256": "21e71c0f007007beab0c123bfe382d20f6e80607f2c01e8f410b4434f98c90fb"
+    },
+    {
+     "name": "target.spm",
+     "size": 814668,
+     "sha256": "45d677c69334b29c27b8649473e1adbbe2029cd4cd9533e6f2f26e2d286f2dfb"
+    }
+   ]
+  },
+  {
+   "id": "opus-cs-uk",
+   "kind": "opus",
+   "name": "Opus-MT cs→uk",
+   "repository": "gaudi/opus-mt-cs-uk-ctranslate2",
+   "revision": "46a5353791fd1e72bd012b9fc4250a16e229c0c0",
+   "license": "CC-BY-4.0",
+   "source": "cs",
+   "target": "uk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153221817,
+     "sha256": "34c485df5b94aec5aa0d661a0d52d4e98d816cee9a69558603503d3889426291"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2307301
+    },
+    {
+     "name": "source.spm",
+     "size": 840492,
+     "sha256": "0c94e9cf8de62e9500a0ce11a36d21d32a0ad1317ac4872c43bcfc4b274d4948"
+    },
+    {
+     "name": "target.spm",
+     "size": 1030019,
+     "sha256": "d33c6503b2f800be2bb36cace1fbd63e54dc2f26f6e6204b1d2cabc1c9b9f86e"
+    }
+   ]
+  },
+  {
+   "id": "opus-da-de",
+   "kind": "opus",
+   "name": "Opus-MT da→de",
+   "repository": "gaudi/opus-mt-da-de-ctranslate2",
+   "revision": "29f911ea38ed2a2591d0b48cfeed8f41882d91af",
+   "license": "CC-BY-4.0",
+   "source": "da",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147321291,
+     "sha256": "91d14850049b271674d9532a33eef3f5d98009ec5c9f12c7a2e0de6bd3ba982a"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1059736
+    },
+    {
+     "name": "source.spm",
+     "size": 819575,
+     "sha256": "b2eaec1a41aba5bdcf1f3e83b8fc96bb8d495b7a386d39a3a2673ebb65481afb"
+    },
+    {
+     "name": "target.spm",
+     "size": 828729,
+     "sha256": "f041cfa285ef822d251a8d27cc133e8e8c3b94d5245ac76c38c88ec1823f7795"
+    }
+   ]
+  },
+  {
+   "id": "opus-da-en",
+   "kind": "opus",
+   "name": "Opus-MT da→en",
+   "repository": "gaudi/opus-mt-da-en-ctranslate2",
+   "revision": "b1c80d68d710e8818d61b056c8bfaa0f29f6608c",
+   "license": "CC-BY-4.0",
+   "source": "da",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149273769,
+     "sha256": "35a814e9019b578623759724e3ec1a9db16b1cce4fd25cddb0ca77f46a655f91"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1098457
+    },
+    {
+     "name": "source.spm",
+     "size": 819654,
+     "sha256": "c97d12d35fe411947392d927f0be14985e2ea0e5cf258164db7f37780563ca15"
+    },
+    {
+     "name": "target.spm",
+     "size": 788462,
+     "sha256": "08d1d21ea3f6f80f06484db753c1a60238b2acfe4aa0fafd496be869857f697f"
+    }
+   ]
+  },
+  {
+   "id": "opus-da-es",
+   "kind": "opus",
+   "name": "Opus-MT da→es",
+   "repository": "gaudi/opus-mt-da-es-ctranslate2",
+   "revision": "2d51f814e77ccc081a4ca1f2c635a4d8aec3b1da",
+   "license": "CC-BY-4.0",
+   "source": "da",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147892773,
+     "sha256": "69d5e52c5ec36cd323d5e2638da91c4edf4497e7f514281e43db49dcd20c2869"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1067370
+    },
+    {
+     "name": "source.spm",
+     "size": 819091,
+     "sha256": "8a0e8f8709f7d1e009f7c9240e1bd632e9bcc0e9fbec8965df419e71d12aa3ff"
+    },
+    {
+     "name": "target.spm",
+     "size": 817532,
+     "sha256": "bea29482a83045e38fe685179d548c6347bc19b1f422d9361ce08992a501e728"
+    }
+   ]
+  },
+  {
+   "id": "opus-da-fi",
+   "kind": "opus",
+   "name": "Opus-MT da→fi",
+   "repository": "gaudi/opus-mt-da-fi-ctranslate2",
+   "revision": "68c448a9c976f67bb1c292714c6a4e1976867913",
+   "license": "CC-BY-4.0",
+   "source": "da",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149967345,
+     "sha256": "adea1bcf73944fb6913d54e08c79b7a531126cb18a3ce9864f5c7e7deb70cae3"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1144330
+    },
+    {
+     "name": "source.spm",
+     "size": 822217,
+     "sha256": "38422c08cf2b0313bda398159f8af94e86d1b9609f28fb41afea8d15bcad71e0"
+    },
+    {
+     "name": "target.spm",
+     "size": 847478,
+     "sha256": "6ac82d9209e6872233efb530004d557717fec5c5c2e525b39e271abd00b20033"
+    }
+   ]
+  },
+  {
+   "id": "opus-da-fr",
+   "kind": "opus",
+   "name": "Opus-MT da→fr",
+   "repository": "gaudi/opus-mt-da-fr-ctranslate2",
+   "revision": "d08cb3fd57f309dc2146a9d68270e5490b77ac76",
+   "license": "CC-BY-4.0",
+   "source": "da",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147435177,
+     "sha256": "d474562c696f992707e8c47d3e5c3c851bc81ea8303fc88f66f3a6ed05953c73"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1063721
+    },
+    {
+     "name": "source.spm",
+     "size": 819747,
+     "sha256": "34666190eb661a9308fbf28782b208ba664463113defce446f1cdde390f8f18f"
+    },
+    {
+     "name": "target.spm",
+     "size": 810464,
+     "sha256": "402c303bed34a277f0948a5dab7708275e670f67df964774bf9fbcdf4929f6db"
+    }
+   ]
+  },
+  {
+   "id": "opus-da-ru",
+   "kind": "opus",
+   "name": "Opus-MT da→ru",
+   "repository": "gaudi/opus-mt-da-ru-ctranslate2",
+   "revision": "439a6b4fcb96c839eb8c70a08de3a4bb8d598f0e",
+   "license": "CC-BY-4.0",
+   "source": "da",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153369561,
+     "sha256": "be502a469c9f3c3f857954c68fc41a5a2550a5dfb9edc260c89153142be141fb"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2161187
+    },
+    {
+     "name": "source.spm",
+     "size": 816244,
+     "sha256": "b3ab544bc97de237ab8293cb7fdab7322fb0f1b4431f7a1ed18f79108507cf72"
+    },
+    {
+     "name": "target.spm",
+     "size": 1019439,
+     "sha256": "fe0d0e6e8ebb3f508f030f894b910dd515601fd0834989436f7ae573f043cc76"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-bg",
+   "kind": "opus",
+   "name": "Opus-MT de→bg",
+   "repository": "gaudi/opus-mt-de-bg-ctranslate2",
+   "revision": "0f550c63e3c3ac21e64aeff2ef871af292fe8b20",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "bg",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151510449,
+     "sha256": "d660c5c92ef28fde7005267dbeeccb482c02185ac34f97e9c6f98da34d89a527"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2110865
+    },
+    {
+     "name": "source.spm",
+     "size": 828343,
+     "sha256": "9d2126d9c902d0de9bd5b367641608c9a261c744b89d03e0288e058c54e63090"
+    },
+    {
+     "name": "target.spm",
+     "size": 1014706,
+     "sha256": "8276037bb04a891dc44eb7554c993477aed83be87c462e7173389dfe2c0d319b"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-cs",
+   "kind": "opus",
+   "name": "Opus-MT de→cs",
+   "repository": "gaudi/opus-mt-de-cs-ctranslate2",
+   "revision": "5421e04ce329672301629d9735363ec3639b7fcf",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "cs",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148559673,
+     "sha256": "dfab6e0c1a7275156b3b20ec023c0c4997cd9a9077570a72e9bc4307d9afa69f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1166437
+    },
+    {
+     "name": "source.spm",
+     "size": 818487,
+     "sha256": "e1f271f31de0b5a2047d1adacac11a6ba0d82a85b5dfc6cb71bbf80363e5ea5f"
+    },
+    {
+     "name": "target.spm",
+     "size": 823430,
+     "sha256": "b7bd1556ea7c8357195d8bfda93573d3fa5823c2e53129827e38e454d485c627"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-da",
+   "kind": "opus",
+   "name": "Opus-MT de→da",
+   "repository": "gaudi/opus-mt-de-da-ctranslate2",
+   "revision": "4cb382edf1633ec32f212c161e10c49753f1c2ab",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "da",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147321291,
+     "sha256": "b328bf1ae225aaa96ac79057da6e5e740221386b54d3c8454804a39d07837440"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1059736
+    },
+    {
+     "name": "source.spm",
+     "size": 828729,
+     "sha256": "f041cfa285ef822d251a8d27cc133e8e8c3b94d5245ac76c38c88ec1823f7795"
+    },
+    {
+     "name": "target.spm",
+     "size": 819575,
+     "sha256": "b2eaec1a41aba5bdcf1f3e83b8fc96bb8d495b7a386d39a3a2673ebb65481afb"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-el",
+   "kind": "opus",
+   "name": "Opus-MT de→el",
+   "repository": "gaudi/opus-mt-de-el-ctranslate2",
+   "revision": "62192e1139e1c6148aecfb19a044b5625ab608de",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "el",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150321315,
+     "sha256": "f619a3e0d16eac4317096cbbd4e8c23a20cc0ca8bfbde2cab3bf5dfc5a63674f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2041344
+    },
+    {
+     "name": "source.spm",
+     "size": 828445,
+     "sha256": "32812bb294c5e90650d6f27cedc53360a389c47f03e879aefa8b175e4fc92c31"
+    },
+    {
+     "name": "target.spm",
+     "size": 1001548,
+     "sha256": "6dad43eed93e6600fa3fac9665b8c32fb186c43b0fc98aeede289f472693d291"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-en",
+   "kind": "opus",
+   "name": "Opus-MT de→en",
+   "repository": "gaudi/opus-mt-de-en-ctranslate2",
+   "revision": "7134d80efb6dbc284567cbeb55a517dc2974f722",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148423215,
+     "sha256": "3dbafb4ab375ba3a6e9057e0cec4910341e0b8aac57f5784508b474e7738d24a"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 993828
+    },
+    {
+     "name": "source.spm",
+     "size": 796845,
+     "sha256": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b"
+    },
+    {
+     "name": "target.spm",
+     "size": 768489,
+     "sha256": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-es",
+   "kind": "opus",
+   "name": "Opus-MT de→es",
+   "repository": "gaudi/opus-mt-de-es-ctranslate2",
+   "revision": "b0006f3f04f41df6a909467de2adee0166fce6ae",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151706415,
+     "sha256": "8ded061d9249cf8df4ff3910201964a42a4c57887f77c8a1c5ca88b44aa8ee07"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1170368
+    },
+    {
+     "name": "source.spm",
+     "size": 828663,
+     "sha256": "4c6cf9cacbfbf82db361e3e07df76172cce7d1ef683d4e7d090349c84246caf0"
+    },
+    {
+     "name": "target.spm",
+     "size": 818345,
+     "sha256": "d15fb47311fe1d385213350041a25dcb2f2b0ceb7d7102b7853b1405b33fd794"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-et",
+   "kind": "opus",
+   "name": "Opus-MT de→et",
+   "repository": "gaudi/opus-mt-de-et-ctranslate2",
+   "revision": "7d36c91632fb4137249947b3e95ec3fff6473cf0",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "et",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148362681,
+     "sha256": "ce1880c3572e6149b3ec2a35d656322b5ecaec499911fe4f9a797121b499287d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1084173
+    },
+    {
+     "name": "source.spm",
+     "size": 823018,
+     "sha256": "eb028e7d1749418cd1829c330fa386a74a30ee5e74aad1847fe7d6a838304cde"
+    },
+    {
+     "name": "target.spm",
+     "size": 824160,
+     "sha256": "722ab045a0328c274ef8c561b15a32d0adbf75c85af7af544a8cf61502394d47"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-fi",
+   "kind": "opus",
+   "name": "Opus-MT de→fi",
+   "repository": "gaudi/opus-mt-de-fi-ctranslate2",
+   "revision": "a48063966c85993e071ac31b92f734ee7c8c69a2",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150341835,
+     "sha256": "53cb8e26703709869ffada9b730c37b615a6dfaf2bd13c95fb8cebf765942516"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1152626
+    },
+    {
+     "name": "source.spm",
+     "size": 830435,
+     "sha256": "65008ea114942c35393ab3680a00149180ee79defbf5862dafdcdd74a1df8f33"
+    },
+    {
+     "name": "target.spm",
+     "size": 846317,
+     "sha256": "9fd4aa95bb1e0b52f2d513f540062ee5e4dce17fed000d1ff7380e006ceb6233"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-fr",
+   "kind": "opus",
+   "name": "Opus-MT de→fr",
+   "repository": "gaudi/opus-mt-de-fr-ctranslate2",
+   "revision": "33c6adcef9fe2fd35a3bee80f70cae6244c81f23",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151554567,
+     "sha256": "6281e025fef9abb2042c6473075db168aab3a752b21137b28361c359b89cc3f7"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1169472
+    },
+    {
+     "name": "source.spm",
+     "size": 827737,
+     "sha256": "965802053f4a59f81d48283bd1160ed49950124891f8f532d98945de4f5e58eb"
+    },
+    {
+     "name": "target.spm",
+     "size": 812399,
+     "sha256": "e9a9acb44b4f88235ca6cc9f0b4546f942ba34fb1b27937b11386cc8db63ee83"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-hr",
+   "kind": "opus",
+   "name": "Opus-MT de→hr",
+   "repository": "gaudi/opus-mt-de-hr-ctranslate2",
+   "revision": "4dfadb80801c7dac5614c21462a1bfed429dc5fc",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "hr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149038815,
+     "sha256": "f3d22ad5a9d18b49a6084522902e9f457fc0c1793d0e79ae739ff772be3cdbfb"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1083424
+    },
+    {
+     "name": "source.spm",
+     "size": 817418,
+     "sha256": "e2c0bce155991c19f2bddaafb9267569512d40ac8df8d2e196b0fa868f64c1d5"
+    },
+    {
+     "name": "target.spm",
+     "size": 808518,
+     "sha256": "40570156ff45e15f0f55bd51e2da055128a38cdc3ee86fd8db20fe34102b41e7"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-hu",
+   "kind": "opus",
+   "name": "Opus-MT de→hu",
+   "repository": "gaudi/opus-mt-de-hu-ctranslate2",
+   "revision": "3fe45e428907cf45683a976022eb3dd62f35fd1d",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "hu",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149008035,
+     "sha256": "e5b329fb18b81e305cfed259c820928fab7c0bd0ee1aac8b90813507c319d7d1"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1196084
+    },
+    {
+     "name": "source.spm",
+     "size": 818916,
+     "sha256": "de3b166a4308953ed8a7314d49fa86eccda1d04ddd05690cee6670b01892e271"
+    },
+    {
+     "name": "target.spm",
+     "size": 844348,
+     "sha256": "246054185680358e2fe8ea9ba30e108b5285dcd50baa9c10d84178dcbd152388"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-it",
+   "kind": "opus",
+   "name": "Opus-MT de→it",
+   "repository": "gaudi/opus-mt-de-it-ctranslate2",
+   "revision": "6ade7f09833c05299933369dcf651df384c8aace",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "it",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150235131,
+     "sha256": "91304a2c14cb1e951b411da6f031dadaad31d312a495484ccdca6d23bf901d8f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1099788
+    },
+    {
+     "name": "source.spm",
+     "size": 829341,
+     "sha256": "32960f04ff0fdd9c51446dabd675948b92074547cb7275551c2f2595d68b2bb0"
+    },
+    {
+     "name": "target.spm",
+     "size": 814042,
+     "sha256": "96766b8865772f73f02de781eac203a2f5206f2461b4603061ab7c6aa2aa73d7"
+    }
+   ]
+  },
+  {
+   "id": "opus-en-de",
+   "kind": "opus",
+   "name": "Opus-MT en→de",
+   "repository": "gaudi/opus-mt-en-de-ctranslate2",
+   "revision": "3998844c0d44ff2aa5aaf5a1cf8365b6eb4fd783",
+   "license": "CC-BY-4.0",
+   "source": "en",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148423215,
+     "sha256": "ef19d4ddfd1d82f75b7469b33f754464c83f04ffb1691e33454561d7b816e8d3"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 993828
+    },
+    {
+     "name": "source.spm",
+     "size": 768489,
+     "sha256": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce"
+    },
+    {
+     "name": "target.spm",
+     "size": 796845,
+     "sha256": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-bg",
+   "kind": "opus",
+   "name": "Opus-MT es→bg",
+   "repository": "gaudi/opus-mt-es-bg-ctranslate2",
+   "revision": "3e35e9be5f81d318a27984ca166cea91949a629c",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "bg",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152264559,
+     "sha256": "aee0f5e438c6c49e93f4301f45c922d22e7d8a04ed3d7a0ebcb18d82aa5e5aa8"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2121162
+    },
+    {
+     "name": "source.spm",
+     "size": 821178,
+     "sha256": "f4b6fd03205eeec156a39572ef6b2a2f7492e50242a8b5b10fb760c31404b4b3"
+    },
+    {
+     "name": "target.spm",
+     "size": 1011258,
+     "sha256": "56a91f2d64b117451873d537ef5e4bc7630b3de188af08e0bc0bdc940cb5ba62"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-cs",
+   "kind": "opus",
+   "name": "Opus-MT es→cs",
+   "repository": "gaudi/opus-mt-es-cs-ctranslate2",
+   "revision": "5987183bcb989690a45630eed3ea0ea0d6008593",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "cs",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148958787,
+     "sha256": "6fdd49657475e8c2ddc1bc99c3e5f3ed6bd2a785dfdf2838b5718cabb0cc6647"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1190569
+    },
+    {
+     "name": "source.spm",
+     "size": 813560,
+     "sha256": "db16ab4d1389563779f206526e2b69dddc2eca11b017c76ab8bb7cbf30b2bfec"
+    },
+    {
+     "name": "target.spm",
+     "size": 825755,
+     "sha256": "9ef9e67ba7189d1523510f1c90c49549b763c8e757ebab19eaae8223abbfe5dd"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-da",
+   "kind": "opus",
+   "name": "Opus-MT es→da",
+   "repository": "gaudi/opus-mt-es-da-ctranslate2",
+   "revision": "29c61f183bb0ee1b8759538bb250a63916e87772",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "da",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147892773,
+     "sha256": "908adb57bf496202e5a2966af233c33774d0612ad5756cdc591d2c154df752a5"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1067370
+    },
+    {
+     "name": "source.spm",
+     "size": 817532,
+     "sha256": "bea29482a83045e38fe685179d548c6347bc19b1f422d9361ce08992a501e728"
+    },
+    {
+     "name": "target.spm",
+     "size": 819091,
+     "sha256": "8a0e8f8709f7d1e009f7c9240e1bd632e9bcc0e9fbec8965df419e71d12aa3ff"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-de",
+   "kind": "opus",
+   "name": "Opus-MT es→de",
+   "repository": "gaudi/opus-mt-es-de-ctranslate2",
+   "revision": "419a2bec7d073012c2995df06164dfca1c848054",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151706415,
+     "sha256": "4300ee555c4e6c637eb518fa1556f136011e735d00f648ab93ce9653465f1d1e"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1170368
+    },
+    {
+     "name": "source.spm",
+     "size": 818345,
+     "sha256": "d15fb47311fe1d385213350041a25dcb2f2b0ceb7d7102b7853b1405b33fd794"
+    },
+    {
+     "name": "target.spm",
+     "size": 828663,
+     "sha256": "4c6cf9cacbfbf82db361e3e07df76172cce7d1ef683d4e7d090349c84246caf0"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-el",
+   "kind": "opus",
+   "name": "Opus-MT es→el",
+   "repository": "gaudi/opus-mt-es-el-ctranslate2",
+   "revision": "e47111b37ece1a095f15dcad02c0f6d8b3d8e59d",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "el",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151173921,
+     "sha256": "3def4035d2cee774d297fd9a242c2a7f47ae2769b18901dd057bfbf9d9d7069b"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2085887
+    },
+    {
+     "name": "source.spm",
+     "size": 817478,
+     "sha256": "c288bb8ee610333a11cbef983793e465a334263ecd4a5af059f609a47b02a2d9"
+    },
+    {
+     "name": "target.spm",
+     "size": 1004179,
+     "sha256": "684b360aa65b1a5ae3932e70dc305313cd6ad96dd5a3bdccb34109b4b92449d9"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-en",
+   "kind": "opus",
+   "name": "Opus-MT es→en",
+   "repository": "gaudi/opus-mt-es-en-ctranslate2",
+   "revision": "ef459fb7b0511ea2d1ec9279f8d6cf80661bf9f7",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 155502615,
+     "sha256": "7e3a7b3c8c8b6c6e3a14b154cd5733b3dc543d7acf12371d2f9f6498069701c3"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1276136
+    },
+    {
+     "name": "source.spm",
+     "size": 825924,
+     "sha256": "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3"
+    },
+    {
+     "name": "target.spm",
+     "size": 801636,
+     "sha256": "4dd547c24816a335e7b0b2e63376a8f1b3cbfc671eda5ab808dd44fdadaa8791"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-et",
+   "kind": "opus",
+   "name": "Opus-MT es→et",
+   "repository": "gaudi/opus-mt-es-et-ctranslate2",
+   "revision": "1b9b66f4fb139c40cb3dc419cfcf84489c5d3bc7",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "et",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148446813,
+     "sha256": "03e42cba45297262c23f78acb2dc4d010ab0aafc4f571b8529ff8dab0c57bb02"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1091030
+    },
+    {
+     "name": "source.spm",
+     "size": 815082,
+     "sha256": "707a2456a42189c0659399e6490c402b90ed4665f6fab23ff8c25494b2f7b2ca"
+    },
+    {
+     "name": "target.spm",
+     "size": 824667,
+     "sha256": "4444df2fa1d154754c5a986c1a83327cde96b2ee9e9045731bb3e1e5840f4488"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-fi",
+   "kind": "opus",
+   "name": "Opus-MT es→fi",
+   "repository": "gaudi/opus-mt-es-fi-ctranslate2",
+   "revision": "78a3e083dca00d7ae0e1c1c1c35801f5e4471471",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153717375,
+     "sha256": "bdb97ef831e737ffdbf993a29d71483db65264be1a28504788c9ac05d3d81fc8"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1262252
+    },
+    {
+     "name": "source.spm",
+     "size": 827043,
+     "sha256": "40940cb30fd8dc2ff2162bef19db82c501d5c0f8de1ccf01373bc7af4ec06157"
+    },
+    {
+     "name": "target.spm",
+     "size": 846977,
+     "sha256": "e54da81eb08f584eafee250292c8b18cdcf4f434930e9db3e6994ec095a05a7c"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-fr",
+   "kind": "opus",
+   "name": "Opus-MT es→fr",
+   "repository": "gaudi/opus-mt-es-fr-ctranslate2",
+   "revision": "bf604f53fc615ccd3414322a527463338be549cc",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 165578961,
+     "sha256": "6d2bd7e86f98ec04758375fd34e92ae96935068f0d813b1940fefcfaf6084659"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1974696
+    },
+    {
+     "name": "source.spm",
+     "size": 818689,
+     "sha256": "0807c7b3dabe387a083700920a4b406c7656db09922bf934c25c2fab24706c4d"
+    },
+    {
+     "name": "target.spm",
+     "size": 811963,
+     "sha256": "74ffc930c4af87e3bdec6dde479eb36f05152e1a657ec65dfb923baf4b5d27a9"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-hr",
+   "kind": "opus",
+   "name": "Opus-MT es→hr",
+   "repository": "gaudi/opus-mt-es-hr-ctranslate2",
+   "revision": "471fd2fc66fa370f24aa684e9ad289e32f894e8b",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "hr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148984437,
+     "sha256": "80b6de634294ba84ff23c51be91d19c34443947522cbfe471b7817b5f3f58c65"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1088701
+    },
+    {
+     "name": "source.spm",
+     "size": 814398,
+     "sha256": "43d7ce8625d9e9cd5077a9dc6999b7694bb32aa2c3b709d6b7b61f80997effd1"
+    },
+    {
+     "name": "target.spm",
+     "size": 806521,
+     "sha256": "be7ad56742a812b8d7c868b688b3c196508ffc2cbcd4ebf54da5e5282fb39bda"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-it",
+   "kind": "opus",
+   "name": "Opus-MT es→it",
+   "repository": "gaudi/opus-mt-es-it-ctranslate2",
+   "revision": "45a563d27aac3dbc19a67d77c6a8bedd81f0a410",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "it",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149377395,
+     "sha256": "89ef0625d1cf4cb21e60f50707bf5d0d22360c1ebf7f929c99a36cd8bb0f03b7"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1132274
+    },
+    {
+     "name": "source.spm",
+     "size": 818750,
+     "sha256": "65513650404974598f0fb0a3156a243c12ad57c38fcc3367c2c6aef7ed4d3865"
+    },
+    {
+     "name": "target.spm",
+     "size": 813114,
+     "sha256": "03264679b2a1831b20d3ef2cc946ac99e3acab74ad965d77c637e8253ea30cd3"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-lt",
+   "kind": "opus",
+   "name": "Opus-MT es→lt",
+   "repository": "gaudi/opus-mt-es-lt-ctranslate2",
+   "revision": "45ee9ec729ae019fae7df33d7ca315268cc88fd6",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "lt",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149869875,
+     "sha256": "20cac41e33733ed306c902459c162c2f90253b24ac6332b2c7c804e470341939"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1177887
+    },
+    {
+     "name": "source.spm",
+     "size": 830857,
+     "sha256": "a2eeb42fe530d4ffeb0b0d2a5d71e2d9bf04f6156af8b4466dbefb98264093a7"
+    },
+    {
+     "name": "target.spm",
+     "size": 838643,
+     "sha256": "c6bd310045566d83eab4047498c7310dec0be8407b582bd35de0397eba9685ed"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-mt",
+   "kind": "opus",
+   "name": "Opus-MT es→mt",
+   "repository": "gaudi/opus-mt-es-mt-ctranslate2",
+   "revision": "0e8a08e45124ea2a94df8a51675a6d0828aa3d5d",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "mt",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147380799,
+     "sha256": "7aba3e7744475ae9d91403575959f9a933bed9d8febbad350c84b649b7aae85f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1029643
+    },
+    {
+     "name": "source.spm",
+     "size": 818499,
+     "sha256": "8e7ac8cf78f8592a5bfe74c0621fc5cc29773d3e7bbe58f204f36540d7495dc3"
+    },
+    {
+     "name": "target.spm",
+     "size": 790887,
+     "sha256": "621554749f7f1fe47e1025d5c0d1947560721731acb1b0d091a757555f7a9920"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-nl",
+   "kind": "opus",
+   "name": "Opus-MT es→nl",
+   "repository": "gaudi/opus-mt-es-nl-ctranslate2",
+   "revision": "0f82dd7a25e8154314a1ac167798dd754d39d8cb",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "nl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148590453,
+     "sha256": "f7ac1fdab895ec4ace3d40b4146709a17b078023266ec7274083ea8a8be112f8"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1076756
+    },
+    {
+     "name": "source.spm",
+     "size": 818621,
+     "sha256": "57af6b85cc58603855a22fc5ce3f4818059bde249c0b768e36d34eb4842494ab"
+    },
+    {
+     "name": "target.spm",
+     "size": 814168,
+     "sha256": "2d026daaa8fbf0496a418b0b53dc42a36d73e09e4688f0abc7028147178e7c34"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-pl",
+   "kind": "opus",
+   "name": "Opus-MT es→pl",
+   "repository": "gaudi/opus-mt-es-pl-ctranslate2",
+   "revision": "f7dc910c836147a204f8cd50cc02e610457e1f57",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "pl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150041217,
+     "sha256": "4e7eb976e243188aa31c139705052c6a0e328c1a6fcf930ff1a39a0d2a113e2d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1160256
+    },
+    {
+     "name": "source.spm",
+     "size": 814578,
+     "sha256": "89b58f4bd58a768fdeb58574fa140995cf3496fef910f17842832e0395120b75"
+    },
+    {
+     "name": "target.spm",
+     "size": 835744,
+     "sha256": "910b8250dbe833b92220c76e358826fa5a98f4ea7cff2e4f1229d47010d68211"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-ro",
+   "kind": "opus",
+   "name": "Opus-MT es→ro",
+   "repository": "gaudi/opus-mt-es-ro-ctranslate2",
+   "revision": "ffb1ac423d2c008513bada6d7e03c159a6529fff",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "ro",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 146411229,
+     "sha256": "dc25af1767bce18835765adc5a279977aa23bea1032a736b18cc7f303cf7cb87"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1059013
+    },
+    {
+     "name": "source.spm",
+     "size": 811634,
+     "sha256": "3460d247ab81f0d832fd9838ad5abf7a87ea896674e33d93684f4bdc0e9f27d0"
+    },
+    {
+     "name": "target.spm",
+     "size": 812275,
+     "sha256": "4b86bd10c84fba8c526494b057f6e7724bc22eebf74fb41124295fd07590ccff"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-sl",
+   "kind": "opus",
+   "name": "Opus-MT es→sl",
+   "repository": "gaudi/opus-mt-es-sl-ctranslate2",
+   "revision": "90329cd3d537a3a103dcff0009a10a143de8c3b5",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "sl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148277523,
+     "sha256": "894b7d652ecade8d8ee7c355d7c281747789d2be41b7122957757defc2f4a188"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1082621
+    },
+    {
+     "name": "source.spm",
+     "size": 815460,
+     "sha256": "8b20ce2d4556ff79b27b9602851b756adf01a8c17b5a9f90e860c006fe698199"
+    },
+    {
+     "name": "target.spm",
+     "size": 817457,
+     "sha256": "13a196a42b4f50cd18ccb8a32f14bd7250bb43a754368bc9f7c48e5531f4e1c9"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-ru",
+   "kind": "opus",
+   "name": "Opus-MT es→ru",
+   "repository": "gaudi/opus-mt-es-ru-ctranslate2",
+   "revision": "dc43a27253d871cddd5489c039c41af60a7446a3",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153890769,
+     "sha256": "4f876855accd08ce9922278abc31dabcaef8f2960df233c447c0b359f58a2743"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2313406
+    },
+    {
+     "name": "source.spm",
+     "size": 829382,
+     "sha256": "b309d8a58c506172b66c39fdd552a89792f3fb256f09e0e9a3dbfc0faefa636f"
+    },
+    {
+     "name": "target.spm",
+     "size": 1060731,
+     "sha256": "581d0ce357f10ff41e4ab32b5771068257470676ec0d555ba73f36e7e7a1c99c"
+    }
+   ]
+  },
+  {
+   "id": "opus-es-uk",
+   "kind": "opus",
+   "name": "Opus-MT es→uk",
+   "repository": "gaudi/opus-mt-es-uk-ctranslate2",
+   "revision": "eee8cd4fc27b92e188688f17d66783476ff123d2",
+   "license": "CC-BY-4.0",
+   "source": "es",
+   "target": "uk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152895549,
+     "sha256": "c6845777b074d3a40bf5b5021f66514b26321512e40134fc79ae64e387607f64"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2202446
+    },
+    {
+     "name": "source.spm",
+     "size": 840419,
+     "sha256": "ef3043a7c44074150a7b9d6906d3f89bda920e9961e705b9618ba7ac2c3d6def"
+    },
+    {
+     "name": "target.spm",
+     "size": 1027691,
+     "sha256": "6e61893c91897533d7f3e34de1765056cfd996303405a3fc1d655ff994c49088"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-de",
+   "kind": "opus",
+   "name": "Opus-MT et→de",
+   "repository": "gaudi/opus-mt-et-de-ctranslate2",
+   "revision": "2424804e2e2bcd00c6b8000e615e3ff4f44b2b94",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148362681,
+     "sha256": "2847baca86c124bd10fc5e2daf250b01b85551f97d9ac5b5760499ac1b6eadf1"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1084173
+    },
+    {
+     "name": "source.spm",
+     "size": 824160,
+     "sha256": "722ab045a0328c274ef8c561b15a32d0adbf75c85af7af544a8cf61502394d47"
+    },
+    {
+     "name": "target.spm",
+     "size": 823018,
+     "sha256": "eb028e7d1749418cd1829c330fa386a74a30ee5e74aad1847fe7d6a838304cde"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-en",
+   "kind": "opus",
+   "name": "Opus-MT et→en",
+   "repository": "gaudi/opus-mt-et-en-ctranslate2",
+   "revision": "5092cc94d3c8c424cfccfcc5f68a32b02bbeb85c",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149208105,
+     "sha256": "72d8927add1d479a9e04892cc9139ed87a33f7280ae53591b4aa1a46f408fcd9"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1063300
+    },
+    {
+     "name": "source.spm",
+     "size": 825401,
+     "sha256": "b05417b4c18e87989d8663eda31cf4bd869da34229fb8d44c57d9e51000799be"
+    },
+    {
+     "name": "target.spm",
+     "size": 790422,
+     "sha256": "01d2ea871fe6a4d9f4363901dfb67c18af1fb3b1797b5cc40ddcee2dd96855de"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-es",
+   "kind": "opus",
+   "name": "Opus-MT et→es",
+   "repository": "gaudi/opus-mt-et-es-ctranslate2",
+   "revision": "3a7ac476e38764b38fec76ebf622e77fe5b834bc",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148446813,
+     "sha256": "fed041242aaf2a5c90b66cd3deb1ba0304c52d057769e47b26f867d3a51dad1d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1091030
+    },
+    {
+     "name": "source.spm",
+     "size": 824667,
+     "sha256": "4444df2fa1d154754c5a986c1a83327cde96b2ee9e9045731bb3e1e5840f4488"
+    },
+    {
+     "name": "target.spm",
+     "size": 815082,
+     "sha256": "707a2456a42189c0659399e6490c402b90ed4665f6fab23ff8c25494b2f7b2ca"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-fi",
+   "kind": "opus",
+   "name": "Opus-MT et→fi",
+   "repository": "gaudi/opus-mt-et-fi-ctranslate2",
+   "revision": "c68c24d3bccd299beda8217d110b9a4a86fe0258",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148376019,
+     "sha256": "446f02ea7b66428498691aa44335d1c16b3384d2a874efce083b4411f79a2966"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1116836
+    },
+    {
+     "name": "source.spm",
+     "size": 822560,
+     "sha256": "627807091c9d613912997925d4e0ce7c74858d617fbce20439eab3d2bfb51ef5"
+    },
+    {
+     "name": "target.spm",
+     "size": 834066,
+     "sha256": "726e1f805e89442170968903302bd10c53c1c822db14128bc5b3b0776ef72acc"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-fr",
+   "kind": "opus",
+   "name": "Opus-MT et→fr",
+   "repository": "gaudi/opus-mt-et-fr-ctranslate2",
+   "revision": "29109d7a9604c446293afebc6fcacc4af3532ac2",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148386279,
+     "sha256": "f8c448666b8e5cfdf7000ee5c730f8429f7b1cf11d9328b936bf025e85cbccae"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1093573
+    },
+    {
+     "name": "source.spm",
+     "size": 824994,
+     "sha256": "f6f1fa1591374c15d4e2ad1f5b8d4dcc47ed5755d03420dae885c0ed71866789"
+    },
+    {
+     "name": "target.spm",
+     "size": 808126,
+     "sha256": "240a4fb803a9d6b376896f54e99dcf4c8f8249a01ea91eb532b949e41e1bad04"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-sv",
+   "kind": "opus",
+   "name": "Opus-MT et→sv",
+   "repository": "gaudi/opus-mt-et-sv-ctranslate2",
+   "revision": "97368595d1208253b2655a4edaeb9ecd9add1b83",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "sv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148106181,
+     "sha256": "ec6308beb07d8a412727466e870eb5db8cdf350fd6e688a4b7cf4c24544ac01c"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1095854
+    },
+    {
+     "name": "source.spm",
+     "size": 825150,
+     "sha256": "434dd79b952c8abb141b1f649005833642515f62ced4e59495c4eb875a9f1b3b"
+    },
+    {
+     "name": "target.spm",
+     "size": 818179,
+     "sha256": "ae6f04e275a6a5a0735c3bb331b65088087f7028e2c385eaedce0d06c62d0c08"
+    }
+   ]
+  },
+  {
+   "id": "opus-et-ru",
+   "kind": "opus",
+   "name": "Opus-MT et→ru",
+   "repository": "gaudi/opus-mt-et-ru-ctranslate2",
+   "revision": "4b1175795063d2db1f3a17fb7fc381b857334395",
+   "license": "CC-BY-4.0",
+   "source": "et",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153344937,
+     "sha256": "93c9ac73bc0fc514b6e30b7219219801b362c24d3d89cd77dd239dfc9182a30d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2173090
+    },
+    {
+     "name": "source.spm",
+     "size": 819769,
+     "sha256": "fb67d6973b1d0587f9c9f26341b3d5407bd38b6536dc1f92621a0c6fb0ccbc11"
+    },
+    {
+     "name": "target.spm",
+     "size": 1018986,
+     "sha256": "c25c5802ba8657bec30227b6846c63300f355d003e651a7be8fe3e637b75f43c"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-bg",
+   "kind": "opus",
+   "name": "Opus-MT fi→bg",
+   "repository": "gaudi/opus-mt-fi-bg-ctranslate2",
+   "revision": "16f4c0c761c2ba3b575a9afecab9183c564befe7",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "bg",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150442383,
+     "sha256": "460325a84bfa2391db591bbb89b130537f5e7c1d5d8e22f02d65306f27faeaff"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2024649
+    },
+    {
+     "name": "source.spm",
+     "size": 826963,
+     "sha256": "e34e2d262d7eac17525f39f193d55271c286ee9ee7b6722a9058c539bf13cd6c"
+    },
+    {
+     "name": "target.spm",
+     "size": 988586,
+     "sha256": "df6c93083cc0bcd05db10d368c968dd26563dcc10fad0d626843739788efe29b"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-cs",
+   "kind": "opus",
+   "name": "Opus-MT fi→cs",
+   "repository": "gaudi/opus-mt-fi-cs-ctranslate2",
+   "revision": "28115f86b9e40fb57303c965feb4d4dcc1514a2f",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "cs",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149357901,
+     "sha256": "4b76f6aea1d4fcfde18a4242add30afa3e8a1db54bd7dc783a07f7f2f87bdd60"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1206155
+    },
+    {
+     "name": "source.spm",
+     "size": 830972,
+     "sha256": "fe85ef1abdbe53d65ced82d7debebfbb8fd62797a14aab148fe9cf640f9c2ec0"
+    },
+    {
+     "name": "target.spm",
+     "size": 821757,
+     "sha256": "9bbce9c6940f44508592615073242d8e6227b1bde6eb8c738174a4e136dc621c"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-de",
+   "kind": "opus",
+   "name": "Opus-MT fi→de",
+   "repository": "gaudi/opus-mt-fi-de-ctranslate2",
+   "revision": "24e0b583a31759648ddd120d4159c85aa0cb3c73",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149828835,
+     "sha256": "60dc78c2bdb3d650a113573a6e49425f48029d71f79b58ea79dcb10543e8166f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1141432
+    },
+    {
+     "name": "source.spm",
+     "size": 846263,
+     "sha256": "61fd923d01de44a031300ac59ac6764e4de0c4aa654e7a5da68b5eb8eac0bf6f"
+    },
+    {
+     "name": "target.spm",
+     "size": 829779,
+     "sha256": "8132a32e0970076fa163e26551c2755c3981701fc8271a58bb181a581836d3e1"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-el",
+   "kind": "opus",
+   "name": "Opus-MT fi→el",
+   "repository": "gaudi/opus-mt-fi-el-ctranslate2",
+   "revision": "412f9da48f9477e772e624f55676271fcdb02a9f",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "el",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150091491,
+     "sha256": "022c64749f8e71d7c70938205d4ed619e03ccd75d57c31146a9a4f0158d56bf9"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2059772
+    },
+    {
+     "name": "source.spm",
+     "size": 838199,
+     "sha256": "1689c61b0b1e0c2fd77b5716b6a5d82d0d30b46fe3074e4d766f3ef60da7b180"
+    },
+    {
+     "name": "target.spm",
+     "size": 997450,
+     "sha256": "7359191d2a1cb448727efeb98b8bd30ae1ba5c63824713ed447404e0a3998e68"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-en",
+   "kind": "opus",
+   "name": "Opus-MT fi→en",
+   "repository": "gaudi/opus-mt-fi-en-ctranslate2",
+   "revision": "d92a3637825445773953d774665be45ebe0bf467",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150021723,
+     "sha256": "1a5f595e7166a59e07e483f04f95201eb6f1ea6d0e58af55b166c65ffac5c4a3"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1090727
+    },
+    {
+     "name": "source.spm",
+     "size": 831865,
+     "sha256": "82fcb74f79c5f5b5bf0fe73f7dfb6a646efa50ffb4b2a0cd564a1193c78a032e"
+    },
+    {
+     "name": "target.spm",
+     "size": 789795,
+     "sha256": "ec7b44af3bba8e0439b9cf203adf29e37921ae6711491d138e219b9f1b69d84c"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-es",
+   "kind": "opus",
+   "name": "Opus-MT fi→es",
+   "repository": "gaudi/opus-mt-fi-es-ctranslate2",
+   "revision": "300ab2154550b62691964a72ba5372440bc62b3b",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153717375,
+     "sha256": "9367f3cef61cb8d8dcc96f9cb2c984376d2224c9057db73a540446eb669730ed"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1262252
+    },
+    {
+     "name": "source.spm",
+     "size": 846977,
+     "sha256": "e54da81eb08f584eafee250292c8b18cdcf4f434930e9db3e6994ec095a05a7c"
+    },
+    {
+     "name": "target.spm",
+     "size": 827043,
+     "sha256": "40940cb30fd8dc2ff2162bef19db82c501d5c0f8de1ccf01373bc7af4ec06157"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-et",
+   "kind": "opus",
+   "name": "Opus-MT fi→et",
+   "repository": "gaudi/opus-mt-fi-et-ctranslate2",
+   "revision": "4281c4ab1a99d7749541f88115bcc5f8cf620742",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "et",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148376019,
+     "sha256": "102c6c23ff650be805dee95ea6b7cc3a8b096a24b2ed82a0c5e04dd7d0e014d2"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1116836
+    },
+    {
+     "name": "source.spm",
+     "size": 834066,
+     "sha256": "726e1f805e89442170968903302bd10c53c1c822db14128bc5b3b0776ef72acc"
+    },
+    {
+     "name": "target.spm",
+     "size": 822560,
+     "sha256": "627807091c9d613912997925d4e0ce7c74858d617fbce20439eab3d2bfb51ef5"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-fr",
+   "kind": "opus",
+   "name": "Opus-MT fi→fr",
+   "repository": "gaudi/opus-mt-fi-fr-ctranslate2",
+   "revision": "6248d6e2ce44f907fba4fcb79f7f716200fa4522",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150438279,
+     "sha256": "de77b9de9864b0caa07489fc17be42391d1c3662d9e3a0b5180400a6e75cbf80"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1173568
+    },
+    {
+     "name": "source.spm",
+     "size": 841929,
+     "sha256": "2544fa3b774fccb4d14ef1f9c960e6b70558965cc63fd91c2380a214b97b4418"
+    },
+    {
+     "name": "target.spm",
+     "size": 821462,
+     "sha256": "095bfad3b874f6cdc91a3c8ef8feb5f262bcd8640ebaf196d89ab9a3503b9864"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-hr",
+   "kind": "opus",
+   "name": "Opus-MT fi→hr",
+   "repository": "gaudi/opus-mt-fi-hr-ctranslate2",
+   "revision": "a0d17ba5cd627232461066f75a151ce9d0fdb4c0",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "hr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149749833,
+     "sha256": "f01d0e57c362d8a28fc37692db4693f5f0720f902ce0082c55324c7b629f7a8b"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1121321
+    },
+    {
+     "name": "source.spm",
+     "size": 822609,
+     "sha256": "06acc122ed317915fa97c12006170bd5eaac110a01690f149bd110d0a27062ef"
+    },
+    {
+     "name": "target.spm",
+     "size": 806407,
+     "sha256": "420e0e3bbddc47677e60f170b043d25ea96e17a585a5ea92908ff65dff5ee7b9"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-hu",
+   "kind": "opus",
+   "name": "Opus-MT fi→hu",
+   "repository": "gaudi/opus-mt-fi-hu-ctranslate2",
+   "revision": "fce6eb4bf1a475a47d6a120b9736b3ac09e06e62",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "hu",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149885265,
+     "sha256": "132275eee28aa3b57fe00745122e05cb0216abfad38805fb84ce9f1505b82df0"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1244720
+    },
+    {
+     "name": "source.spm",
+     "size": 832772,
+     "sha256": "ce698400b7575e685b19b38013ece71b8cfa4972f3587ad0c07a4a4d1a4143e3"
+    },
+    {
+     "name": "target.spm",
+     "size": 844713,
+     "sha256": "e42c82c7d3f1474bd54bbbd33c63f220b6ef53feba3afdd481ef039b602be7fd"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-it",
+   "kind": "opus",
+   "name": "Opus-MT fi→it",
+   "repository": "gaudi/opus-mt-fi-it-ctranslate2",
+   "revision": "50c7370f53d64231a226ed5c40a3128b7967d6d0",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "it",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150278223,
+     "sha256": "753471a4b3313c11646ae6076f2bd9e051b8790f96b285313f1d096272650504"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1132341
+    },
+    {
+     "name": "source.spm",
+     "size": 847410,
+     "sha256": "eb5a51a65a35458ba4859cad8c5ea64ff0bbedef244cea8ba4a50d14f8bd7c9c"
+    },
+    {
+     "name": "target.spm",
+     "size": 816012,
+     "sha256": "2a42c13c42ebb1a8143b200d34f1196c3e8ebce621c0ec17160c822b5c247b3c"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-lv",
+   "kind": "opus",
+   "name": "Opus-MT fi→lv",
+   "repository": "gaudi/opus-mt-fi-lv-ctranslate2",
+   "revision": "1b1360d3f517ee6d3c1e2a695ac7462643ad5992",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "lv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149817549,
+     "sha256": "58e5e9ab4d869fc0302eb6bcc91c4b6a5d4c9d15c638b594569478f1230582fc"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1226000
+    },
+    {
+     "name": "source.spm",
+     "size": 838362,
+     "sha256": "0d28a8a7f2a6e5cdfdd2160f1e59258cfe43ccb58732ab5c369911e864a992a9"
+    },
+    {
+     "name": "target.spm",
+     "size": 837506,
+     "sha256": "e7422cbf54a74b026ee2d2eab8726809bcda4cf16441bff5be10c08bb561e038"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-mt",
+   "kind": "opus",
+   "name": "Opus-MT fi→mt",
+   "repository": "gaudi/opus-mt-fi-mt-ctranslate2",
+   "revision": "65d8d045f047434990113914d1535d59d0b7c704",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "mt",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149385603,
+     "sha256": "d9e24fd5f736e3104d3ab1866e3ff01ae713a5805df56764acea03e1aa628587"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1094875
+    },
+    {
+     "name": "source.spm",
+     "size": 843082,
+     "sha256": "1f73b06cfa6b46d1046cbc75e6877496a2fd5f2b03f83c4d0a21d5680d85036a"
+    },
+    {
+     "name": "target.spm",
+     "size": 790597,
+     "sha256": "f006f456aabbc7334a2886665903e4167b484d427ee304d33fb106b431ea5cdb"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-nl",
+   "kind": "opus",
+   "name": "Opus-MT fi→nl",
+   "repository": "gaudi/opus-mt-fi-nl-ctranslate2",
+   "revision": "e5c0c1214e1e61ecfde69cb924182da1767bccbb",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "nl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150203325,
+     "sha256": "d9779cd2aba7f3b0ff703cc2368535ac4122ae892340479c90a5817314433264"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1136006
+    },
+    {
+     "name": "source.spm",
+     "size": 842594,
+     "sha256": "22f971f7d4b4889dce12d5441964c233e65b3f6c37465f7ba00513bf5f14f08c"
+    },
+    {
+     "name": "target.spm",
+     "size": 823286,
+     "sha256": "9c19c2a2116fedd2a329c445c2d2db6f02ffe412a82c9486c511b3ad2840ab3c"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-ro",
+   "kind": "opus",
+   "name": "Opus-MT fi→ro",
+   "repository": "gaudi/opus-mt-fi-ro-ctranslate2",
+   "revision": "7a01fc85c2644643ec6e94874c3ad5888336b042",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "ro",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149491281,
+     "sha256": "800f79c399b469fb7c9184b24765ac2661a9f169fd26f1f79dadac2812d622dc"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1133487
+    },
+    {
+     "name": "source.spm",
+     "size": 830425,
+     "sha256": "7c140dffdfe68ce745c54c3d059151b6581e9dd8bec7dd52dbe13b336ac20eca"
+    },
+    {
+     "name": "target.spm",
+     "size": 813822,
+     "sha256": "d88294576469aa65d9fca9fd454bfdcacfce07911e0edfdc6819c0aeadf07ed3"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-sk",
+   "kind": "opus",
+   "name": "Opus-MT fi→sk",
+   "repository": "gaudi/opus-mt-fi-sk-ctranslate2",
+   "revision": "a4de59d11de67f12bbc6ee3dfa5c438d417c18a1",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "sk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149574387,
+     "sha256": "0f95b6ea43389906b28d88b9d3c2df174f3cf658005148770966e964ffe40a74"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1198431
+    },
+    {
+     "name": "source.spm",
+     "size": 834605,
+     "sha256": "b69cbd0346a87b38b30d255eb8cffe01317436eed93c154e9e22fd024d1a35e3"
+    },
+    {
+     "name": "target.spm",
+     "size": 826732,
+     "sha256": "d8c52c4710369fdcec6c67fb4bfd425a327834f320bd44e081e6803589b96379"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-sl",
+   "kind": "opus",
+   "name": "Opus-MT fi→sl",
+   "repository": "gaudi/opus-mt-fi-sl-ctranslate2",
+   "revision": "7ac1e6aa12fa3406ef6b61f5835c417a71c67a97",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "sl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149668779,
+     "sha256": "ba10531b5e72415860c6f59433c7c08fdc0ec082e25249b4373f9225d4fb8959"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1135353
+    },
+    {
+     "name": "source.spm",
+     "size": 836147,
+     "sha256": "939ff741208edc9b78bfc2b29298b28c5fe0e181369d3e1bd6c4c9343d85aeb5"
+    },
+    {
+     "name": "target.spm",
+     "size": 817277,
+     "sha256": "789fab5caf0f198a89632137839fd0fddb9519e8e3789ed9e47901f8cf07cb02"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-sv",
+   "kind": "opus",
+   "name": "Opus-MT fi→sv",
+   "repository": "gaudi/opus-mt-fi-sv-ctranslate2",
+   "revision": "83631f4b9a34eb995cbd186be308a0e0712698f5",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "sv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151747455,
+     "sha256": "9cb77cbbfd2a6f24eb8fab288d9603d06453c717f3e2e9d7c3083a756fd3b3a4"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1203305
+    },
+    {
+     "name": "source.spm",
+     "size": 848676,
+     "sha256": "182f6ba6110e8e1d94bccc9208b801efd08dda0071e5f0168b5cd31e2bcbbb91"
+    },
+    {
+     "name": "target.spm",
+     "size": 826779,
+     "sha256": "d088ad29a4369e8fd3e05f47b46cb0a773d933bfdce36d33509f6c3eb5f3c638"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-ru",
+   "kind": "opus",
+   "name": "Opus-MT fi→ru",
+   "repository": "gaudi/opus-mt-fi-ru-ctranslate2",
+   "revision": "1c40620e3183e68899dd69619f33c598bf1cad3b",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153226947,
+     "sha256": "ee3ee82070d4e5be933d2f7d711eead3c27dd2173cc875771f0228b278c24afa"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2161475
+    },
+    {
+     "name": "source.spm",
+     "size": 829926,
+     "sha256": "c564f2f3a35167f1813155fe231027e0da0ee70b21a686854928c5f72b72061b"
+    },
+    {
+     "name": "target.spm",
+     "size": 1010461,
+     "sha256": "bbcd460aed85bdbf7311e846d24c65fe90be9d1fe43bd6d90b5d64fe13e204d4"
+    }
+   ]
+  },
+  {
+   "id": "opus-fi-uk",
+   "kind": "opus",
+   "name": "Opus-MT fi→uk",
+   "repository": "gaudi/opus-mt-fi-uk-ctranslate2",
+   "revision": "01144e5ae99f69595f4eb93d3a0d05888aab689d",
+   "license": "CC-BY-4.0",
+   "source": "fi",
+   "target": "uk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152874003,
+     "sha256": "cff50e16d4458d86ff467ec052084b74533d8ed53c1d73f69c1b5b96dba7287d"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2197360
+    },
+    {
+     "name": "source.spm",
+     "size": 854928,
+     "sha256": "b000e076f6d6858fdef7c66111ec714f3283fae4d9483df47a68cdc883165054"
+    },
+    {
+     "name": "target.spm",
+     "size": 1016086,
+     "sha256": "5a0d8289085150d283883889470d9bb8f3d54a47ade296b642c8ba191038f409"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-bg",
+   "kind": "opus",
+   "name": "Opus-MT fr→bg",
+   "repository": "gaudi/opus-mt-fr-bg-ctranslate2",
+   "revision": "bf508aff74831009836d76aacfed52724d5c5cd6",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "bg",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151893147,
+     "sha256": "809941cc1d2c0ed93f7c479abfe115a26961aa7cffa422707afbb2f282bb01ba"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2121173
+    },
+    {
+     "name": "source.spm",
+     "size": 818199,
+     "sha256": "44a8eb8ab18f8bfce7e0f5b40a851d7100b19cf3c62cdffb37d0073e7306f51d"
+    },
+    {
+     "name": "target.spm",
+     "size": 1011860,
+     "sha256": "d0234b35ba69c4f869623319be08054e5789f17b8f397fbe581be0fb351d5269"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-de",
+   "kind": "opus",
+   "name": "Opus-MT fr→de",
+   "repository": "gaudi/opus-mt-fr-de-ctranslate2",
+   "revision": "63a4562963e49570d0d307dc22f3321d1ddb27c2",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151554567,
+     "sha256": "b6c0b7c26e8a2628521fb07278f5fc03f275d603242c911bb8b2fc4f72070b84"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1169472
+    },
+    {
+     "name": "source.spm",
+     "size": 812399,
+     "sha256": "e9a9acb44b4f88235ca6cc9f0b4546f942ba34fb1b27937b11386cc8db63ee83"
+    },
+    {
+     "name": "target.spm",
+     "size": 827737,
+     "sha256": "965802053f4a59f81d48283bd1160ed49950124891f8f532d98945de4f5e58eb"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-el",
+   "kind": "opus",
+   "name": "Opus-MT fr→el",
+   "repository": "gaudi/opus-mt-fr-el-ctranslate2",
+   "revision": "ee7d926e45b311260c80d62336b3957ca8f75f17",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "el",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151154427,
+     "sha256": "9d6ce4f712e6be055131e3a6bf0abb3adf48b9e1f192c911eded68abc37796a7"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2084695
+    },
+    {
+     "name": "source.spm",
+     "size": 810241,
+     "sha256": "ffaabc33c42d80640cbab2a94f452b5026ca367d13dbad55853d8de42bd5d946"
+    },
+    {
+     "name": "target.spm",
+     "size": 1002214,
+     "sha256": "0eef6ad8925b961d3ce39a893bd46fbfbb637ceb4fbca7c3ffa5778028830351"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-en",
+   "kind": "opus",
+   "name": "Opus-MT fr→en",
+   "repository": "gaudi/opus-mt-fr-en-ctranslate2",
+   "revision": "b88efd065a8720e0beeaba2efd53b1dc9a29cfc0",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149872953,
+     "sha256": "0dbc6d68e18c1b502c920ff57c380d1f89a9a27cc76c32225934640642c99746"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1052697
+    },
+    {
+     "name": "source.spm",
+     "size": 802397,
+     "sha256": "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585"
+    },
+    {
+     "name": "target.spm",
+     "size": 778395,
+     "sha256": "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-es",
+   "kind": "opus",
+   "name": "Opus-MT fr→es",
+   "repository": "gaudi/opus-mt-fr-es-ctranslate2",
+   "revision": "f403c51dcc2b158c304d69773b9546bc6368fa02",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 165578961,
+     "sha256": "bbd9d173ea7a5bd15d2d0e263ec0d0fdc10a0cb257c9fabb891839aa31a09b55"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1974696
+    },
+    {
+     "name": "source.spm",
+     "size": 811963,
+     "sha256": "74ffc930c4af87e3bdec6dde479eb36f05152e1a657ec65dfb923baf4b5d27a9"
+    },
+    {
+     "name": "target.spm",
+     "size": 818689,
+     "sha256": "0807c7b3dabe387a083700920a4b406c7656db09922bf934c25c2fab24706c4d"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-hr",
+   "kind": "opus",
+   "name": "Opus-MT fr→hr",
+   "repository": "gaudi/opus-mt-fr-hr-ctranslate2",
+   "revision": "360214f8bc5e0144229772ec8697e28e1129701d",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "hr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148999827,
+     "sha256": "38a34483df960faaf9e93825865f085ce0238adf431896aa39aaea643c2925aa"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1092114
+    },
+    {
+     "name": "source.spm",
+     "size": 811887,
+     "sha256": "30218b3096ea0a0cf7cee4c008ec2e7c7ff804c86d076256489b8963c12ca71b"
+    },
+    {
+     "name": "target.spm",
+     "size": 806533,
+     "sha256": "2e00c6c0032361efab94ad44db80e9ce59edc25689aeb742a8f4c226ec4f1b21"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-hu",
+   "kind": "opus",
+   "name": "Opus-MT fr→hu",
+   "repository": "gaudi/opus-mt-fr-hu-ctranslate2",
+   "revision": "94ba4820e1fd38af67d1c77b2708b58929df1d65",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "hu",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148898253,
+     "sha256": "398f7cbba1cac29d7e35c1ed471886e0e92b7898a3d0c5da5f5b48668e314e5e"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1200421
+    },
+    {
+     "name": "source.spm",
+     "size": 805440,
+     "sha256": "3a8322bd705aa924283bdea2ac8b6dde43722ef2cf8676b6337dfdeac81362f5"
+    },
+    {
+     "name": "target.spm",
+     "size": 841891,
+     "sha256": "2492f23c9fd0b22bbfccf611b7bfa96f618afae7198974dbc138aa7e9304b677"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-mt",
+   "kind": "opus",
+   "name": "Opus-MT fr→mt",
+   "repository": "gaudi/opus-mt-fr-mt-ctranslate2",
+   "revision": "7f09b940e75d700b5a9d513b462077d9eae6c9bc",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "mt",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147387981,
+     "sha256": "626626335896b47496b2e60568dfacfb029c45b341c9000ee4076ecffff00e12"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1033866
+    },
+    {
+     "name": "source.spm",
+     "size": 811596,
+     "sha256": "74358710018a700360d9c8752c8b96d11b25febf0ac04ca4e8bbd1784fce60ec"
+    },
+    {
+     "name": "target.spm",
+     "size": 791046,
+     "sha256": "9184508fc4627ad055588918e38e993d75e0b0fae1fed8ea2f98b18da215560e"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-pl",
+   "kind": "opus",
+   "name": "Opus-MT fr→pl",
+   "repository": "gaudi/opus-mt-fr-pl-ctranslate2",
+   "revision": "125712918410427e02f027c9623adb9d35185183",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "pl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150422889,
+     "sha256": "87b19623847194ac506e643ff40d0b00f1bca14f0b2120ba61bc38e364104a94"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1173582
+    },
+    {
+     "name": "source.spm",
+     "size": 808576,
+     "sha256": "94153ee4b6bb9c1008551d4a7517e9e1a671baebc356db16fcf18ff26ff1ff1b"
+    },
+    {
+     "name": "target.spm",
+     "size": 837215,
+     "sha256": "6d8ccefd5c666b7235323625c14ace5ce3ff7c5066c5d3d2a8e575100017733b"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-ro",
+   "kind": "opus",
+   "name": "Opus-MT fr→ro",
+   "repository": "gaudi/opus-mt-fr-ro-ctranslate2",
+   "revision": "ed1a876f7632a127ba8aef598cb72aac2efa64ad",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "ro",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 146918073,
+     "sha256": "18bd34feae4a8251a63a993e05f62c1dee19ac782b71cc14bd57d4ed917da933"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1070925
+    },
+    {
+     "name": "source.spm",
+     "size": 805835,
+     "sha256": "da7b440dd631f5c122a4e79103b3110b8236579647e8626259fa61c44fa5ba03"
+    },
+    {
+     "name": "target.spm",
+     "size": 812298,
+     "sha256": "b6fc5554b16a8a7e9cd19fe4e3bd89d003b04f02f4e551c81a52441b84b9973d"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-sk",
+   "kind": "opus",
+   "name": "Opus-MT fr→sk",
+   "repository": "gaudi/opus-mt-fr-sk-ctranslate2",
+   "revision": "17ac745db7797888f33962c4cc96ecc03dec1606",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "sk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148893123,
+     "sha256": "961ecca788c2d09535967797913ae308a34b7a9530478e9e5da9f4f380851630"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1157194
+    },
+    {
+     "name": "source.spm",
+     "size": 807362,
+     "sha256": "abe39e6a00862a0180ad962dc226e94fb078c54459043187320c16b4dbf6c54c"
+    },
+    {
+     "name": "target.spm",
+     "size": 826642,
+     "sha256": "606b5d07e3cb0029b8dcabcf53b03b2f3da07cea71dec0fdd9386b030bd2ac7c"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-sl",
+   "kind": "opus",
+   "name": "Opus-MT fr→sl",
+   "repository": "gaudi/opus-mt-fr-sl-ctranslate2",
+   "revision": "b6920e674a769d73d8e7ff590a2a6dc58356a10c",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "sl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148565829,
+     "sha256": "9df9df169ff2020032bfa94eb4b2fe5b294b2e082651cb94fe4956651d9b3e61"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1090778
+    },
+    {
+     "name": "source.spm",
+     "size": 808538,
+     "sha256": "644c84793ea7064c2e0d6c8087767ebb25722f2ffb58dade8cd0eed84ae5933e"
+    },
+    {
+     "name": "target.spm",
+     "size": 817819,
+     "sha256": "571dc9b3f417e228b495588a1d0a3b4af4b97bb481e17f036588b2587c389ef3"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-sv",
+   "kind": "opus",
+   "name": "Opus-MT fr→sv",
+   "repository": "gaudi/opus-mt-fr-sv-ctranslate2",
+   "revision": "4b3e0a8653d9bd9425a1629629446682e618dd57",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "sv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148300095,
+     "sha256": "a516b22747a08e42a384a06898383a8a2a9d16ddbfd6ba8c0a58e10c82df57e5"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1102516
+    },
+    {
+     "name": "source.spm",
+     "size": 813924,
+     "sha256": "6981126c4c031ea2a2f999cd8e614cb9540bce6c8e27d7b6410cc742d994f0a5"
+    },
+    {
+     "name": "target.spm",
+     "size": 825766,
+     "sha256": "6ffb1c44197eb5983cf7afa0b928113b81851c3d36125c8e45de89e58a215392"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-ru",
+   "kind": "opus",
+   "name": "Opus-MT fr→ru",
+   "repository": "gaudi/opus-mt-fr-ru-ctranslate2",
+   "revision": "76e10e5ef94d08f89f2d051b6a319bfe42535dd7",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 154862391,
+     "sha256": "af2084e575d468712e0cfab6a22497606da7237eb743754eaaec39a2d4dda207"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2348135
+    },
+    {
+     "name": "source.spm",
+     "size": 820963,
+     "sha256": "e852342099cfac79243a4ee0184eeb426814a84bb44b0cdf50516795d696e373"
+    },
+    {
+     "name": "target.spm",
+     "size": 1063848,
+     "sha256": "50a16a6e7a21936d7a5cd1764c61364660353e2cebb2ed78e55b97bd74e85771"
+    }
+   ]
+  },
+  {
+   "id": "opus-fr-uk",
+   "kind": "opus",
+   "name": "Opus-MT fr→uk",
+   "repository": "gaudi/opus-mt-fr-uk-ctranslate2",
+   "revision": "083d10179f8fb7e0f13b0b0c418ee648acffc6d8",
+   "license": "CC-BY-4.0",
+   "source": "fr",
+   "target": "uk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152319963,
+     "sha256": "3ec3fe91e7dff18d38281a8ba05c682730cd6bf8f8d21f1440709892e3b497e9"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2144776
+    },
+    {
+     "name": "source.spm",
+     "size": 832408,
+     "sha256": "3116f1a7e76762bb9a7180d52b8dc34807c636aefadf79eeeef9cb1bb0678515"
+    },
+    {
+     "name": "target.spm",
+     "size": 1012055,
+     "sha256": "956d1d23875ccdf6e4174a84ee87d366bc212d8c235c71bc42224863922bfa6d"
+    }
+   ]
+  },
+  {
+   "id": "opus-ga-en",
+   "kind": "opus",
+   "name": "Opus-MT ga→en",
+   "repository": "gaudi/opus-mt-ga-en-ctranslate2",
+   "revision": "7ab40771bdf6339f7b857c78f766e474f7bb98f9",
+   "license": "CC-BY-4.0",
+   "source": "ga",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 146968347,
+     "sha256": "8b05927306df5a76f61a7c88e0d04ab06d5e8be0b6f48213cddc5256afa8329f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1083564
+    },
+    {
+     "name": "source.spm",
+     "size": 839226,
+     "sha256": "33325fac3cb4c1e81d7dad7abdafef5e592f6ef5378264ef34f2283bea14d554"
+    },
+    {
+     "name": "target.spm",
+     "size": 803492,
+     "sha256": "c77ff6c8598b536416ef87a841a58fe440c1eb1cd32085fe137dd4a434d94cdd"
+    }
+   ]
+  },
+  {
+   "id": "opus-hu-en",
+   "kind": "opus",
+   "name": "Opus-MT hu→en",
+   "repository": "gaudi/opus-mt-hu-en-ctranslate2",
+   "revision": "76fd04ea7cb5618b342b5622c262fe4a4b6ca753",
+   "license": "CC-BY-4.0",
+   "source": "hu",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152959161,
+     "sha256": "2b3a5a3de7035d5fe8ebda7752ab8a3446865dcd827240c51b786d816dc58373"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1264289
+    },
+    {
+     "name": "source.spm",
+     "size": 849914,
+     "sha256": "e53f2bee88be1541f17929195532b2c77e5bbd6dfb69aeb0589d8fe457a2b6b0"
+    },
+    {
+     "name": "target.spm",
+     "size": 792289,
+     "sha256": "13cc9fb7021c19589da645e49efe801ac51e9563db22da262156903ddb98cea6"
+    }
+   ]
+  },
+  {
+   "id": "opus-it-en",
+   "kind": "opus",
+   "name": "Opus-MT it→en",
+   "repository": "gaudi/opus-mt-it-en-ctranslate2",
+   "revision": "658294c1251f54407447d07479166671e80d9fda",
+   "license": "CC-BY-4.0",
+   "source": "it",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 171280443,
+     "sha256": "02f69ee0aa9534f2ad3f7b10cbc2ad5d6c7b824cb870b3b5d051b959af5e49e4"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1979039
+    },
+    {
+     "name": "source.spm",
+     "size": 813709,
+     "sha256": "1bd307e2756991d470e4b40172147f7889b46a323b1a9a2150e66274825b1f21"
+    },
+    {
+     "name": "target.spm",
+     "size": 789549,
+     "sha256": "5d0ea845f1daa59c379e797de366607b75594935f7c6d476c933e527bf25e0a8"
+    }
+   ]
+  },
+  {
+   "id": "opus-lv-en",
+   "kind": "opus",
+   "name": "Opus-MT lv→en",
+   "repository": "gaudi/opus-mt-lv-en-ctranslate2",
+   "revision": "fccb02e0b7ad954466c64194813b9e7d2eedb37d",
+   "license": "CC-BY-4.0",
+   "source": "lv",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148259055,
+     "sha256": "95df32806a263f68fbf95a404fd42ab3ebf2a6aeca7c4d5d5204d3e614aae501"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1112263
+    },
+    {
+     "name": "source.spm",
+     "size": 833602,
+     "sha256": "9b9728de21634a97ccb75bc5a9d88d447c1f19cbddcb8bf70e87b7433170ef40"
+    },
+    {
+     "name": "target.spm",
+     "size": 785203,
+     "sha256": "1ad2923ccb4857a041fa49806a2cd3910ffa526a9dc60f70fbfddfc18fb8d468"
+    }
+   ]
+  },
+  {
+   "id": "opus-mt-en",
+   "kind": "opus",
+   "name": "Opus-MT mt→en",
+   "repository": "gaudi/opus-mt-mt-en-ctranslate2",
+   "revision": "7a6eb0d61ac305b096502008b453386a9fec0dbd",
+   "license": "CC-BY-4.0",
+   "source": "mt",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 146309655,
+     "sha256": "52a81b35b7b180cf1383a2e6fd11bf1e75097195086fd72853c78b16646e65c7"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 961526
+    },
+    {
+     "name": "source.spm",
+     "size": 788883,
+     "sha256": "8a175fcce5ecde9617e2c7faca2a994764b06c6b4bac4a4772f4b5b99887d6c6"
+    },
+    {
+     "name": "target.spm",
+     "size": 788875,
+     "sha256": "be66673da0bd5c7ece881b14d8aa7067d564f967ba1db205a589c69ba8c4ce71"
+    }
+   ]
+  },
+  {
+   "id": "opus-nl-en",
+   "kind": "opus",
+   "name": "Opus-MT nl→en",
+   "repository": "gaudi/opus-mt-nl-en-ctranslate2",
+   "revision": "b3cf3a61c0c3a7e2628813dfb0f2049046045aa1",
+   "license": "CC-BY-4.0",
+   "source": "nl",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 157582317,
+     "sha256": "a07b5103b41acba9c3ae718f75c2f6031d9f497075bcd903c1015ceaede2e8de"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1336177
+    },
+    {
+     "name": "source.spm",
+     "size": 813866,
+     "sha256": "f538d23d4b30641cd97c608d2a83890d503aa1286a5560f19ef949404a786e94"
+    },
+    {
+     "name": "target.spm",
+     "size": 789525,
+     "sha256": "d05781fde84b8793191528a7a176e1b17f96265388f602379ee6ae3139f59141"
+    }
+   ]
+  },
+  {
+   "id": "opus-pl-en",
+   "kind": "opus",
+   "name": "Opus-MT pl→en",
+   "repository": "gaudi/opus-mt-pl-en-ctranslate2",
+   "revision": "5085ab45776a6bacb91c374a321d59d3a33c2d63",
+   "license": "CC-BY-4.0",
+   "source": "pl",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153890769,
+     "sha256": "c5d8c0ac9f78eb125ce30b832715fa656a6587c7383ddd80ae47f80aed46a150"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1209200
+    },
+    {
+     "name": "source.spm",
+     "size": 834921,
+     "sha256": "86b3b5f9de4f5ed9c46321bab1f865e3aa9ddf63094e89b49dd515aeafa79ce4"
+    },
+    {
+     "name": "target.spm",
+     "size": 785212,
+     "sha256": "9afaf3a45161adc40b0880d61f6f81f6ca352d68f881bc5d8da2b195023be1e0"
+    }
+   ]
+  },
+  {
+   "id": "opus-sk-en",
+   "kind": "opus",
+   "name": "Opus-MT sk→en",
+   "repository": "gaudi/opus-mt-sk-en-ctranslate2",
+   "revision": "4ab946512b27c4de630c8b531dca73c68ec437f4",
+   "license": "CC-BY-4.0",
+   "source": "sk",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150397239,
+     "sha256": "57a3b147354c05125199675733f72939ebac5cade7b7fc1fdf8a888960693739"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1172107
+    },
+    {
+     "name": "source.spm",
+     "size": 829895,
+     "sha256": "532600fd2cbe88ecce896c892ffc7b48f21ca8d821cfd479fdb4b12158c73784"
+    },
+    {
+     "name": "target.spm",
+     "size": 789505,
+     "sha256": "5c99b71996bd305cc2e602ff498b6232d97c2c8fc650c7797b8a6fcc71b2bc8e"
+    }
+   ]
+  },
+  {
+   "id": "opus-sv-en",
+   "kind": "opus",
+   "name": "Opus-MT sv→en",
+   "repository": "gaudi/opus-mt-sv-en-ctranslate2",
+   "revision": "96de65854dbeb0cf1bc8378be270419541a19326",
+   "license": "CC-BY-4.0",
+   "source": "sv",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 146712873,
+     "sha256": "dd90e9c395ecdbdf00ec627d46e0cf729f05f171bad1c090e39ba8f063046633"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1020417
+    },
+    {
+     "name": "source.spm",
+     "size": 815294,
+     "sha256": "845278915ae2a708063110903d08c1e75ebb36607ef16ec9530955e1e95e62b8"
+    },
+    {
+     "name": "target.spm",
+     "size": 790085,
+     "sha256": "70d69a2c08a7a2c18e4529c8ff62886aad2f8fd0e94fedeafe4bafc47a5f0d69"
+    }
+   ]
+  },
+  {
+   "id": "opus-ru-en",
+   "kind": "opus",
+   "name": "Opus-MT ru→en",
+   "repository": "gaudi/opus-mt-ru-en-ctranslate2",
+   "revision": "d5c98dcc59a677e768e00ab6e29fbdea80a53729",
+   "license": "CC-BY-4.0",
+   "source": "ru",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152955057,
+     "sha256": "40e9ac681e5acba38d376d0c38e546e1a55c56714cdb0111f07a8842dad3680f"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2300269
+    },
+    {
+     "name": "source.spm",
+     "size": 1080169,
+     "sha256": "745998e51ba5b058e38b7ac7765c25c43ed5c1c39cc92b27163b9b2e323c9d7c"
+    },
+    {
+     "name": "target.spm",
+     "size": 802781,
+     "sha256": "16bebef1389a0b8ab452772c4e35b9e605e5713f8ac7baa71ca701394eaa086d"
+    }
+   ]
+  },
+  {
+   "id": "opus-uk-en",
+   "kind": "opus",
+   "name": "Opus-MT uk→en",
+   "repository": "gaudi/opus-mt-uk-en-ctranslate2",
+   "revision": "c2d812c0650d24bb24ff85a19209f67d58b3adb8",
+   "license": "CC-BY-4.0",
+   "source": "uk",
+   "target": "en",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151999851,
+     "sha256": "b83861b0866a2ca2d176a9e1430959729641b63dad70f46e6c624bec5633a088"
+    },
+    {
+     "name": "config.json",
+     "size": 215
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2070876
+    },
+    {
+     "name": "source.spm",
+     "size": 1007605,
+     "sha256": "7abd810b2df512e6fe177f8732f6a0b3107614c84cc52aba20d805b4cb0d7b6b"
+    },
+    {
+     "name": "target.spm",
+     "size": 808645,
+     "sha256": "4dc9157e60a15b157c2f3d5f892379b03aed111c9fe8ac7cecba5f2aa56379ef"
+    }
+   ]
+  },
+  {
+   "id": "opus-de-lt",
+   "kind": "opus",
+   "name": "Opus-MT de→lt",
+   "repository": "ooeoeo/opus-mt-de-lt-ct2-float16",
+   "revision": "6bf5647f3235cd548d51a345ef7caa2d557e8ad9",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "lt",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149204001,
+     "sha256": "b663bb1e9bc52193c84babb1ff87056f381393fc4ff70c78be9ed2daeff3d195"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 821071,
+     "sha256": "e3e020a03c9edbcae1a56a9db2c04ea8c9cfdd883c54f3aa50a5a069a71b2d5b"
+    },
+    {
+     "name": "target.spm",
+     "size": 827465,
+     "sha256": "b6fd5caf4bb999755888aedb9bc1a71494084c4f3cb7ee1cd71a8e740b0b9453"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1125142
+    }
+   ]
+  },
+  {
+   "id": "opus-de-mt",
+   "kind": "opus",
+   "name": "Opus-MT de→mt",
+   "repository": "ooeoeo/opus-mt-de-mt-ct2-float16",
+   "revision": "330fc05052c8ba719f729c22935bd70181364868",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "mt",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 148273419,
+     "sha256": "598d9f685e465ea58ae278cf5bf17154788749f5651e52943c4dd2dd4f54afa8"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 828876,
+     "sha256": "1a6dfd7695245a96dc614614d2f2db88532c8c3f7796087c98175aceccf67532"
+    },
+    {
+     "name": "target.spm",
+     "size": 791075,
+     "sha256": "649de6d5ef64eb52a84db37905fa10d6277486580fed7b0f0c32917f51087e85"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1040668
+    }
+   ]
+  },
+  {
+   "id": "opus-de-nl",
+   "kind": "opus",
+   "name": "Opus-MT de→nl",
+   "repository": "ooeoeo/opus-mt-de-nl-ct2-float16",
+   "revision": "fb82fa80d7e12d9647da8bb58ef7478944680665",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "nl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 147875331,
+     "sha256": "8a1efe5faca6fbe3189e5e4d38b8ee06bf05b2e21e491394993b6505e7db49db"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 829373,
+     "sha256": "03c202dd49942074e55f5290c228aaca07a4f0f921e62d70903fcfd58619c757"
+    },
+    {
+     "name": "target.spm",
+     "size": 814500,
+     "sha256": "8e38e0f3182bbfdfb7d55a70e9a58ea9900d1578fe622e03d173468e5f0243bc"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1050811
+    }
+   ]
+  },
+  {
+   "id": "opus-de-pl",
+   "kind": "opus",
+   "name": "Opus-MT de→pl",
+   "repository": "ooeoeo/opus-mt-de-pl-ct2-float16",
+   "revision": "9d1ccee13635a85e84fe892d481eeace520c5947",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "pl",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150813795,
+     "sha256": "6b4ba663da7ff7647d57524c0e553e31526c4fde045e3eb8aafb346a8d8b8db5"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 823900,
+     "sha256": "841af0642a7bf8b6994debc1cbb85f591e5c30ecfd102184eb554b80bccda177"
+    },
+    {
+     "name": "target.spm",
+     "size": 839333,
+     "sha256": "7b29a5cedcffc0ec0ba2e59a376392a4b21f436cadba16370b123ea2525e71b7"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1176315
+    }
+   ]
+  },
+  {
+   "id": "opus-de-uk",
+   "kind": "opus",
+   "name": "Opus-MT de→uk",
+   "repository": "ooeoeo/opus-mt-de-uk-ct2-float16",
+   "revision": "0f5b5cd50f0a251b77b473ccc2c549881ec7b412",
+   "license": "CC-BY-4.0",
+   "source": "de",
+   "target": "uk",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152960187,
+     "sha256": "7feb7c034aa46409bd5dc3caf985cc6e325f069aa1ce4f60524aa10b5bd06203"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 846351,
+     "sha256": "2aee234f51ba14a4f27d0fb1748bc2d75091b0028b4bc5938ef31a825c876d7e"
+    },
+    {
+     "name": "target.spm",
+     "size": 1031063,
+     "sha256": "46a8448009404dafd7bf71f43e56de59f42008624792d5e2b9ac12c67819e8fc"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2208859
+    }
+   ]
+  },
+  {
+   "id": "opus-el-fi",
+   "kind": "opus",
+   "name": "Opus-MT el→fi",
+   "repository": "ooeoeo/opus-mt-el-fi-ct2-float16",
+   "revision": "dd450b12786352722fae7796b32d81fa73b85e35",
+   "license": "CC-BY-4.0",
+   "source": "el",
+   "target": "fi",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150091491,
+     "sha256": "ccd43aae20d35070796cc65a83ca18c64c717ff3c128488d83da08a1524344d4"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 997450,
+     "sha256": "7359191d2a1cb448727efeb98b8bd30ae1ba5c63824713ed447404e0a3998e68"
+    },
+    {
+     "name": "target.spm",
+     "size": 838199,
+     "sha256": "1689c61b0b1e0c2fd77b5716b6a5d82d0d30b46fe3074e4d766f3ef60da7b180"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2059772
+    }
+   ]
+  },
+  {
+   "id": "opus-el-fr",
+   "kind": "opus",
+   "name": "Opus-MT el→fr",
+   "repository": "ooeoeo/opus-mt-el-fr-ct2-float16",
+   "revision": "56f181fd1729561e2747a92e3f5fced6a8ae90d4",
+   "license": "CC-BY-4.0",
+   "source": "el",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 151154427,
+     "sha256": "bbffebd1a4f9df49353150f3d99f35ff9630768c6120b3071b702a4435285926"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 1002214,
+     "sha256": "0eef6ad8925b961d3ce39a893bd46fbfbb637ceb4fbca7c3ffa5778028830351"
+    },
+    {
+     "name": "target.spm",
+     "size": 810241,
+     "sha256": "ffaabc33c42d80640cbab2a94f452b5026ca367d13dbad55853d8de42bd5d946"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2084695
+    }
+   ]
+  },
+  {
+   "id": "opus-el-sv",
+   "kind": "opus",
+   "name": "Opus-MT el→sv",
+   "repository": "ooeoeo/opus-mt-el-sv-ct2-float16",
+   "revision": "fc3c4b633157a96b4b4b4e64d1fdb05c47ac2b47",
+   "license": "CC-BY-4.0",
+   "source": "el",
+   "target": "sv",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150203325,
+     "sha256": "0d3a34f75ab3f31c16d15df1551aca6873a3f8b1ace09b04c094d3e89399d87d"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 1006384,
+     "sha256": "9133e4e9e441f63d7d6d172324314fab5458af4586bc3fe1340bf3de4eedafe3"
+    },
+    {
+     "name": "target.spm",
+     "size": 821303,
+     "sha256": "bd541187bd57c91285cfe9404052258d7d42667c95e859ef50f8f3c80d4392a7"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2070535
+    }
+   ]
+  },
+  {
+   "id": "opus-en-es",
+   "kind": "opus",
+   "name": "Opus-MT en→es",
+   "repository": "michaelfeil/ct2fast-opus-mt-en-es",
+   "revision": "76ec296588e2234f9b7dfad5254219a0f5ecb7af",
+   "license": "CC-BY-4.0",
+   "source": "en",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 155502501,
+     "sha256": "36cd9bcb181fc6d5832deeaf770ce183ff4edbbc5e4fe0f86cec92da4379f3b7"
+    },
+    {
+     "name": "config.json",
+     "size": 159
+    },
+    {
+     "name": "source.spm",
+     "size": 801636
+    },
+    {
+     "name": "target.spm",
+     "size": 825924
+    },
+    {
+     "name": "shared_vocabulary.txt",
+     "size": 666435
+    }
+   ]
+  },
+  {
+   "id": "opus-en-fr",
+   "kind": "opus",
+   "name": "Opus-MT en→fr",
+   "repository": "michaelfeil/ct2fast-opus-mt-en-fr",
+   "revision": "55bcef18761227161433d86b81bbbcd9d813b429",
+   "license": "CC-BY-4.0",
+   "source": "en",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149872839,
+     "sha256": "636d926880a6e6e4b773403a5991b50d4dfdfabe49a230e148676a05e99f2bec"
+    },
+    {
+     "name": "config.json",
+     "size": 159
+    },
+    {
+     "name": "source.spm",
+     "size": 778395
+    },
+    {
+     "name": "target.spm",
+     "size": 802397
+    },
+    {
+     "name": "shared_vocabulary.txt",
+     "size": 556777
+    }
+   ]
+  },
+  {
+   "id": "opus-en-it",
+   "kind": "opus",
+   "name": "Opus-MT en→it",
+   "repository": "ooeoeo/opus-mt-en-it-ct2-float16",
+   "revision": "b3560fb2a6c18f8d55aa86fbdec728f8dafafedd",
+   "license": "CC-BY-4.0",
+   "source": "en",
+   "target": "it",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 170927499,
+     "sha256": "db94e7952aca1cb746cefea26ab1cb329e5e0c64cafe56f1708ab23266bc0f4d"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 789468,
+     "sha256": "2efff2c37e51842c2817a6770280979b5dd803cebbe2928e576d42a888f89537"
+    },
+    {
+     "name": "target.spm",
+     "size": 813725,
+     "sha256": "ef5b179cd5933782af78595099807b5c0156bd67665e4c3af425c7aec6d02d34"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1962501
+    }
+   ]
+  },
+  {
+   "id": "opus-en-ru",
+   "kind": "opus",
+   "name": "Opus-MT en→ru",
+   "repository": "ooeoeo/opus-mt-en-ru-ct2-float16",
+   "revision": "4b044627da66689ee0e3d28f092c5a56f46af902",
+   "license": "CC-BY-4.0",
+   "source": "en",
+   "target": "ru",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 152955057,
+     "sha256": "8a395f62f51d01f9fb78f6bd317267111e114462caf4144c255ca9624a4d135b"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 802781,
+     "sha256": "16bebef1389a0b8ab452772c4e35b9e605e5713f8ac7baa71ca701394eaa086d"
+    },
+    {
+     "name": "target.spm",
+     "size": 1080169,
+     "sha256": "745998e51ba5b058e38b7ac7765c25c43ed5c1c39cc92b27163b9b2e323c9d7c"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2300269
+    }
+   ]
+  },
+  {
+   "id": "opus-it-de",
+   "kind": "opus",
+   "name": "Opus-MT it→de",
+   "repository": "ooeoeo/opus-mt-it-de-ct2-float16",
+   "revision": "e6c9fd21cbc00945c14b19a4803d8ab3d7099f7f",
+   "license": "CC-BY-4.0",
+   "source": "it",
+   "target": "de",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 150235131,
+     "sha256": "0baa095db9b64d8ff355171c24cd270fd120e76a587a117ea1393669becfda19"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 814042,
+     "sha256": "96766b8865772f73f02de781eac203a2f5206f2461b4603061ab7c6aa2aa73d7"
+    },
+    {
+     "name": "target.spm",
+     "size": 829341,
+     "sha256": "32960f04ff0fdd9c51446dabd675948b92074547cb7275551c2f2595d68b2bb0"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1099788
+    }
+   ]
+  },
+  {
+   "id": "opus-it-es",
+   "kind": "opus",
+   "name": "Opus-MT it→es",
+   "repository": "ooeoeo/opus-mt-it-es-ct2-float16",
+   "revision": "3cdf552434b9c9d23bbc64abf8c5c239bc04258d",
+   "license": "CC-BY-4.0",
+   "source": "it",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149377395,
+     "sha256": "7ede25fa6bb4f020ed8fcd5e31eec0a5a0358c0f0e239088f4bb4fc39aeba376"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 813114,
+     "sha256": "03264679b2a1831b20d3ef2cc946ac99e3acab74ad965d77c637e8253ea30cd3"
+    },
+    {
+     "name": "target.spm",
+     "size": 818750,
+     "sha256": "65513650404974598f0fb0a3156a243c12ad57c38fcc3367c2c6aef7ed4d3865"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1132274
+    }
+   ]
+  },
+  {
+   "id": "opus-it-fr",
+   "kind": "opus",
+   "name": "Opus-MT it→fr",
+   "repository": "ooeoeo/opus-mt-it-fr-ct2-float16",
+   "revision": "16ec9fa02b881c46a1f2db84c23d3ebd4dbd3af2",
+   "license": "CC-BY-4.0",
+   "source": "it",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 149705715,
+     "sha256": "583821aa26a4f34142c1a0143f760cc8b78ae9debd769d0e915f9e45e7498033"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 813967,
+     "sha256": "7bdce190b91dcd93a386b7f584dbed229fa78a89d16ed0742ad1f348d9082005"
+    },
+    {
+     "name": "target.spm",
+     "size": 813389,
+     "sha256": "d542c26fcaf398aa4333e92ac391c2a744586a1b1a19cfa9f557064d0555910f"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 1131609
+    }
+   ]
+  },
+  {
+   "id": "opus-ru-es",
+   "kind": "opus",
+   "name": "Opus-MT ru→es",
+   "repository": "ooeoeo/opus-mt-ru-es-ct2-float16",
+   "revision": "154ebf4ba6ec2967bbfbf689e980425779b62f49",
+   "license": "CC-BY-4.0",
+   "source": "ru",
+   "target": "es",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 153890769,
+     "sha256": "36f5b0f28c4dbd9eeaa244f99523fc8b5787242ee5bfc39d4fc576af86140571"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 1060731,
+     "sha256": "581d0ce357f10ff41e4ab32b5771068257470676ec0d555ba73f36e7e7a1c99c"
+    },
+    {
+     "name": "target.spm",
+     "size": 829382,
+     "sha256": "b309d8a58c506172b66c39fdd552a89792f3fb256f09e0e9a3dbfc0faefa636f"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2313406
+    }
+   ]
+  },
+  {
+   "id": "opus-ru-fr",
+   "kind": "opus",
+   "name": "Opus-MT ru→fr",
+   "repository": "ooeoeo/opus-mt-ru-fr-ct2-float16",
+   "revision": "037a014638488f185bb2cdb6885c7cdbe5f7d1ba",
+   "license": "CC-BY-4.0",
+   "source": "ru",
+   "target": "fr",
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 154862391,
+     "sha256": "a6b1ae3c61627de6d641fd68776612cca983b2fd57e324dd1a056b6088008335"
+    },
+    {
+     "name": "config.json",
+     "size": 223
+    },
+    {
+     "name": "source.spm",
+     "size": 1063848,
+     "sha256": "50a16a6e7a21936d7a5cd1764c61364660353e2cebb2ed78e55b97bd74e85771"
+    },
+    {
+     "name": "target.spm",
+     "size": 820963,
+     "sha256": "e852342099cfac79243a4ee0184eeb426814a84bb44b0cdf50516795d696e373"
+    },
+    {
+     "name": "shared_vocabulary.json",
+     "size": 2348135
+    }
+   ]
+  },
+  {
+   "id": "nllb-200-600m",
+   "kind": "nllb",
+   "name": "NLLB-200 (600M, ein Modell für alle Sprachen)",
+   "repository": "JustFrederik/nllb-200-distilled-600M-ct2-int8",
+   "revision": "302d78f00e6fdb50a1064059df7c392b735e9d05",
+   "license": "CC-BY-NC-4.0",
+   "languages": [
+    "bg",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "fi",
+    "fr",
+    "ga",
+    "hr",
+    "hu",
+    "it",
+    "lt",
+    "lv",
+    "mt",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "sv",
+    "ru",
+    "uk"
+   ],
+   "files": [
+    {
+     "name": "model.bin",
+     "size": 622595991,
+     "sha256": "ed1beaf75134de7505315a5223162f56acff397eff6b50638a500d3936fe707b"
+    },
+    {
+     "name": "config.json",
+     "size": 159
+    },
+    {
+     "name": "shared_vocabulary.txt",
+     "size": 2568098
+    },
+    {
+     "name": "sentencepiece.bpe.model",
+     "size": 4852054,
+     "sha256": "14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a"
+    }
+   ]
+  }
+ ]
+}

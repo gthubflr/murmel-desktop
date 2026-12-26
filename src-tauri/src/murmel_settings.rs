@@ -150,6 +150,22 @@ pub struct MurmelSettings {
     pub ring_repeats: u32,
     /// Pause zwischen zwei Tönen in Sekunden (1 bis 30).
     pub ring_gap_secs: u32,
+    /// Erkennungsmodell nur für den Bereich „Übersetzung“ (Modell-ID); leer = Canary 180M Flash.
+    pub translate_stt_model: String,
+    /// Eingabesprache der Übersetzung: Sprachcode oder „auto“ (nur mit Spracherkennung im Modell).
+    pub translate_source: String,
+    /// Zielsprache der Übersetzung (Sprachcode).
+    pub translate_target: String,
+    /// Gesprächsmodus: Sprache der ersten Person (Knopf A).
+    pub conv_lang_a: String,
+    /// Gesprächsmodus: Sprache der zweiten Person (Knopf B).
+    pub conv_lang_b: String,
+    /// Übersetzung vorlesen (Gesprächsmodus und Übersetzungsfeld).
+    pub translate_speak: bool,
+    /// Immer über den Textübersetzer gehen, auch wenn das Erkennungsmodell das Paar selbst kann.
+    pub translate_force_text: bool,
+    /// Modelle der Übersetzung nach dem Verlassen des Bereichs geladen lassen (braucht mehr Arbeitsspeicher).
+    pub translate_keep_loaded: bool,
 }
 
 impl Default for MurmelSettings {
@@ -185,6 +201,14 @@ impl Default for MurmelSettings {
             ring_file: String::new(),
             ring_repeats: 3,
             ring_gap_secs: 4,
+            translate_stt_model: String::new(),
+            translate_source: "de".to_string(),
+            translate_target: "en".to_string(),
+            conv_lang_a: "de".to_string(),
+            conv_lang_b: "fr".to_string(),
+            translate_speak: false,
+            translate_force_text: false,
+            translate_keep_loaded: false,
         }
     }
 }
@@ -205,6 +229,15 @@ impl MurmelSettings {
         self.ring_repeats = self.ring_repeats.clamp(1, 20);
         self.ring_gap_secs = self.ring_gap_secs.clamp(1, 30);
         self.speech_voice = self.speech_voice.trim().chars().take(100).collect();
+        let code = |v: &str, default: &str| -> String {
+            let v: String = v.trim().chars().take(8).collect();
+            if v.is_empty() { default.to_string() } else { v }
+        };
+        self.translate_stt_model = self.translate_stt_model.trim().chars().take(100).collect();
+        self.translate_source = code(&self.translate_source, &defaults.translate_source);
+        self.translate_target = code(&self.translate_target, &defaults.translate_target);
+        self.conv_lang_a = code(&self.conv_lang_a, &defaults.conv_lang_a);
+        self.conv_lang_b = code(&self.conv_lang_b, &defaults.conv_lang_b);
         self.speech_pitch = fix(self.speech_pitch, MIN_SPEECH, MAX_SPEECH, defaults.speech_pitch);
         for device in &mut self.shellys {
             device.id = device.id.trim().to_string();

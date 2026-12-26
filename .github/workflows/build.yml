@@ -69,6 +69,14 @@ jobs:
           "$sdk\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           Write-Host "Vulkan-SDK bereit: $sdk"
 
+      # CTranslate2 nutzt eine Linux-Funktion für die Thread-Zuordnung, die Android nicht kennt: abschalten.
+      - name: CTranslate2 für Android anpassen
+        run: |
+          cargo fetch --manifest-path src-tauri/Cargo.toml --target aarch64-linux-android
+          F=$(ls ~/.cargo/registry/src/*/ct2rs-sys-*/CTranslate2/src/thread_pool.cc)
+          sed -i 's/#if !defined(__linux__) || defined(_OPENMP)/#if !defined(__linux__) || defined(__ANDROID__) || defined(_OPENMP)/' "$F"
+          grep -c "__ANDROID__" "$F"
+
       - name: Pakete installieren
         run: bun install --frozen-lockfile
 
@@ -139,6 +147,8 @@ jobs:
           # Android hat kein libpthread (steckt in libc): leere Ersatzbibliothek für den Linker.
           mkdir -p "$RUNNER_TEMP/stubs"
           printf '!<arch>\n' > "$RUNNER_TEMP/stubs/libpthread.a"
+          # CTranslate2 (Textübersetzer) übernimmt die ABI nicht von selbst: Toolchain-Datei mit festem arm64.
+          printf 'set(ANDROID_ABI arm64-v8a)\nset(ANDROID_PLATFORM android-26)\ninclude(%s/build/cmake/android.toolchain.cmake)\n' "$NDK" > "$RUNNER_TEMP/tc.cmake"
           {
             echo "ANDROID_NDK_HOME=$NDK"
             echo "ANDROID_NDK=$NDK"
@@ -149,7 +159,7 @@ jobs:
             echo "AR_aarch64_linux_android=$TOOLBIN/llvm-ar"
             echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLBIN/aarch64-linux-android$API-clang"
             echo "CMAKE_GENERATOR=Ninja"
-            echo "CMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake"
+            echo "CMAKE_TOOLCHAIN_FILE=$RUNNER_TEMP/tc.cmake"
             echo "CMAKE_ANDROID_ARCH_ABI=arm64-v8a"
             echo "ANDROID_PLATFORM=android-26"
             echo "TRANSCRIBE_CMAKE_ARGS=-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DGGML_NATIVE=OFF ${{ matrix.cpu_args }}"

@@ -55,6 +55,14 @@ export interface MurmelSettings {
   kasa_auth: string;
   tapo_email: string;
   tapo_password: string;
+  translate_stt_model: string;
+  translate_source: string;
+  translate_target: string;
+  conv_lang_a: string;
+  conv_lang_b: string;
+  translate_speak: boolean;
+  translate_force_text: boolean;
+  translate_keep_loaded: boolean;
 }
 
 export interface UseMurmelSettings {

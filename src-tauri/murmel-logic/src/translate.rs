@@ -16,10 +16,65 @@ pub struct SttCaps {
     pub pairs: Vec<(String, String)>,
 }
 
-/// Fähigkeiten des Textübersetzers (None = keiner installiert).
+/// Fähigkeiten der installierten Textübersetzer (zusammengefasst).
+///
+/// `all`: Sprachen, zwischen denen beliebig übersetzt wird (ein Modell wie NLLB).
+/// `pairs`: einzelne Richtungen (Modelle wie Opus-MT, je Paar eines).
+/// Fehlt ein direktes Paar, wird über Englisch gegangen, wenn beide Hälften da sind.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TextCaps {
-    pub languages: Vec<String>,
+    pub all: Vec<String>,
+    pub pairs: Vec<(String, String)>,
+}
+
+impl TextCaps {
+    /// Ein Modell für beliebige Paare zwischen den Sprachen.
+    pub fn all_pairs(languages: &[&str]) -> Self {
+        TextCaps { all: languages.iter().map(|s| s.to_string()).collect(), pairs: vec![] }
+    }
+    /// Einzelne Richtungen.
+    pub fn with_pairs(pairs: &[(&str, &str)]) -> Self {
+        TextCaps { all: vec![], pairs: pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect() }
+    }
+
+    fn direct(&self, src: &str, tgt: &str) -> bool {
+        (has(&self.all, src) && has(&self.all, tgt)) || self.pairs.iter().any(|(a, b)| a == src && b == tgt)
+    }
+
+    /// Schritte von `src` nach `tgt`: ein Paar oder über Englisch zwei. None = nicht möglich.
+    pub fn route(&self, src: &str, tgt: &str) -> Option<Vec<(String, String)>> {
+        if src == tgt {
+            return None;
+        }
+        if self.direct(src, tgt) {
+            return Some(vec![(src.to_string(), tgt.to_string())]);
+        }
+        if src != "en" && tgt != "en" && self.direct(src, "en") && self.direct("en", tgt) {
+            return Some(vec![(src.to_string(), "en".to_string()), ("en".to_string(), tgt.to_string())]);
+        }
+        None
+    }
+
+    /// Alle Sprachen, die irgendwo vorkommen.
+    pub fn languages(&self) -> Vec<String> {
+        let mut v = self.all.clone();
+        for (a, b) in &self.pairs {
+            v.push(a.clone());
+            v.push(b.clone());
+        }
+        sorted_unique(v)
+    }
+
+    /// Ziele, die von `src` aus erreichbar sind.
+    pub fn targets_from(&self, src: &str) -> Vec<String> {
+        sorted_unique(self.languages().into_iter().filter(|t| self.route(src, t).is_some()).collect())
+    }
+
+    /// Ziele, die von irgendeiner Quelle aus erreichbar sind (für "Automatisch").
+    pub fn any_targets(&self) -> Vec<String> {
+        let langs = self.languages();
+        sorted_unique(langs.iter().filter(|t| langs.iter().any(|s| self.route(s, t).is_some())).cloned().collect())
+    }
 }
 
 /// Wie eine Anfrage ausgeführt wird.
@@ -60,7 +115,7 @@ pub fn plan(source: Option<&str>, target: &str, stt: &SttCaps, text: Option<&Tex
             return Plan::Impossible(Reason::NeedSourceLanguage);
         }
         return match text {
-            Some(t) if has(&t.languages, target) => Plan::TwoStep { source: None, target: target.to_string() },
+            Some(t) if has(&t.any_targets(), target) => Plan::TwoStep { source: None, target: target.to_string() },
             Some(_) => Plan::Impossible(Reason::LanguageNotSupported),
             None => Plan::Impossible(Reason::NeedTextTranslator),
         };
@@ -72,11 +127,11 @@ pub fn plan(source: Option<&str>, target: &str, stt: &SttCaps, text: Option<&Tex
         return Plan::Dictate { language: src.to_string() };
     }
     let direct = stt.pairs.iter().any(|(a, b)| a == src && b == target);
-    if direct && !(force_text && text.is_some_and(|t| has(&t.languages, src) && has(&t.languages, target))) {
+    if direct && !(force_text && text.is_some_and(|t| t.route(src, target).is_some())) {
         return Plan::Direct { source: src.to_string(), target: target.to_string() };
     }
     match text {
-        Some(t) if has(&t.languages, src) && has(&t.languages, target) => {
+        Some(t) if t.route(src, target).is_some() => {
             Plan::TwoStep { source: Some(src.to_string()), target: target.to_string() }
         }
         Some(_) if direct => Plan::Direct { source: src.to_string(), target: target.to_string() },
@@ -89,11 +144,15 @@ pub fn plan(source: Option<&str>, target: &str, stt: &SttCaps, text: Option<&Tex
 /// Wählt den Weg für eingefügten Text (keine Aufnahme).
 pub fn plan_text(source: Option<&str>, target: &str, text: Option<&TextCaps>) -> Plan {
     let Some(t) = text else { return Plan::Impossible(Reason::NeedTextTranslator) };
-    if !has(&t.languages, target) || source.is_some_and(|s| !has(&t.languages, s)) {
-        return Plan::Impossible(Reason::LanguageNotSupported);
-    }
     if source == Some(target) {
         return Plan::Dictate { language: target.to_string() };
+    }
+    let ok = match source {
+        Some(s) => t.route(s, target).is_some(),
+        None => has(&t.any_targets(), target),
+    };
+    if !ok {
+        return Plan::Impossible(Reason::LanguageNotSupported);
     }
     Plan::TextOnly { source: source.map(str::to_string), target: target.to_string() }
 }
@@ -117,15 +176,13 @@ pub fn target_languages(source: Option<&str>, stt: &SttCaps, text: Option<&TextC
             out.push(s.to_string());
             out.extend(stt.pairs.iter().filter(|(a, _)| a == s).map(|(_, b)| b.clone()));
             if let Some(t) = text {
-                if has(&t.languages, s) {
-                    out.extend(t.languages.iter().cloned());
-                }
+                out.extend(t.targets_from(s));
             }
         }
         None => {
             if stt.detects_language {
                 if let Some(t) = text {
-                    out.extend(t.languages.iter().cloned());
+                    out.extend(t.any_targets());
                 }
             }
         }
@@ -136,6 +193,41 @@ pub fn target_languages(source: Option<&str>, stt: &SttCaps, text: Option<&TextC
 /// Gesprächsmodus: Der Knopf von A nimmt A auf und zeigt B (und umgekehrt). Gibt (Quelle, Ziel).
 pub fn conversation_turn<'a>(lang_a: &'a str, lang_b: &'a str, speaker_is_a: bool) -> (&'a str, &'a str) {
     if speaker_is_a { (lang_a, lang_b) } else { (lang_b, lang_a) }
+}
+
+/// Teilt Text für die Übersetzung in Stücke: an Satzenden (. ! ? und Zeilenumbruch), nie mitten in einer Zahl
+/// ("3.5") oder nach einer Abkürzung mit Kleinbuchstaben davor und danach ("z.B."), höchstens `max` Zeichen.
+pub fn split_sentences(text: &str, max: usize) -> Vec<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for (i, &ch) in chars.iter().enumerate() {
+        cur.push(ch);
+        let next = chars.get(i + 1).copied();
+        let prev = if i > 0 { Some(chars[i - 1]) } else { None };
+        let inner_dot = ch == '.'
+            && prev.is_some_and(|p| p.is_alphanumeric())
+            && next.is_some_and(|n| n.is_alphanumeric());
+        // Abkürzung wie "z.B.": das Wort davor enthält schon einen Punkt.
+        let abbreviation = ch == '.' && cur.rsplit(char::is_whitespace).next().is_some_and(|w| w[..w.len() - 1].contains('.'));
+        let end = match ch {
+            '\n' => true,
+            '.' | '!' | '?' => !inner_dot && !abbreviation && next.map_or(true, |n| n.is_whitespace()),
+            _ => false,
+        };
+        if (end && !cur.trim().is_empty()) || cur.chars().count() >= max {
+            let t = cur.trim();
+            if !t.is_empty() {
+                out.push(t.to_string());
+            }
+            cur.clear();
+        }
+    }
+    let t = cur.trim();
+    if !t.is_empty() {
+        out.push(t.to_string());
+    }
+    out
 }
 
 /// Sprachcode des Textübersetzers NLLB-200 zu einem zweibuchstabigen Code (EU-Sprachen, dazu ru und uk).
@@ -217,7 +309,7 @@ mod tests {
         SttCaps { languages: s(&["en", "fr", "de", "it", "es"]), detects_language: true, pairs: vec![] }
     }
     fn nllb() -> TextCaps {
-        TextCaps { languages: s(&["en", "fr", "de", "it", "es", "pl"]) }
+        TextCaps::all_pairs(&["en", "fr", "de", "it", "es", "pl"])
     }
 
     #[test]
@@ -264,7 +356,7 @@ mod tests {
 
     #[test]
     fn textuebersetzer_kennt_die_sprache_nicht_aber_direkt_geht() {
-        let eng = TextCaps { languages: s(&["en"]) };
+        let eng = TextCaps::all_pairs(&["en"]);
         assert_eq!(
             plan(Some("de"), "en", &canary(), Some(&eng), true),
             Plan::Direct { source: "de".into(), target: "en".into() }
@@ -309,6 +401,42 @@ mod tests {
         assert_eq!(plan_text(Some("de"), "de", Some(&nllb())), Plan::Dictate { language: "de".into() });
         assert_eq!(plan_text(Some("fr"), "de", None), Plan::Impossible(Reason::NeedTextTranslator));
         assert_eq!(plan_text(Some("fr"), "ja", Some(&nllb())), Plan::Impossible(Reason::LanguageNotSupported));
+    }
+
+    #[test]
+    fn route_direkt_oder_ueber_englisch() {
+        let t = TextCaps::with_pairs(&[("fr", "de"), ("sv", "en"), ("en", "pl")]);
+        assert_eq!(t.route("fr", "de"), Some(vec![("fr".into(), "de".into())]));
+        assert_eq!(
+            t.route("sv", "pl"),
+            Some(vec![("sv".into(), "en".into()), ("en".into(), "pl".into())])
+        );
+        assert_eq!(t.route("de", "fr"), None);
+        assert_eq!(t.route("fr", "fr"), None);
+        assert_eq!(t.route("pl", "sv"), None);
+    }
+
+    #[test]
+    fn nllb_alle_paare_und_opus_gemischt() {
+        let mut t = TextCaps::all_pairs(&["de", "fr", "pl"]);
+        t.pairs.push(("en".into(), "it".into()));
+        t.pairs.push(("de".into(), "en".into()));
+        assert_eq!(t.route("pl", "fr"), Some(vec![("pl".into(), "fr".into())]));
+        assert_eq!(
+            t.route("pl", "it"),
+            None,
+            "pl->en fehlt, also geht es nicht ueber Englisch"
+        );
+        assert!(t.route("de", "it").is_some());
+    }
+
+    #[test]
+    fn ziele_aus_einzelnen_paaren() {
+        let t = TextCaps::with_pairs(&[("fr", "de"), ("fr", "en"), ("en", "es")]);
+        assert_eq!(t.targets_from("fr"), s(&["de", "en", "es"]));
+        assert_eq!(t.targets_from("de"), Vec::<String>::new());
+        assert_eq!(t.any_targets(), s(&["de", "en", "es"]));
+        assert_eq!(plan(Some("fr"), "es", &canary(), Some(&t), false), Plan::TwoStep { source: Some("fr".into()), target: "es".into() });
     }
 
     #[test]
@@ -373,5 +501,30 @@ mod tests {
         // Automatisch bleibt, wenn möglich; sonst feste Sprache.
         assert_eq!(sanitize_pair(None, "de", &nano(), Some(&nllb())).0, None);
         assert_eq!(sanitize_pair(None, "de", &canary(), Some(&nllb())).0.as_deref(), Some("en"));
+    }
+
+    #[test]
+    fn saetze_werden_getrennt() {
+        assert_eq!(
+            split_sentences("Hallo Welt. Wie geht es dir? Gut!", 400),
+            vec!["Hallo Welt.", "Wie geht es dir?", "Gut!"]
+        );
+    }
+
+    #[test]
+    fn zahlen_und_abkuerzungen_bleiben_ganz() {
+        assert_eq!(split_sentences("Es kostet 3.5 Euro, z.B. heute.", 400), vec!["Es kostet 3.5 Euro, z.B. heute."]);
+    }
+
+    #[test]
+    fn zeilenumbruch_trennt_und_leeres_faellt_weg() {
+        assert_eq!(split_sentences("Eins\n\nZwei", 400), vec!["Eins", "Zwei"]);
+        assert!(split_sentences("   ", 400).is_empty());
+    }
+
+    #[test]
+    fn zu_lange_stuecke_werden_gekappt() {
+        let t = "a".repeat(10);
+        assert_eq!(split_sentences(&t, 4), vec!["aaaa", "aaaa", "aa"]);
     }
 }
