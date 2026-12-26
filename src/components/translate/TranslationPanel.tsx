@@ -59,12 +59,21 @@ interface Turn {
 
 const AUTO = "auto";
 
+// Manche Web-Ansichten kennen diese Namen nicht und zeigen nur den Code.
+const FALLBACK_NAMES: Record<string, { de: string; en: string }> = {
+  ga: { de: "Irisch", en: "Irish" },
+  mt: { de: "Maltesisch", en: "Maltese" },
+};
+
 function languageName(code: string, ui: string): string {
   try {
-    return new Intl.DisplayNames([ui], { type: "language" }).of(code) ?? code;
+    const name = new Intl.DisplayNames([ui], { type: "language" }).of(code);
+    if (name && name !== code) return name;
   } catch {
-    return code;
+    /* unbekannter Code */
   }
+  const fb = FALLBACK_NAMES[code];
+  return fb ? (ui.toLowerCase().startsWith("de") ? fb.de : fb.en) : code;
 }
 
 /** Liest mit der Systemstimme des Geräts vor (nativ, nicht mit der Stimme der Web-Ansicht). */
@@ -324,11 +333,13 @@ export function TranslationPanel({ language }: { language: string }) {
       <span>{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}>
         {withAuto && options?.auto_ok && <option value={AUTO}>{L.auto}</option>}
-        {list.map((c) => (
-          <option key={c} value={c}>
-            {name(c)}
-          </option>
-        ))}
+        {[...list]
+          .sort((a, b) => name(a).localeCompare(name(b), ui))
+          .map((c) => (
+            <option key={c} value={c}>
+              {name(c)}
+            </option>
+          ))}
       </select>
     </label>
   );
