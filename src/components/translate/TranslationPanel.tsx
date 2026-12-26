@@ -539,9 +539,6 @@ export function TranslationPanel({ language }: { language: string }) {
         <button onClick={() => void invoke("translate_open_voice_settings").catch((e) => setError(String(e)))}>
           {L.voiceInstall}
         </button>
-        <button disabled={!output} onClick={() => speak(output, target, setError)}>
-          {L.speak}
-        </button>
       </div>
       <p className="tr-help">{isAndroid ? L.voiceHelpAndroid : L.voiceHelpWindows}</p>
       <label className="tr-field">
