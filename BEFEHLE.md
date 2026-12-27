@@ -36,7 +36,8 @@ dazu wahlweise Quittungston, Sprachausgabe und Vibration.
 | Wecker | „Wecker auf sieben Uhr dreißig“, „Wecker auf 7:30“, „Wecker auf halb acht“ | Stellt einen Wecker |
 | Wecker | „Wecker aus“, „Wecker löschen“ | Stoppt / löscht den nächsten Wecker (abhängig von der Uhr-App) |
 | Wecker | „Alle Wecker abschalten“, „alle Wecker um 7:30 deaktivieren“, „alle Wecker aktivieren“ | Schaltet alle Wecker (oder alle einer Uhrzeit) aus bzw. ein, ohne sie zu löschen; „aktivieren“ = „einschalten“, „deaktivieren“ = „ausschalten“ (nur Android, bedient die Uhr-App) |
-| Wecker | „Wecker am Mittwoch um sieben Uhr“, „Wecker auf Montag 6 Uhr 15“ | Wecker für einen Wochentag |
+| Wecker | „Wecker am Mittwoch um sieben Uhr“, „Wecker 6 Uhr Montag bis Freitag“, „Wecker von Mo-Di um 7 Uhr“, „Wecker 9 Uhr am Wochenende“, „Wecker 7 Uhr täglich“ | Wecker für einen oder mehrere Wochentage (Bereich, Liste mit „und“, werktags, Wochenende, täglich). Vorher wird in der Uhr-App nachgesehen: ein vorhandener, ausgeschalteter Wecker wird eingeschaltet, ein eingeschalteter bleibt unberührt, nur sonst wird neu gestellt (ohne Bedienungshilfe wird immer neu gestellt) |
+| Wecker | „Wecker 6 Uhr Montag bis Freitag ausschalten“, „Wecker um 6 Uhr einschalten“ | Schaltet den Wecker zu Uhrzeit und Tagen aus bzw. ein, ohne ihn zu löschen; meldet, wenn er schon so steht oder es ihn nicht gibt |
 | Wecker | „Wann klingelt der nächste Wecker“ | Zeigt (und liest vor), wann der nächste Wecker klingelt |
 | Wecker | „Welche Wecker habe ich“, „zeige meine Wecker“ | Öffnet die Weckerliste (Android gibt nur den nächsten Wecker heraus) |
 | Kalender | „öffne Kalender“, „öffne A-Kalender“ | Standard-Kalender-App, oder die App mit dem genannten Namen (nur Android) |

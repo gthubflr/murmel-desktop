@@ -87,6 +87,8 @@ pub enum Command {
     ShowAlarms,
     /// Wecker für einen Wochentag (1 = Sonntag … 7 = Samstag, wie `Calendar`).
     AlarmDay { hour: u8, minute: u8, weekday: u8 },
+    /// Wecker an mehreren Wochentagen (1 = Sonntag … 7 = Samstag, aufsteigend, mindestens zwei).
+    AlarmDays { hour: u8, minute: u8, days: Vec<u8> },
     /// Webadresse öffnen, optional in einer bestimmten App (Name wie gesprochen).
     OpenUrl { url: String, app: Option<String> },
     /// Wie [`Command::Light`], aber mit Autorisierungswort im selben Satz: Steckdosen dürfen schalten.
@@ -112,7 +114,7 @@ pub enum Command {
     /// Alle Wecker löschen (nur Windows; Timer und Wecker sind dort selbst verwaltet).
     AlarmDeleteAll,
     /// Alle Wecker (oder alle einer Uhrzeit) ein- oder ausschalten, ohne sie zu löschen (Android).
-    AlarmSwitch { on: bool, time: Option<(u8, u8)> },
+    AlarmSwitch { on: bool, time: Option<(u8, u8)>, days: Vec<u8> },
     /// Alles stumm schalten und die bisherigen Lautstärken merken.
     Mute,
     /// Die gemerkten Lautstärken wiederherstellen.
@@ -282,11 +284,14 @@ impl Command {
             Command::Unmute => "Ton wieder an".into(),
             Command::SelfDestruct { seconds, .. } => format!("Selbstzerstörungssequenz initiiert. Selbstzerstörung in {}", countdown_text(*seconds)),
             Command::SelfDestructCancel { .. } => "Selbstzerstörungssequenz abgebrochen".into(),
-            Command::AlarmSwitch { on, time } => {
+            Command::AlarmSwitch { on, time, days } => {
                 let state = if *on { "eingeschaltet" } else { "ausgeschaltet" };
+                let day_part = if days.is_empty() { String::new() } else { format!(" {}", days_label(days)) };
                 match time {
-                    Some((h, m)) => format!("Alle Wecker um {h:02}:{m:02} {state}"),
-                    None => format!("Alle Wecker {state}"),
+                    Some((h, m)) if days.is_empty() => format!("Alle Wecker um {h:02}:{m:02} {state}"),
+                    Some((h, m)) => format!("Wecker um {h:02}:{m:02}{day_part} {state}"),
+                    None if days.is_empty() => format!("Alle Wecker {state}"),
+                    None => format!("Wecker{day_part} {state}"),
                 }
             }
             Command::ScheduleClear => "Alle Timer und Wecker gelöscht".into(),
@@ -299,6 +304,9 @@ impl Command {
             Command::ShowAlarms => "Weckerliste".into(),
             Command::AlarmDay { hour, minute, weekday } => {
                 format!("Wecker {} {hour:02}:{minute:02}", weekday_short(*weekday))
+            }
+            Command::AlarmDays { hour, minute, days } => {
+                format!("Wecker {} {hour:02}:{minute:02}", days_label(days))
             }
             Command::OpenUrl { url, .. } => {
                 format!("Öffne {}", url.trim_start_matches("https://"))
@@ -319,9 +327,9 @@ fn weekday_short(day: u8) -> &'static str {
     ["", "So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"].get(day as usize).copied().unwrap_or("")
 }
 
-/// Wochentag als Zahl (1 = Sonntag … 7 = Samstag), wenn eines der Wörter einer ist.
-fn weekday(tokens: &[&str]) -> Option<u8> {
-    tokens.iter().find_map(|t| match *t {
+/// Wochentag als Zahl (1 = Sonntag … 7 = Samstag) und ob es die Kurzform ist („mo“, „di“ …).
+fn day_word(token: &str) -> Option<(u8, bool)> {
+    let long = |t: &str| match t {
         "sonntag" => Some(1),
         "montag" => Some(2),
         "dienstag" => Some(3),
@@ -330,7 +338,106 @@ fn weekday(tokens: &[&str]) -> Option<u8> {
         "freitag" => Some(6),
         "samstag" | "sonnabend" => Some(7),
         _ => None,
-    })
+    };
+    if let Some(d) = long(token).or_else(|| token.strip_suffix('s').and_then(long)) {
+        return Some((d, false));
+    }
+    match token {
+        "so" => Some((1, true)),
+        "mo" => Some((2, true)),
+        "di" => Some((3, true)),
+        "mi" => Some((4, true)),
+        "do" => Some((5, true)),
+        "fr" => Some((6, true)),
+        "sa" => Some((7, true)),
+        _ => None,
+    }
+}
+
+/// Platz in der Woche ab Montag: Montag 0 … Sonntag 6.
+fn week_pos(day: u8) -> u8 {
+    (day + 5) % 7
+}
+
+fn day_at(pos: u8) -> u8 {
+    (pos + 1) % 7 + 1
+}
+
+/// Alle genannten Wochentage, aufsteigend (1 = Sonntag … 7 = Samstag): einzelne Tage, „und“-Listen,
+/// Bereiche („Montag bis Freitag“, „Mo-Di“, auch über das Wochenende „Freitag bis Montag“), „werktags“,
+/// „am Wochenende“, „täglich“. Kurzformen („mo“, „di“ …) zählen nur in einem Bereich, weil „so“ und „do“ sonst
+/// ganz normale Wörter sind.
+pub(crate) fn weekday_set(tokens: &[&str]) -> Vec<u8> {
+    let mut days: Vec<u8> = Vec::new();
+    let add_range = |a: u8, b: u8, days: &mut Vec<u8>| {
+        let (from, to) = (week_pos(a), week_pos(b));
+        let mut pos = from;
+        loop {
+            days.push(day_at(pos));
+            if pos == to {
+                break;
+            }
+            pos = (pos + 1) % 7;
+        }
+    };
+    let mut i = 0;
+    while i < tokens.len() {
+        let t = tokens[i];
+        match t {
+            "werktags" | "werktage" | "wochentags" | "wochentage" => days.extend([2, 3, 4, 5, 6]),
+            "wochenende" | "wochenendes" | "wochenenden" => days.extend([7, 1]),
+            "taeglich" => days.extend(1..=7),
+            "jeden" if tokens.get(i + 1) == Some(&"tag") => days.extend(1..=7),
+            _ => {
+                if let Some((a, _)) = day_word(t) {
+                    let next = tokens.get(i + 1).copied();
+                    let after = tokens.get(i + 2).copied().and_then(day_word);
+                    if next == Some("bis") && after.is_some() {
+                        add_range(a, after.map(|d| d.0).unwrap_or(a), &mut days);
+                        i += 3;
+                        continue;
+                    }
+                    if let Some((b, true)) = next.and_then(day_word) {
+                        if day_word(t).is_some_and(|d| d.1) {
+                            add_range(a, b, &mut days);
+                            i += 2;
+                            continue;
+                        }
+                    }
+                    if !day_word(t).is_some_and(|d| d.1) {
+                        days.push(a);
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+    days.sort_unstable();
+    days.dedup();
+    days
+}
+
+/// Tage als kurzer Text: „täglich“, „Mo–Fr“ (ab drei aufeinanderfolgenden), sonst „Mo, Mi“.
+pub fn days_label(days: &[u8]) -> String {
+    let mut sorted: Vec<u8> = days.iter().copied().filter(|d| (1..=7).contains(d)).collect();
+    sorted.sort_by_key(|d| week_pos(*d));
+    sorted.dedup();
+    if sorted.len() == 7 {
+        return "täglich".to_string();
+    }
+    // Eine zusammenhängende Folge (auch über das Wochenende hinweg, z. B. Fr–Mo) beginnt bei dem Tag,
+    // dessen Vorgänger fehlt.
+    let in_set = |pos: u8| sorted.iter().any(|d| week_pos(*d) == pos);
+    if sorted.len() >= 3 && sorted.len() < 7 {
+        if let Some(start) = sorted.iter().map(|d| week_pos(*d)).find(|p| !in_set((p + 6) % 7)) {
+            let run = (0..sorted.len() as u8).all(|k| in_set((start + k) % 7));
+            if run {
+                let end = (start + sorted.len() as u8 - 1) % 7;
+                return format!("{}–{}", weekday_short(day_at(start)), weekday_short(day_at(end)));
+            }
+        }
+    }
+    sorted.iter().map(|d| weekday_short(*d)).collect::<Vec<_>>().join(", ")
 }
 
 const TLDS: &[&str] = &[
@@ -533,10 +640,16 @@ pub fn parse_commands(text: &str) -> Parsed {
         }
         segment.clear();
     };
-    for token in normalized.split_whitespace() {
-        if matches!(token, "und" | "dann" | "danach" | "anschliessend") {
+    let words: Vec<&str> = normalized.split_whitespace().collect();
+    for (i, token) in words.iter().copied().enumerate() {
+        // „Montag und Mittwoch“ ist eine Aufzählung von Tagen, kein zweiter Befehl.
+        let between_days = token == "und"
+            && i > 0
+            && day_word(words[i - 1]).is_some_and(|d| !d.1)
+            && words.get(i + 1).copied().and_then(day_word).is_some_and(|d| !d.1);
+        if !between_days && matches!(token, "und" | "dann" | "danach" | "anschliessend") {
             flush(&mut segment, &mut parsed);
-        } else {
+        } else if !between_days {
             segment.push(token);
         }
     }
@@ -847,12 +960,18 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
         return timer_seconds(tokens).map(|seconds| Command::Timer { seconds });
     }
     if has(tokens, &["wecker"]) {
-        // „alle Wecker (um 7:30) deaktivieren / aktivieren / ausschalten / einschalten“: nur schalten.
-        if !delete && has(tokens, &["alle", "alles", "saemtliche"]) {
+        let days = weekday_set(tokens);
+        let time = alarm_time(tokens);
+        // „alle Wecker (um 7:30) / Wecker um 6 Uhr (Montag bis Freitag) aktivieren / ausschalten“: nur schalten.
+        let creating = tokens.iter().any(|t| {
+            t.starts_with("stell") || t.starts_with("erstell") || t.starts_with("setz") || t.starts_with("leg")
+        });
+        let all = has(tokens, &["alle", "alles", "saemtliche"]);
+        if !delete && (all || ((time.is_some() || !days.is_empty()) && !creating)) {
             let on = has(tokens, ON) || tokens.iter().any(|t| t.starts_with("aktivier"));
             let off = has(tokens, OFF) || tokens.iter().any(|t| t.starts_with("deaktivier"));
             if on != off {
-                return Some(Command::AlarmSwitch { on, time: alarm_time(tokens) });
+                return Some(Command::AlarmSwitch { on, time, days });
             }
         }
         if delete && has(tokens, &["alle", "alles", "saemtliche"]) {
@@ -867,10 +986,10 @@ fn parse_segment(tokens: &[&str]) -> Option<Command> {
         if stop {
             return Some(Command::AlarmStop { delete });
         }
-        let day = weekday(tokens);
-        return alarm_time(tokens).map(|(hour, minute)| match day {
-            Some(weekday) => Command::AlarmDay { hour, minute, weekday },
-            None => Command::Alarm { hour, minute },
+        return time.map(|(hour, minute)| match days.as_slice() {
+            [] => Command::Alarm { hour, minute },
+            [weekday] => Command::AlarmDay { hour, minute, weekday: *weekday },
+            _ => Command::AlarmDays { hour, minute, days },
         });
     }
     if let Some(command) = key_command(tokens) {
@@ -1618,7 +1737,12 @@ fn alarm_time(tokens: &[&str]) -> Option<(u8, u8)> {
         }
         if let Some(hour) = parse_number(token) {
             if tokens.get(i + 1) == Some(&"uhr") {
-                let minute = tokens.get(i + 2).and_then(|t| parse_number(t)).unwrap_or(0);
+                // „6 Uhr ein“ (stelle … ein) ist keine Minute.
+                let minute = tokens
+                    .get(i + 2)
+                    .filter(|t| !matches!(**t, "ein" | "eine"))
+                    .and_then(|t| parse_number(t))
+                    .unwrap_or(0);
                 if hour < 24 && minute < 60 {
                     return Some((hour as u8, minute as u8));
                 }
@@ -2193,8 +2317,8 @@ mod tests {
 
     #[test]
     fn switching_all_alarms_on_and_off() {
-        let off = |t| AlarmSwitch { on: false, time: t };
-        let on = |t| AlarmSwitch { on: true, time: t };
+        let off = |t| AlarmSwitch { on: false, time: t, days: vec![] };
+        let on = |t| AlarmSwitch { on: true, time: t, days: vec![] };
         assert_eq!(cmds("alle Wecker abschalten"), vec![off(None)]);
         assert_eq!(cmds("schalte alle Wecker aus"), vec![off(None)]);
         assert_eq!(cmds("alle Wecker deaktivieren"), vec![off(None)]);
@@ -2577,6 +2701,50 @@ mod tests {
         assert_eq!(cmds("Weckerliste"), vec![ShowAlarms]);
         assert_eq!(cmds("Weckerliste öffnen"), vec![ShowAlarms]);
         assert_eq!(cmds("zeige die Timerliste"), vec![ShowAlarms]);
+    }
+
+    #[test]
+    fn alarm_for_a_range_of_days() {
+        let days = |h, m, d: &[u8]| vec![AlarmDays { hour: h, minute: m, days: d.to_vec() }];
+        assert_eq!(cmds("erstelle einen Wecker 6 Uhr Montag bis Freitag"), days(6, 0, &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("Wecker um 6 Uhr von Montag bis Freitag"), days(6, 0, &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("stelle einen Wecker für 6 Uhr von Montag bis Freitag"), days(6, 0, &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("Wecker erstellen von Mo-Di um 7 Uhr"), days(7, 0, &[2, 3]));
+        assert_eq!(cmds("Wecker Di-Fr 6 Uhr 30"), days(6, 30, &[3, 4, 5, 6]));
+        assert_eq!(cmds("Wecker Mo bis Mi um 8 Uhr"), days(8, 0, &[2, 3, 4]));
+        // Über das Wochenende.
+        assert_eq!(cmds("Wecker 6 Uhr Freitag bis Montag"), days(6, 0, &[1, 2, 6, 7]));
+        // Listen, Sammelwörter.
+        assert_eq!(cmds("Wecker 8 Uhr Montag und Mittwoch"), days(8, 0, &[2, 4]));
+        assert_eq!(cmds("Wecker 6 Uhr werktags"), days(6, 0, &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("Wecker 9 Uhr am Wochenende"), days(9, 0, &[1, 7]));
+        assert_eq!(cmds("Wecker 7 Uhr täglich"), days(7, 0, &[1, 2, 3, 4, 5, 6, 7]));
+        assert_eq!(cmds("Wecker 7 Uhr jeden Tag"), days(7, 0, &[1, 2, 3, 4, 5, 6, 7]));
+        // Ein Tag bleibt ein Tag, ohne Tage ein einzelner Wecker.
+        assert_eq!(cmds("Wecker 6 Uhr montags"), vec![AlarmDay { hour: 6, minute: 0, weekday: 2 }]);
+        assert_eq!(cmds("Wecker auf 6 Uhr"), vec![Alarm { hour: 6, minute: 0 }]);
+        assert_eq!(cmds("stelle einen Wecker auf 6 Uhr ein"), vec![Alarm { hour: 6, minute: 0 }]);
+    }
+
+    #[test]
+    fn switching_one_alarm_by_time_and_days() {
+        let sw = |on, t, d: &[u8]| vec![AlarmSwitch { on, time: t, days: d.to_vec() }];
+        assert_eq!(cmds("Wecker 6 Uhr Montag bis Freitag ausschalten"), sw(false, Some((6, 0)), &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("schalte den Wecker um 6 Uhr Montag bis Freitag ein"), sw(true, Some((6, 0)), &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("Wecker um 6 Uhr ausschalten"), sw(false, Some((6, 0)), &[]));
+        assert_eq!(cmds("Wecker Montag bis Freitag aus"), sw(false, None, &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("aktiviere den Wecker um 7:30"), sw(true, Some((7, 30)), &[]));
+        // Ohne Angabe bleibt „Wecker aus“ das Stoppen des klingelnden Weckers.
+        assert_eq!(cmds("Wecker aus"), vec![AlarmStop { delete: false }]);
+    }
+
+    #[test]
+    fn day_labels() {
+        assert_eq!(days_label(&[2, 3, 4, 5, 6]), "Mo–Fr");
+        assert_eq!(days_label(&[1, 7]), "Sa, So");
+        assert_eq!(days_label(&[2, 4]), "Mo, Mi");
+        assert_eq!(days_label(&[1, 2, 3, 4, 5, 6, 7]), "täglich");
+        assert_eq!(days_label(&[6, 7, 1, 2]), "Fr–Mo");
     }
 
     #[test]

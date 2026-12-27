@@ -283,7 +283,25 @@ fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command
             }
             done(command.describe(None))
         }
-        Command::AlarmSwitch { .. } => Err("Das gibt es auf diesem Gerät nicht".to_string()),
+        Command::AlarmSwitch { on, time, days } => {
+            let what = match (time, days.is_empty()) {
+                (Some((h, m)), true) => format!("um {h:02}:{m:02}"),
+                (Some((h, m)), false) => format!("um {h:02}:{m:02} {}", murmel_logic::days_label(days)),
+                (None, false) => murmel_logic::days_label(days),
+                (None, true) => String::new(),
+            };
+            let found = timers::count_alarms(*time, days);
+            if found == 0 {
+                return Err(format!("Kein Wecker {what} vorhanden").replace("  ", " "));
+            }
+            if *on {
+                // Wecker dieses Programms sind immer scharf: es gibt nichts einzuschalten.
+                done(format!("Wecker {what} ist schon an").replace("  ", " "))
+            } else {
+                let n = timers::delete_alarms(*time, days);
+                done(format!("{n} Wecker {what} ausgeschaltet (gelöscht)").replace("  ", " "))
+            }
+        }
         Command::VolumeSet { percent } => {
             if dry_run() {
                 crate::selftest_log::line(&format!("Trockenlauf: Lautstärke auf {percent} %"));
@@ -439,14 +457,9 @@ fn execute_command(app: &AppHandle, settings: &MurmelSettings, command: &Command
             timers::set_timer(*seconds);
             done(command.describe(None))
         }
-        Command::Alarm { hour, minute } => {
-            timers::set_alarm(*hour, *minute, None);
-            done(command.describe(None))
-        }
-        Command::AlarmDay { hour, minute, weekday } => {
-            timers::set_alarm(*hour, *minute, Some(*weekday));
-            done(command.describe(None))
-        }
+        Command::Alarm { hour, minute } => alarm_created(command, *hour, *minute, &[]),
+        Command::AlarmDay { hour, minute, weekday } => alarm_created(command, *hour, *minute, &[*weekday]),
+        Command::AlarmDays { hour, minute, days } => alarm_created(command, *hour, *minute, days),
         Command::TimerStop { delete: false } => {
             if timers::stop_ringing() {
                 return done("Klingeln gestoppt".to_string());
@@ -545,4 +558,17 @@ impl CommandBackend for WindowsBackend {
     fn send_feedback(&self, app: &AppHandle, settings: &MurmelSettings, kind: &str, text: &str) {
         feedback::show(app, settings, kind, text);
     }
+}
+
+/// Stellt den Wecker (je Tag einer), wenn es ihn nicht schon gibt, und meldet, was passiert ist.
+fn alarm_created(command: &Command, hour: u8, minute: u8, days: &[u8]) -> Result<String, String> {
+    let (created, existing) = timers::ensure_alarms(hour, minute, days);
+    if created == 0 {
+        let label = if days.is_empty() { String::new() } else { format!(" {}", murmel_logic::days_label(days)) };
+        return Ok(format!("Wecker {hour:02}:{minute:02}{label} gibt es schon und ist an"));
+    }
+    if existing == 0 {
+        return Ok(command.describe(None));
+    }
+    Ok(format!("{} ({existing} Tage gab es schon)", command.describe(None)))
 }

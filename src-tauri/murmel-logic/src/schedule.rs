@@ -211,6 +211,36 @@ impl Schedule {
         before != self.items.len()
     }
 
+    /// Gibt es schon einen Wecker zu dieser Uhrzeit und diesem Wochentag (`None` = einmaliger Wecker)?
+    pub fn has_alarm(&self, hour: u8, minute: u8, weekday: Option<u8>) -> bool {
+        self.items.iter().any(|item| {
+            matches!(item, Item::Alarm { hour: h, minute: m, weekday: w, .. }
+                if *h == hour && *m == minute && *w == weekday)
+        })
+    }
+
+    fn alarm_matches(item: &Item, time: Option<(u8, u8)>, days: &[u8]) -> bool {
+        match item {
+            Item::Alarm { hour, minute, weekday, .. } => {
+                time.map_or(true, |t| t == (*hour, *minute))
+                    && (days.is_empty() || weekday.is_some_and(|d| days.contains(&d)))
+            }
+            _ => false,
+        }
+    }
+
+    /// Anzahl der Wecker, die zu Uhrzeit (falls angegeben) und Wochentagen (leer = alle) passen.
+    pub fn count_alarms(&self, time: Option<(u8, u8)>, days: &[u8]) -> usize {
+        self.items.iter().filter(|item| Self::alarm_matches(item, time, days)).count()
+    }
+
+    /// Löscht die Wecker, die zu Uhrzeit (falls angegeben) und Wochentagen (leer = alle) passen. Liefert die Zahl.
+    pub fn delete_alarms(&mut self, time: Option<(u8, u8)>, days: &[u8]) -> usize {
+        let before = self.items.len();
+        self.items.retain(|item| !Self::alarm_matches(item, time, days));
+        before - self.items.len()
+    }
+
     /// Löscht alle Wecker. Liefert die Zahl.
     pub fn delete_all_alarms(&mut self) -> usize {
         let before = self.items.len();
@@ -427,6 +457,24 @@ mod tests {
     }
 
     // ---- Wecker ----
+
+    #[test]
+    fn finds_and_deletes_alarms_by_time_and_days() {
+        let mut s = Schedule::default();
+        s.add_alarm(0, at(WED, 5, 0, 0), 6, 0, Some(2));
+        s.add_alarm(0, at(WED, 5, 0, 0), 6, 0, Some(3));
+        s.add_alarm(0, at(WED, 5, 0, 0), 7, 30, Some(2));
+        s.add_alarm(0, at(WED, 5, 0, 0), 6, 0, None);
+        assert!(s.has_alarm(6, 0, Some(2)));
+        assert!(!s.has_alarm(6, 0, Some(4)));
+        assert!(s.has_alarm(6, 0, None));
+        // Nur Dienstag um 6 Uhr.
+        assert_eq!(s.delete_alarms(Some((6, 0)), &[3]), 1);
+        assert!(!s.has_alarm(6, 0, Some(3)));
+        // Alle um 7:30, egal an welchem Tag.
+        assert_eq!(s.delete_alarms(Some((7, 30)), &[]), 1);
+        assert_eq!(s.items().len(), 2);
+    }
 
     #[test]
     fn alarm_without_a_day_rings_once() {

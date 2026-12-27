@@ -109,6 +109,30 @@ object ClockAutomation {
     return null
   }
 
+  private val dayNames = mapOf(
+    "monday" to 2, "montag" to 2, "tuesday" to 3, "dienstag" to 3, "wednesday" to 4, "mittwoch" to 4,
+    "thursday" to 5, "donnerstag" to 5, "friday" to 6, "freitag" to 6, "saturday" to 7, "samstag" to 7,
+    "sunday" to 1, "sonntag" to 1
+  )
+
+  // „Mon, Dec 28“ / „Mo., 28. Dez.“: ein Datum, kein Wiederholungstag (der Wecker klingelt nur einmal).
+  private val datePattern = Regex(
+    """\b[\p{L}]{2,10}\.?,\s+(\p{L}{3,10}\.?\s+\d{1,2}\b|\d{1,2}\.)""",
+    RegexOption.IGNORE_CASE
+  )
+
+  /** Wochentage (1 = Sonntag … 7 = Samstag), an denen der Wecker der Zeile wiederholt klingelt; leer = einmalig. */
+  fun rowDays(text: String): Set<Int> {
+    val lower = text.lowercase()
+    if (Regex("""every day|jeden tag|täglich|daily""").containsMatchIn(lower)) return (1..7).toSet()
+    val found = dayNames.filter { (name, _) -> Regex("""\b$name\b""").containsMatchIn(lower) }.values.toSet()
+    if (found.isEmpty()) return emptySet()
+    // Ein Datum mit Wochentag zeigt einen einmaligen Wecker.
+    val withoutLists = Regex("""(?:\p{L}{2,10}\.?,\s*){1,6}\p{L}{2,10}\.?""").replace(text, " ")
+    if (datePattern.containsMatchIn(text) && !withoutLists.isBlank() && found.size == 1) return emptySet()
+    return found
+  }
+
   private fun switches(root: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
     val list = mutableListOf<AccessibilityNodeInfo>()
     fun walk(n: AccessibilityNodeInfo) {
@@ -173,7 +197,7 @@ object ClockAutomation {
   /** Einmal von oben nach unten durch die Liste: jeden passenden Schalter, der falsch steht, umlegen. */
   private fun sweep(
     service: AccessibilityService, pkg: String, on: Boolean, hour: Int, minute: Int,
-    forward: Boolean, fromTop: Boolean
+    days: Set<Int>?, forward: Boolean, fromTop: Boolean
   ): Sweep {
     val result = Sweep()
     if (fromTop) scrollToTop(service, pkg)
@@ -185,6 +209,7 @@ object ClockAutomation {
       for (node in visible) {
         val (time, text) = rowTime(node) ?: continue
         if (hour >= 0 && time != (hour to minute)) continue
+        if (days != null && rowDays(text) != days) continue
         result.rows.add(text)
         if (node.isChecked == on) continue
         // Der Knoten kann nach dem Scrollen für eine andere Zeile wiederverwendet worden sein: neu lesen.
@@ -212,14 +237,18 @@ object ClockAutomation {
     return result
   }
 
+  private class Outcome(
+    val error: String? = null, val matched: Int = 0, val changed: Int = 0, val failed: Int = 0, val sample: String = ""
+  )
+
   /**
-   * Alle Wecker (hour < 0) oder alle einer Uhrzeit ein- oder ausschalten, ohne sie zu löschen:
-   * die Weckerliste der Uhr-App öffnen und die Schalter antippen, die nicht schon richtig stehen.
+   * Öffnet die Weckerliste der Uhr-App und schaltet alle Wecker, die zu Uhrzeit (hour < 0 = jede) und Tagen
+   * (`null` = beliebig, leer = einmalige) passen, ein oder aus, wenn sie nicht schon so stehen.
    * Danach prüft ein zweiter Durchgang die ganze Liste, bis nichts mehr falsch steht.
    */
-  fun alarmSwitch(context: Context, on: Boolean, hour: Int, minute: Int): JSObject {
+  private fun runSwitch(context: Context, on: Boolean, hour: Int, minute: Int, days: Set<Int>?): Outcome {
     val service = PasteAccessibilityService.instance
-      ?: return fail("Die Bedienungshilfe ist aus")
+      ?: return Outcome(error = "Die Bedienungshilfe ist aus")
     val pkg = CommandActions.clockPackage.ifEmpty {
       if (isInstalled(context, GOOGLE_CLOCK)) GOOGLE_CLOCK else ""
     }
@@ -228,7 +257,7 @@ object ClockAutomation {
     try {
       context.startActivity(intent)
     } catch (e: Exception) {
-      return fail("Uhr-App lässt sich nicht öffnen")
+      return Outcome(error = "Uhr-App lässt sich nicht öffnen")
     }
     // Warten, bis die Weckerliste mit Schaltern da ist.
     val end = System.currentTimeMillis() + 6000
@@ -242,7 +271,7 @@ object ClockAutomation {
     var failed = 0
     for (pass in 0 until 6) {
       // Der erste Durchgang beginnt oben; jeder weitere geht zurück in die Gegenrichtung (kein erneutes Hochscrollen).
-      val result = sweep(service, pkg, on, hour, minute, forward = pass % 2 == 0, fromTop = pass == 0)
+      val result = sweep(service, pkg, on, hour, minute, days, forward = pass % 2 == 0, fromTop = pass == 0)
       if (pass == 0) matched = result.rows.size
       changed += result.changed
       failed = result.failed
@@ -254,14 +283,44 @@ object ClockAutomation {
     val sample = seen(service)
     Thread.sleep(300)
     service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+    return Outcome(null, matched, changed, failed, sample)
+  }
+
+  private fun describe(hour: Int, minute: Int, label: String): String {
+    val time = if (hour >= 0) "um %02d:%02d".format(hour, minute) else ""
+    return listOf(time, label).filter { it.isNotEmpty() }.joinToString(" ")
+  }
+
+  /** Wecker nach Uhrzeit (hour < 0 = alle) und Tagen (leer = egal) ein- oder ausschalten, ohne sie zu löschen. */
+  fun alarmSwitch(context: Context, on: Boolean, hour: Int, minute: Int, days: IntArray, label: String): JSObject {
+    val out = runSwitch(context, on, hour, minute, if (days.isEmpty()) null else days.toSet())
+    out.error?.let { return fail(it) }
     val state = if (on) "eingeschaltet" else "ausgeschaltet"
-    val which = if (hour >= 0) "um %02d:%02d ".format(hour, minute) else ""
+    val which = describe(hour, minute, label).let { if (it.isEmpty()) "" else "$it " }
     return when {
-      matched == 0 && hour >= 0 -> fail("Kein Wecker um %02d:%02d gefunden".format(hour, minute))
-      matched == 0 -> fail("Keine Wecker gefunden (gesehen: $sample)")
-      failed > 0 -> fail("$failed Wecker ${which}ließen sich nicht ${if (on) "ein" else "aus"}schalten")
-      changed == 0 -> ok("Die Wecker ${which}waren schon $state")
-      else -> ok("$changed Wecker ${which}$state")
+      out.matched == 0 && (hour >= 0 || days.isNotEmpty()) -> fail("Kein Wecker ${which}gefunden")
+      out.matched == 0 -> fail("Keine Wecker gefunden (gesehen: ${out.sample})")
+      out.failed > 0 -> fail("${out.failed} Wecker ${which}ließen sich nicht ${if (on) "ein" else "aus"}schalten")
+      out.changed == 0 -> ok("Die Wecker ${which}waren schon $state")
+      else -> ok("${out.changed} Wecker ${which}$state")
+    }
+  }
+
+  /**
+   * Wecker stellen, aber erst nachsehen: gibt es schon einen zu dieser Uhrzeit und diesen Tagen (leer = einmalig),
+   * wird er eingeschaltet, falls er aus ist, und sonst nichts getan. Nur wenn es keinen gibt, wird er neu gestellt.
+   * Ohne Bedienungshilfe (Liste nicht lesbar) wird wie früher einfach gestellt.
+   */
+  fun alarmEnsure(context: Context, hour: Int, minute: Int, days: IntArray, label: String): JSObject {
+    val what = describe(hour, minute, label).replace("um ", "")
+    val create = { CommandActions.alarmDays(context, hour, minute, days).also { it.put("message", "Wecker $what gestellt") } }
+    val out = runSwitch(context, true, hour, minute, days.toSet())
+    if (out.error != null) return create()
+    return when {
+      out.failed > 0 -> fail("Wecker $what ließ sich nicht einschalten")
+      out.matched == 0 -> create()
+      out.changed > 0 -> ok("Wecker $what war aus und ist jetzt an")
+      else -> ok("Wecker $what gibt es schon und ist an")
     }
   }
 

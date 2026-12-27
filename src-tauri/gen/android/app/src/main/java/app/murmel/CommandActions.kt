@@ -196,12 +196,17 @@ object CommandActions {
   )
 
   /** `weekday`: 1 = Sonntag … 7 = Samstag (wie Calendar), 0 = nächster passender Zeitpunkt. */
-  fun alarm(context: Context, hour: Int, minute: Int, weekday: Int = 0): JSObject {
+  fun alarm(context: Context, hour: Int, minute: Int, weekday: Int = 0): JSObject =
+    alarmDays(context, hour, minute, if (weekday in 1..7) intArrayOf(weekday) else IntArray(0))
+
+  /** Wecker, der an den Wochentagen `days` (1 = Sonntag … 7 = Samstag) klingelt; leer = nächster passender Zeitpunkt. */
+  fun alarmDays(context: Context, hour: Int, minute: Int, days: IntArray): JSObject {
     val intent = Intent(AlarmClock.ACTION_SET_ALARM)
       .putExtra(AlarmClock.EXTRA_HOUR, hour)
       .putExtra(AlarmClock.EXTRA_MINUTES, minute)
       .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-    if (weekday in 1..7) intent.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, arrayListOf(weekday))
+    val valid = days.filter { it in 1..7 }
+    if (valid.isNotEmpty()) intent.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(valid))
     return start(context, intent, "Wecker", clock = true)
   }
 

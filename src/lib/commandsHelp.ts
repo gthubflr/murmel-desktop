@@ -192,8 +192,14 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Timer und Wecker",
-    say: ["Wecker auf sieben Uhr dreißig", "Wecker am Mittwoch um sieben Uhr"],
-    what: "Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche.",
+    say: [
+      "Wecker auf sieben Uhr dreißig",
+      "Wecker am Mittwoch um sieben Uhr",
+      "Wecker 6 Uhr Montag bis Freitag",
+      "Wecker von Mo-Di um 7 Uhr",
+      "Wecker 7 Uhr täglich",
+    ],
+    what: "Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche. Bei mehreren Tagen („Montag bis Freitag“, „Mo-Di“, „Montag und Mittwoch“, „werktags“, „am Wochenende“, „täglich“) entsteht je Tag ein Wecker. Gibt es einen Wecker zu dieser Zeit und diesem Tag schon, wird nichts doppelt gestellt.",
   },
   {
     group: "Timer und Wecker",

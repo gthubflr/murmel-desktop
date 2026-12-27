@@ -43,7 +43,8 @@ Rückmeldung: Blase (grün = verstanden, gelb = bitte wiederholen, rot = nicht m
 | Selbstzerstörung | „Sesam öffne dich, Selbstzerstörung abbrechen“ | Bricht den Countdown ab (ebenfalls mit Autorisierungswort) |
 | Timer | „Timer auf fünf Minuten“, „Timer 30 Sekunden“, „Timer eine Stunde“ | Stellt einen Timer (läuft in Murmel) |
 | Timer | „Timer pausieren“, „Timer fortsetzen“, „Timer löschen“, „alle Timer löschen“ | Steuert den Timer, der als Nächster abläuft |
-| Wecker | „Wecker auf sieben Uhr dreißig“, „Wecker am Mittwoch um sieben Uhr“ | Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche |
+| Wecker | „Wecker auf sieben Uhr dreißig“, „Wecker am Mittwoch um sieben Uhr“, „Wecker 6 Uhr Montag bis Freitag“, „Wecker von Mo-Di um 7 Uhr“, „Wecker 7 Uhr täglich“ | Stellt einen Wecker. Ohne Wochentag klingelt er einmal, mit Wochentag jede Woche, bei mehreren Tagen entsteht je Tag ein Wecker. Gibt es ihn schon, wird nichts doppelt gestellt |
+| Wecker | „Wecker 6 Uhr Montag bis Freitag ausschalten“ | Löscht die passenden Wecker (Windows kennt keinen ausgeschalteten Wecker); meldet, wenn es keinen gibt |
 | Wecker | „Wann klingelt der nächste Wecker“, „Weckerliste“, „Wecker löschen“ | Zeigt den nächsten Wecker bzw. die Liste, löscht den nächsten Wecker |
 | Klingeln | „Timer stoppen“, „Wecker aus“, „stopp“ | Beendet das Klingeln früher. Es endet sonst nach der eingestellten Zahl von Wiederholungen von selbst (Seite Timer: Ton, Datei, Wiederholungen, Pause) |
 | Wecker, Timer | „alle Wecker löschen“, „alle Timer löschen“, „alle Timer und alle Wecker löschen“ | Löscht sie. Die Seite Timer zeigt alle laufenden Timer und Wecker und löscht einzelne |

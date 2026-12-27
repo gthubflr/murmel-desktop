@@ -141,6 +141,32 @@ pub fn set_alarm(hour: u8, minute: u8, weekday: Option<u8>) {
     with(|s| s.add_alarm(now_unix(), local_time(), hour, minute, weekday));
 }
 
+/// Stellt Wecker für die Tage (leer = einmalig), aber nur die, die es noch nicht gibt. Liefert (neu, schon da).
+pub fn ensure_alarms(hour: u8, minute: u8, days: &[u8]) -> (usize, usize) {
+    let targets: Vec<Option<u8>> = if days.is_empty() { vec![None] } else { days.iter().map(|d| Some(*d)).collect() };
+    let mut created = 0;
+    let mut existing = 0;
+    for weekday in targets {
+        if with(|s| s.has_alarm(hour, minute, weekday)) {
+            existing += 1;
+        } else {
+            set_alarm(hour, minute, weekday);
+            created += 1;
+        }
+    }
+    (created, existing)
+}
+
+/// Anzahl der Wecker, die zu Uhrzeit und Tagen passen.
+pub fn count_alarms(time: Option<(u8, u8)>, days: &[u8]) -> usize {
+    with(|s| s.count_alarms(time, days))
+}
+
+/// Löscht die passenden Wecker (Windows kennt keinen ausgeschalteten Wecker). Liefert die Zahl.
+pub fn delete_alarms(time: Option<(u8, u8)>, days: &[u8]) -> usize {
+    with(|s| s.delete_alarms(time, days))
+}
+
 pub fn pause_timer() -> Result<(), String> {
     with(|s| s.pause_next_timer(now_unix())).then_some(()).ok_or("Kein laufender Timer".to_string())
 }

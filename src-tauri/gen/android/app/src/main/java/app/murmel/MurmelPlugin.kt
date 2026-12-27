@@ -162,6 +162,16 @@ class AlarmSwitchArgs {
   var on: Boolean = false
   var hour: Int = -1
   var minute: Int = -1
+  var days: IntArray = IntArray(0)
+  var label: String = ""
+}
+
+@InvokeArg
+class AlarmEnsureArgs {
+  var hour: Int = 0
+  var minute: Int = 0
+  var days: IntArray = IntArray(0)
+  var label: String = ""
 }
 
 @InvokeArg
@@ -484,6 +494,12 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   @Command
+  fun alarmEnsure(invoke: Invoke) {
+    val args = invoke.parseArgs(AlarmEnsureArgs::class.java)
+    Thread { invoke.resolve(ClockAutomation.alarmEnsure(appContext, args.hour, args.minute, args.days, args.label)) }.start()
+  }
+
+  @Command
   fun nextAlarm(invoke: Invoke) {
     invoke.resolve(CommandActions.nextAlarm(appContext))
   }
@@ -724,7 +740,7 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun alarmSwitch(invoke: Invoke) {
     val args = invoke.parseArgs(AlarmSwitchArgs::class.java)
-    Thread { invoke.resolve(ClockAutomation.alarmSwitch(appContext, args.on, args.hour, args.minute)) }.start()
+    Thread { invoke.resolve(ClockAutomation.alarmSwitch(appContext, args.on, args.hour, args.minute, args.days, args.label)) }.start()
   }
 
   /** Medienlautstärke auf einen Zielwert in Prozent stellen. */

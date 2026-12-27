@@ -21,7 +21,7 @@ mod translate;
 mod windows;
 
 pub use commands::{
-    countdown_text, best_app_match, match_devices, parse_commands, supported_on_android, supported_on_windows, route, strip_keyword, Command, Parsed, Route, RouteConfig,
+    countdown_text, days_label, best_app_match, match_devices, parse_commands, supported_on_android, supported_on_windows, route, strip_keyword, Command, Parsed, Route, RouteConfig,
     ScrollAmount, SettingsPage, Switch, TextNav,
 };
 pub use calendar::DateSpec;

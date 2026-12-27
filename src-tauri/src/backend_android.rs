@@ -162,9 +162,14 @@ fn execute(
             bridge::act(app, "selfDestructCancel", json!({}))?;
             ok(command.describe(None))
         }
-        Command::AlarmSwitch { on, time } => {
+        Command::AlarmSwitch { on, time, days } => {
             let (hour, minute) = time.map(|(h, m)| (h as i32, m as i32)).unwrap_or((-1, -1));
-            let message = bridge::act_message(app, "alarmSwitch", json!({ "on": on, "hour": hour, "minute": minute }))?;
+            let label = if days.is_empty() { String::new() } else { murmel_logic::days_label(days) };
+            let message = bridge::act_message(
+                app,
+                "alarmSwitch",
+                json!({ "on": on, "hour": hour, "minute": minute, "days": days, "label": label }),
+            )?;
             ok(if message.is_empty() { command.describe(None) } else { message })
         }
         Command::Light { target, on } | Command::LightAuthorized { target, on } => {
@@ -281,14 +286,7 @@ fn execute(
             bridge::act(app, "showAlarms", json!({}))?;
             ok(command.describe(None))
         }
-        Command::AlarmDay { hour, minute, weekday } => {
-            bridge::act(
-                app,
-                "alarm",
-                json!({ "hour": hour, "minute": minute, "weekday": weekday }),
-            )?;
-            ok(command.describe(None))
-        }
+        Command::Alarm { .. } | Command::AlarmDay { .. } | Command::AlarmDays { .. } => ensure_alarm(app, command)?,
         Command::OpenUrl { url, app: browser } => {
             let mut pkg = String::new();
             if let Some(name) = browser {
@@ -352,10 +350,6 @@ fn execute(
             bridge::act(app, "timer", json!({ "seconds": seconds }))?;
             ok(command.describe(None))
         }
-        Command::Alarm { hour, minute } => {
-            bridge::act(app, "alarm", json!({ "hour": hour, "minute": minute }))?;
-            ok(command.describe(None))
-        }
         Command::SettingsTopic { .. } => {
             // Windows-Seiten gibt es hier nicht: die allgemeinen Einstellungen öffnen.
             bridge::act(app, "openSettings", json!({ "page": "general" }))?;
@@ -408,4 +402,21 @@ fn text_action(app: &AppHandle, action: TextAction) -> Result<(), String> {
     // markieren und Backspace“), muss er die neue Auswahl schon sehen.
     std::thread::sleep(std::time::Duration::from_millis(250));
     Ok(())
+}
+
+/// Stellt einen Wecker, nachdem die Uhr-App nach einem gleichen durchsucht wurde (siehe `alarmEnsure`).
+fn ensure_alarm(app: &AppHandle, command: &Command) -> Result<String, String> {
+    let (hour, minute, days): (u8, u8, Vec<u8>) = match command {
+        Command::Alarm { hour, minute } => (*hour, *minute, Vec::new()),
+        Command::AlarmDay { hour, minute, weekday } => (*hour, *minute, vec![*weekday]),
+        Command::AlarmDays { hour, minute, days } => (*hour, *minute, days.clone()),
+        _ => return Err("kein Wecker".to_string()),
+    };
+    let label = if days.is_empty() { String::new() } else { murmel_logic::days_label(&days) };
+    let message = bridge::act_message(
+        app,
+        "alarmEnsure",
+        json!({ "hour": hour, "minute": minute, "days": days, "label": label }),
+    )?;
+    Ok(if message.is_empty() { command.describe(None) } else { message })
 }

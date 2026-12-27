@@ -208,8 +208,19 @@ export const COMMANDS: CommandHelp[] = [
   },
   {
     group: "Timer und Wecker",
-    say: ["Wecker am Mittwoch um sieben Uhr", "Wecker auf Montag 6 Uhr 15"],
-    what: "Stellt einen Wecker für einen Wochentag.",
+    say: [
+      "Wecker am Mittwoch um sieben Uhr",
+      "Wecker 6 Uhr Montag bis Freitag",
+      "Wecker von Mo-Di um 7 Uhr",
+      "Wecker 9 Uhr am Wochenende",
+      "Wecker 7 Uhr täglich",
+    ],
+    what: "Stellt einen Wecker für einen oder mehrere Wochentage (Bereich „Montag bis Freitag“, „Mo-Di“, Liste „Montag und Mittwoch“, „werktags“, „am Wochenende“, „täglich“). Murmel sieht vorher in der Uhr-App nach: gibt es den Wecker schon und ist er aus, schaltet es ihn ein; ist er schon an, tut es nichts. Nur wenn es ihn nicht gibt, wird er gestellt. Ohne eingeschaltete Bedienungshilfe wird immer neu gestellt.",
+  },
+  {
+    group: "Timer und Wecker",
+    say: ["Wecker 6 Uhr Montag bis Freitag ausschalten", "Wecker um 6 Uhr einschalten"],
+    what: "Schaltet den Wecker zu dieser Uhrzeit (und diesen Tagen) aus oder ein, ohne ihn zu löschen. Murmel prüft in der Uhr-App, ob er so steht, und meldet „war schon aus“ bzw. „Kein Wecker gefunden“.",
   },
   {
     group: "Timer und Wecker",
