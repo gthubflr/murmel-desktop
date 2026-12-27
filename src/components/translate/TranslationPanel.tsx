@@ -371,6 +371,31 @@ export function TranslationPanel({ language }: { language: string }) {
     <div className="tr-root">
       <h2>{L.title}</h2>
       <p className="tr-note">{L.intro}</p>
+      <details className="tr-help-box">
+        <summary>{L.helpTitle}</summary>
+        <p>{L.helpIntro}</p>
+        <table className="tr-table">
+          <thead>
+            <tr>
+              <th>{L.helpColWay}</th>
+              <th>{L.helpColHow}</th>
+              <th>{L.helpColNeed}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[L.helpRowEn, L.helpRowFr, L.helpRowIt].map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell) => (
+                  <td key={cell}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>{L.helpItalian}</p>
+        <p>{L.helpNllb}</p>
+        <p>{L.helpSettings}</p>
+      </details>
 
       <label className="tr-field">
         <span>{L.model}</span>

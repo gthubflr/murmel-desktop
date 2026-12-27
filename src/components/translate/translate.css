@@ -250,3 +250,29 @@
   font-size: 0.85em;
   opacity: 0.75;
 }
+
+.tr-help-box {
+  border: 1px solid rgba(127, 127, 127, 0.4);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.tr-help-box summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tr-help-box p {
+  margin: 8px 0;
+  font-size: 0.9em;
+}
+.tr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+.tr-table th,
+.tr-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.3);
+}

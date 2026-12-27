@@ -51,6 +51,21 @@ const de = {
   mb: "MB",
   direct: "direkt",
   viaText: "über Textübersetzer",
+  helpTitle: "Empfehlung: schnellste Kombination",
+  helpIntro:
+    "Für Deutsch, Englisch, Französisch und Italienisch: das kleine Erkennungsmodell Canary 180M Flash plus je ein Opus-MT-Paket.",
+  helpColWay: "Richtung",
+  helpColHow: "Weg",
+  helpColNeed: "Dafür nötig",
+  helpRowEn: ["Deutsch ↔ Englisch", "Canary übersetzt direkt", "nur Canary 180M Flash (Standard)"],
+  helpRowFr: ["Deutsch ↔ Französisch", "Erkennen, dann Text übersetzen", "Opus-MT de→fr und fr→de (je ca. 150 MB)"],
+  helpRowIt: ["Deutsch ↔ Italienisch", "Erkennen, dann Text übersetzen", "Opus-MT de→it und it→de (je ca. 150 MB)"],
+  helpItalian:
+    "Italienisch als gesprochene Eingabe erkennt Canary 180M Flash nicht (es kennt Deutsch, Englisch, Französisch, Spanisch). Dafür ein Erkennungsmodell mit Italienisch wählen, z. B. Cohere Transcribe 2.0 Nano (456M, das kleinste mit Italienisch). Eingetippter Text geht immer.",
+  helpNllb:
+    "NLLB-200 ist für diese Paare unnötig: viel langsamer (6 bis 10 s pro Satz), 623 MB, nur nicht-kommerzielle Lizenz.",
+  helpSettings:
+    "Einstellungen: „Immer über den Textübersetzer“ aus lassen, „Modelle geladen lassen“ nur bei viel Arbeitsspeicher einschalten.",
   filter: "Sprache suchen …",
   noMatch: "Keine Sprache gefunden",
   voice: "Stimme",
@@ -130,6 +145,21 @@ const en: typeof de = {
   mb: "MB",
   direct: "direct",
   viaText: "via text translator",
+  helpTitle: "Recommendation: fastest combination",
+  helpIntro:
+    "For German, English, French and Italian: the small recognition model Canary 180M Flash plus one Opus-MT package per direction.",
+  helpColWay: "Direction",
+  helpColHow: "Route",
+  helpColNeed: "Needed",
+  helpRowEn: ["German ↔ English", "Canary translates directly", "only Canary 180M Flash (default)"],
+  helpRowFr: ["German ↔ French", "Recognize, then translate text", "Opus-MT de→fr and fr→de (about 150 MB each)"],
+  helpRowIt: ["German ↔ Italian", "Recognize, then translate text", "Opus-MT de→it and it→de (about 150 MB each)"],
+  helpItalian:
+    "Canary 180M Flash cannot recognize spoken Italian (it knows German, English, French, Spanish). Pick a recognition model with Italian for that, e.g. Cohere Transcribe 2.0 Nano (456M, the smallest with Italian). Typed text always works.",
+  helpNllb:
+    "NLLB-200 is unnecessary for these pairs: much slower (6 to 10 s per sentence), 623 MB, non-commercial license only.",
+  helpSettings:
+    "Settings: keep “Always via text translator” off; turn on “Keep models loaded” only with plenty of memory.",
   filter: "Search language …",
   noMatch: "No language found",
   voice: "Voice",
