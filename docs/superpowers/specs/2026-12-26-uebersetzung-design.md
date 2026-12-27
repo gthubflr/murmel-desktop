@@ -4,7 +4,7 @@ Stand: 2026-12-26. Gilt für die Windows-App (Desktop, Version 0.6.x) und die An
 
 ## Absicht und Warum
 
-Der Nutzer will mit Murmel übersetzen, ohne Cloud und ohne Konto: sprechen, der Text erscheint in einer wählbaren Zielsprache. Ein Gesprächsmodus ermöglicht zwei Personen mit verschiedenen Sprachen, abwechselnd zu sprechen, die Übersetzung wird als Text gezeigt und auf Wunsch vorgelesen. Auch eingefügter Text lässt sich übersetzen. Der Zielrechner ist ein schwaches Android-Handy (Doogee Blade 10 Energy, Android 15). Die Übersetzung hat ein eigenes Modell. Befehle und Diktat behalten ihre Modelle.
+Der Nutzer will mit Murmel übersetzen, ohne Cloud und ohne Konto: sprechen, der Text erscheint in einer wählbaren Zielsprache. Ein Gesprächsmodus ermöglicht zwei Personen mit verschiedenen Sprachen, abwechselnd zu sprechen, die Übersetzung wird als Text gezeigt und auf Wunsch vorgelesen. Auch eingefügter Text lässt sich übersetzen. Der Zielrechner ist ein schwaches Android-Handy (schwaches Android-15-Handy). Die Übersetzung hat ein eigenes Modell. Befehle und Diktat behalten ihre Modelle.
 
 Messwerte des Nutzers (10 s Sprache, Zeit zur Erkennung): Canary 180M Flash 2,6 s, Cohere Transcribe 2 Nano 4,7 s, Canary 1B Flash 7,4 s. Canary 1B v2 wurde nicht gemessen und ist für den Start nicht vorgesehen.
 
