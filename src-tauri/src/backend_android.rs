@@ -286,7 +286,7 @@ fn execute(
             bridge::act(app, "showAlarms", json!({}))?;
             ok(command.describe(None))
         }
-        Command::Alarm { .. } | Command::AlarmDay { .. } | Command::AlarmDays { .. } => ensure_alarm(app, command)?,
+        Command::Alarm { .. } | Command::AlarmDay { .. } | Command::AlarmDays { .. } => ensure_alarm(app, command),
         Command::OpenUrl { url, app: browser } => {
             let mut pkg = String::new();
             if let Some(name) = browser {

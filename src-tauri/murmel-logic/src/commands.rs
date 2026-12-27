@@ -2731,6 +2731,7 @@ mod tests {
         let sw = |on, t, d: &[u8]| vec![AlarmSwitch { on, time: t, days: d.to_vec() }];
         assert_eq!(cmds("Wecker 6 Uhr Montag bis Freitag ausschalten"), sw(false, Some((6, 0)), &[2, 3, 4, 5, 6]));
         assert_eq!(cmds("schalte den Wecker um 6 Uhr Montag bis Freitag ein"), sw(true, Some((6, 0)), &[2, 3, 4, 5, 6]));
+        assert_eq!(cmds("Schalte den Wecker 6 Uhr Montag bis Freitag ein"), sw(true, Some((6, 0)), &[2, 3, 4, 5, 6]));
         assert_eq!(cmds("Wecker um 6 Uhr ausschalten"), sw(false, Some((6, 0)), &[]));
         assert_eq!(cmds("Wecker Montag bis Freitag aus"), sw(false, None, &[2, 3, 4, 5, 6]));
         assert_eq!(cmds("aktiviere den Wecker um 7:30"), sw(true, Some((7, 30)), &[]));
