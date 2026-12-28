@@ -488,7 +488,7 @@ pub async fn android_pick_image(app: AppHandle) -> Result<Vec<u8>, String> {
             message: Option<String>,
             data: Option<String>,
         }
-        let res: PickResult = bridge::act_raw(&app, "pickImage", serde_json::json!({}))?;
+        let res: PickResult = act_raw(&app, "pickImage", serde_json::json!({}))?;
         if !res.ok {
             return Err(res.message.unwrap_or_else(|| "Abgebrochen".into()));
         }
