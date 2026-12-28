@@ -4,6 +4,8 @@ import { listen } from "@tauri-apps/api/event";
 import { useModelStore } from "@/stores/modelStore";
 import { translateLabels } from "./labels";
 import { LanguagePicker } from "./LanguagePicker";
+import { open } from "@tauri-apps/plugin-dialog";
+import { readFile } from "@tauri-apps/plugin-fs";
 import "./translate.css";
 
 interface Settings {
@@ -111,6 +113,72 @@ export function TranslationPanel({ language }: { language: string }) {
   const [history, setHistory] = useState<Turn[]>([]);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [voices, setVoices] = useState<string[]>([]);
+  const [ocrModels, setOcrModels] = useState<Array<{ id: string; name: string; size_mb: number; downloaded: boolean }>>([]);
+  const [ocrModel, setOcrModel] = useState("ppocrv6-tiny");
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [ocrError, setOcrError] = useState<string | null>(null);
+
+  const refreshOcrModels = useCallback(async () => {
+    try {
+      setOcrModels(await invoke<Array<{ id: string; name: string; size_mb: number; downloaded: boolean }>>("ocr_list"));
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    void refreshOcrModels();
+  }, [refreshOcrModels]);
+
+  const downloadOcr = async (id: string) => {
+    setOcrBusy(true);
+    setOcrError(null);
+    try {
+      await invoke("ocr_download", { id });
+      await refreshOcrModels();
+    } catch (e) {
+      setOcrError(String(e));
+    } finally {
+      setOcrBusy(false);
+    }
+  };
+
+  const recognizeImage = async () => {
+    setOcrError(null);
+    try {
+      setOcrBusy(true);
+      let bytes: number[] = [];
+      if (isAndroid) {
+        const b64 = await invoke<string>("android_pick_image");
+        const binString = atob(b64);
+        bytes = new Array(binString.length);
+        for (let i = 0; i < binString.length; i++) {
+          bytes[i] = binString.charCodeAt(i);
+        }
+      } else {
+        const selected = await open({
+          multiple: false,
+          filters: [{ name: "Bilder", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "tiff"] }],
+        });
+        if (!selected) {
+          setOcrBusy(false);
+          return;
+        }
+        const path = typeof selected === "string" ? selected : (Array.isArray(selected) ? selected[0] : (selected as any)?.path);
+        const fileBytes = await readFile(path);
+        bytes = Array.from(fileBytes);
+      }
+      const lines = await invoke<string[]>("ocr_recognize", { imageBytes: bytes, modelId: ocrModel });
+      const text = lines.join("\n");
+      if (!text.trim()) {
+        setOcrError(L.ocrEmpty);
+      } else {
+        setInput((prev) => (prev ? prev + "\n" + text : text));
+      }
+    } catch (e) {
+      setOcrError(String(e));
+    } finally {
+      setOcrBusy(false);
+    }
+  };
   const keepRef = useRef(false);
 
   const refreshTranslators = useCallback(async () => {
@@ -599,6 +667,33 @@ export function TranslationPanel({ language }: { language: string }) {
         </div>
       </label>
       <p className="tr-help">{L.voiceShared}</p>
+
+      <h3>{L.ocrTitle}</h3>
+      <p className="tr-note">{L.ocrIntro}</p>
+      <div className="tr-field" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        <select value={ocrModel} onChange={(e) => setOcrModel(e.target.value)}>
+          {ocrModels.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name} ({Math.round(m.size_mb)} {L.ocrMb}) {!m.downloaded ? `[${L.ocrNotInstalled}]` : ""}
+            </option>
+          ))}
+        </select>
+        {ocrModels.find((m) => m.id === ocrModel)?.downloaded ? (
+          <>
+            <button disabled={ocrBusy} onClick={() => void recognizeImage()}>
+              {ocrBusy ? L.ocrRecognizing : L.ocrButton}
+            </button>
+            <button disabled={ocrBusy} onClick={() => void invoke("ocr_delete", { id: ocrModel }).then(refreshOcrModels)}>
+              {L.ocrDelete}
+            </button>
+          </>
+        ) : (
+          <button disabled={ocrBusy} onClick={() => void downloadOcr(ocrModel)}>
+            {ocrBusy ? L.loading : L.ocrDownload}
+          </button>
+        )}
+      </div>
+      {ocrError && <div className="tr-error">{ocrError}</div>}
 
       <h3>{L.textTranslators}</h3>
       <ul className="tr-models">

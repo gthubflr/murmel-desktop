@@ -189,13 +189,13 @@ jobs:
       - name: Erkennungsprogramm bauen
         working-directory: src-tauri
         run: |
-          cargo build --release --target aarch64-linux-android --bin murmel_worker
+          cargo build --release --target aarch64-linux-android --no-default-features --bin murmel_worker
           JNI=gen/android/app/src/main/jniLibs/arm64-v8a
           mkdir -p "$JNI"
           cp target/aarch64-linux-android/release/murmel_worker "$JNI/libmurmel_worker.so"
 
       - name: App bauen
-        run: bun run tauri android build --apk --target aarch64 --config src-tauri/tauri.android.conf.json
+        run: bun run tauri android build --apk --target aarch64 --no-default-features --config src-tauri/tauri.android.conf.json
 
       - name: Ausrichten und signieren
         env:

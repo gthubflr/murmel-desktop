@@ -91,6 +91,15 @@ const de = {
   backupBad: "Das ist keine Sicherung von Übersetzungsmodellen.",
   backupEmpty: "In der Datei sind keine Übersetzungsmodelle.",
   models: "Modelle",
+    ocrTitle: "Texterkennung (OCR)",
+  ocrIntro: "Bild von Kamera oder Datei in Text umwandeln.",
+  ocrButton: "Bild erkennen",
+  ocrNotInstalled: "Nicht installiert",
+  ocrDownload: "Modell laden",
+  ocrDelete: "Modell löschen",
+  ocrRecognizing: "Erkenne Text ...",
+  ocrEmpty: "Kein Text im Bild erkannt",
+  ocrMb: "MB",
 };
 
 const en: typeof de = {
@@ -185,6 +194,15 @@ const en: typeof de = {
   backupBad: "This is not a translation model backup.",
   backupEmpty: "The file contains no translation models.",
   models: "models",
+    ocrTitle: "Optical Character Recognition (OCR)",
+  ocrIntro: "Convert photo or image to text.",
+  ocrButton: "Recognize image",
+  ocrNotInstalled: "Not installed",
+  ocrDownload: "Download model",
+  ocrDelete: "Delete model",
+  ocrRecognizing: "Recognizing text ...",
+  ocrEmpty: "No text found in image",
+  ocrMb: "MB",
 };
 
 export type TranslateLabels = typeof de;

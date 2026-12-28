@@ -590,6 +590,35 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
     return result
   }
 
+
+  /** Öffnet den Bild-Dateidialog für OCR. */
+  @Command
+  fun pickImage(invoke: Invoke) {
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+      .addCategory(Intent.CATEGORY_OPENABLE)
+      .setType("image/*")
+    startActivityForResult(invoke, intent, "pickImageDone")
+  }
+
+  @app.tauri.annotation.ActivityCallback
+  fun pickImageDone(invoke: Invoke, result: androidx.activity.result.ActivityResult) {
+    val uri = result.data?.data
+    if (result.resultCode != Activity.RESULT_OK || uri == null) {
+      invoke.resolve(JSObject().put("ok", false).put("message", "Abgebrochen"))
+      return
+    }
+    Thread {
+      try {
+        val bytes = activity.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        val base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        val res = JSObject().put("ok", true).put("data", base64)
+        invoke.resolve(res)
+      } catch (e: Exception) {
+        invoke.resolve(JSObject().put("ok", false).put("message", e.message))
+      }
+    }.start()
+  }
+
   /** Öffnet den Android-Dateidialog „Speichern unter“ und schreibt die verschlüsselte Sicherung. */
   @Command
   fun backupExport(invoke: Invoke) {

@@ -32,6 +32,7 @@ translate-text = ["dep:ct2rs"]
 selftest = []
 
 [dependencies]
+rusto-rs = { version = "0.4.1", default-features = false, features = ["rten", "parallel"] }
 # Reine Logik von Murmel (z. B. Stille-Erkennung), auf dem Host testbar.
 murmel-logic = { path = "murmel-logic", features = ["sqlite"] }
 once_cell = "1"

@@ -476,3 +476,29 @@ pub async fn android_overlay(app: AppHandle, enabled: bool) -> Result<(), String
         .await
         .map_err(|e| e.to_string())?
 }
+
+#[tauri::command]
+#[specta::specta]
+pub async fn android_pick_image(app: AppHandle) -> Result<Vec<u8>, String> {
+    #[cfg(target_os = "android")]
+    {
+        #[derive(Deserialize)]
+        struct PickResult {
+            ok: bool,
+            message: Option<String>,
+            data: Option<String>,
+        }
+        let res: PickResult = bridge::act_raw(&app, "pickImage", serde_json::json!({}))?;
+        if !res.ok {
+            return Err(res.message.unwrap_or_else(|| "Abgebrochen".into()));
+        }
+        let b64 = res.data.ok_or("Keine Bilddaten erhalten")?;
+        use base64::Engine;
+        base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| e.to_string())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Err("Nur unter Android verfügbar".into())
+    }
+}

@@ -38,6 +38,7 @@ mod managers;
 mod memory;
 mod murmel_settings;
 mod translator;
+pub mod ocr;
 mod notices;
 mod overlay;
 mod paste_tx;
@@ -86,6 +87,7 @@ use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::Arc;
 use tauri::image::Image;
 pub use transcription_coordinator::TranscriptionCoordinator;
+
 
 #[cfg(not(target_os = "android"))]
 use tauri::tray::TrayIconBuilder;
@@ -820,6 +822,11 @@ pub fn run(cli_args: CliArgs) {
             murmel_settings::get_murmel_settings,
             murmel_settings::list_speech_voices,
             translator::translator_list,
+            ocr::ocr_list,
+            ocr::ocr_is_downloaded,
+            ocr::ocr_download,
+            ocr::ocr_delete,
+            ocr::ocr_recognize,
             translator::backup::translator_backup_export,
             translator::backup::translator_backup_import,
             translator::translator_caps,
@@ -848,6 +855,7 @@ pub fn run(cli_args: CliArgs) {
             android_bridge::android_request,
             android_bridge::android_overlay,
             android_bridge::android_feedback_test,
+            android_bridge::android_pick_image,
             device_check::check_devices,
             voice_commands::feedback_test,
             android_bridge::android_clock_apps,
