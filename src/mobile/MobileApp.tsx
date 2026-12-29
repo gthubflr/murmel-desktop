@@ -5,6 +5,7 @@ import { useModelStore } from "@/stores/modelStore";
 import { S } from "./strings";
 import { TranslationPanel } from "@/components/translate/TranslationPanel";
 import { TranslatorBackup } from "@/components/translate/TranslatorBackup";
+import { translateLabels } from "@/components/translate/labels";
 import { COMMANDS } from "./commandsHelp";
 import androidConf from "../../src-tauri/tauri.android.conf.json";
 
@@ -1146,9 +1147,93 @@ function SettingsTab() {
       <div className="m-card">
         <TranslatorBackup language="de" />
       </div>
+      <SingleModelBackupCard />
       </div>
       {error && <div className="m-result bad">{error}</div>}
     </>
+  );
+}
+
+function SingleModelBackupCard() {
+  const L = translateLabels("de");
+  const models = useModelStore((s) => s.models);
+  const downloaded = useMemo(
+    () => models.filter((m) => m.is_downloaded).sort((a, b) => a.name.localeCompare(b.name)),
+    [models],
+  );
+  const [modelId, setModelId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const selected = downloaded.some((m) => m.id === modelId)
+    ? modelId
+    : (downloaded[0]?.id ?? "");
+
+  const saveOne = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      await invoke("export_model", { modelId: selected });
+      setMsg({ ok: true, text: L.backupSingleSaved });
+    } catch (e) {
+      setMsg({ ok: false, text: String(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const importOne = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const text = await invoke<string>("import_model");
+      await useModelStore.getState().loadModels();
+      setMsg({ ok: true, text });
+    } catch (e) {
+      setMsg({ ok: false, text: String(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="m-card">
+      <h3>{L.backupSingleTitle}</h3>
+      <p className="m-note">{L.backupSingleHint}</p>
+      {downloaded.length > 0 && (
+        <>
+          <select
+            className="m-search"
+            value={selected}
+            onChange={(e) => setModelId(e.target.value)}
+          >
+            {downloaded.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+          <button
+            className="m-btn ghost"
+            disabled={busy || !selected}
+            onClick={() => void saveOne()}
+          >
+            {L.backupSingleSave}
+          </button>
+        </>
+      )}
+      <button
+        className="m-btn ghost"
+        disabled={busy}
+        onClick={() => void importOne()}
+      >
+        {L.backupSingleImport}
+      </button>
+      {msg && (
+        <div className={`m-result${msg.ok ? "" : " bad"}`}>{msg.text}</div>
+      )}
+    </div>
   );
 }
 

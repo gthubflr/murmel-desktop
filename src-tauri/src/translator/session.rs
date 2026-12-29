@@ -168,10 +168,17 @@ pub async fn translate_record_stop(
 
     let run = {
         let tm = tm.clone();
+        let model = model.clone();
         move |src: Option<String>, tgt: Option<String>| {
             let tm = tm.clone();
+            let model = model.clone();
             let samples = samples.clone();
-            tokio::task::spawn_blocking(move || tm.transcribe_translating(samples, src.as_deref(), tgt.as_deref()))
+            tokio::task::spawn_blocking(move || {
+                if tm.get_current_model().as_deref() != Some(model.as_str()) || !tm.is_model_loaded() {
+                    tm.load_model(&model)?;
+                }
+                tm.transcribe_translating(samples, src.as_deref(), tgt.as_deref())
+            })
         }
     };
     let join = |r: Result<anyhow::Result<crate::managers::transcription::Transcription>, tokio::task::JoinError>| {

@@ -1,6 +1,6 @@
 [package]
 name = "handy"
-version = "0.10.3"
+version = "0.10.4"
 description = "Handy"
 authors = ["cjpais"]
 edition = "2021"
@@ -33,6 +33,7 @@ selftest = []
 
 [dependencies]
 rusto-rs = { version = "0.4.1", default-features = false, features = ["rten", "parallel"] }
+ct2rs = { version = "0.12", default-features = false, features = ["ruy", "sentencepiece"], optional = true }
 # Reine Logik von Murmel (z. B. Stille-Erkennung), auf dem Host testbar.
 murmel-logic = { path = "murmel-logic", features = ["sqlite"] }
 once_cell = "1"
@@ -87,6 +88,7 @@ isolang = "2"
 chrono = "0.4"
 rusqlite = { version = "0.37", features = ["bundled"] }
 sha2 = "0.10"
+base64 = "0.22"
 libc = "0.2"
 # Adressen der Netzwerkschnittstellen (für die Suche im Heimnetz, ohne Verbindung ins Internet).
 if-addrs = "0.13"
@@ -99,8 +101,8 @@ transcribe-cpp = { version = "0.6.0", default-features = false, features = [
 ferrous-opencc = "0.2.3"
 # Sicherung der Übersetzungsmodelle als ZIP (ohne Kompression).
 zip = { version = "2", default-features = false }
+
 # Textübersetzer: Opus-MT je Sprachpaar und NLLB-200 (offline). "ruy" = schnelle int8-Rechnung auf ARM.
-ct2rs = { version = "0.12", default-features = false, features = ["ruy", "sentencepiece"], optional = true }
 clap = { version = "4", features = ["derive"] }
 specta = "=2.0.0-rc.22"
 specta-typescript = "0.0.9"
@@ -257,3 +259,7 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "unwind"
+
+
+
+

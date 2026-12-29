@@ -74,13 +74,14 @@ mod tests {
     #[test]
     fn catalog_has_two_fp32_models_with_sha256() {
         let cat = catalog();
-        assert_eq!(cat.len(), 2);
+        assert_eq!(cat.len(), 3);
         for e in cat {
             assert!(!e.id.is_empty());
             for f in &e.files { assert!(f.sha256.is_some(), "{} missing sha256", f.name); }
         }
         assert!(cat.iter().any(|e| e.id == "ppocrv6-tiny"));
         assert!(cat.iter().any(|e| e.id == "ppocrv6-small"));
+        assert!(cat.iter().any(|e| e.id == "ppocrv6-medium"));
     }
 
     #[test]

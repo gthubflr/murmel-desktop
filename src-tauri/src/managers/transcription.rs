@@ -705,8 +705,11 @@ impl TranscriptionManager {
             return false;
         }
 
+        let wanted = get_settings(&self.app_handle).selected_model;
+        let wrong_model = !wanted.is_empty()
+            && self.get_current_model().as_deref() != Some(wanted.as_str());
         let reload_pending = self.reload_model_on_next_use.load(Ordering::Acquire);
-        if !reload_pending && self.is_model_loaded() {
+        if !reload_pending && !wrong_model && self.is_model_loaded() {
             return false;
         }
 

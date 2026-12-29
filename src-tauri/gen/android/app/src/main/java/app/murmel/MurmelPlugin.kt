@@ -591,6 +591,41 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
 
+
+  private var cameraPhotoUri: android.net.Uri? = null
+
+  /** Öffnet die Kamera für OCR in voller Auflösung. */
+  @Command
+  fun captureImage(invoke: Invoke) {
+    val photoFile = java.io.File(activity.cacheDir, "ocr_capture_${System.currentTimeMillis()}.jpg")
+    cameraPhotoUri = androidx.core.content.FileProvider.getUriForFile(
+      activity,
+      "${activity.packageName}.fileprovider",
+      photoFile
+    )
+    val intent = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+      .putExtra(android.provider.MediaStore.EXTRA_OUTPUT, cameraPhotoUri)
+    startActivityForResult(invoke, intent, "captureImageDone")
+  }
+
+  @app.tauri.annotation.ActivityCallback
+  fun captureImageDone(invoke: Invoke, result: androidx.activity.result.ActivityResult) {
+    val uri = cameraPhotoUri
+    if (result.resultCode != Activity.RESULT_OK || uri == null) {
+      invoke.resolve(JSObject().put("ok", false).put("message", "Abgebrochen"))
+      return
+    }
+    Thread {
+      try {
+        val bytes = activity.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        val base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        invoke.resolve(JSObject().put("ok", true).put("json", base64))
+      } catch (e: Exception) {
+        invoke.resolve(JSObject().put("ok", false).put("message", e.message))
+      }
+    }.start()
+  }
+
   /** Öffnet den Bild-Dateidialog für OCR. */
   @Command
   fun pickImage(invoke: Invoke) {
@@ -611,7 +646,7 @@ class MurmelPlugin(private val activity: Activity) : Plugin(activity) {
       try {
         val bytes = activity.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
         val base64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-        val res = JSObject().put("ok", true).put("data", base64)
+        val res = JSObject().put("ok", true).put("json", base64)
         invoke.resolve(res)
       } catch (e: Exception) {
         invoke.resolve(JSObject().put("ok", false).put("message", e.message))

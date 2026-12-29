@@ -141,18 +141,13 @@ export function TranslationPanel({ language }: { language: string }) {
     }
   };
 
-  const recognizeImage = async () => {
+  const recognizeImage = async (useCamera: boolean = false) => {
     setOcrError(null);
     try {
       setOcrBusy(true);
       let bytes: number[] = [];
       if (isAndroid) {
-        const b64 = await invoke<string>("android_pick_image");
-        const binString = atob(b64);
-        bytes = new Array(binString.length);
-        for (let i = 0; i < binString.length; i++) {
-          bytes[i] = binString.charCodeAt(i);
-        }
+        bytes = await invoke<number[]>(useCamera ? "android_capture_image" : "android_pick_image");
       } else {
         const selected = await open({
           multiple: false,
@@ -439,6 +434,43 @@ export function TranslationPanel({ language }: { language: string }) {
     <div className="tr-root">
       <h2>{L.title}</h2>
       <p className="tr-note">{L.intro}</p>
+
+      <div className="tr-need" style={{ background: "rgba(124, 58, 237, 0.08)", borderColor: "#7c3aed" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
+          <strong style={{ fontSize: "0.95em" }}>{L.ocrTitle}</strong>
+          <div className="tr-row" style={{ gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+            <select value={ocrModel} onChange={(e) => setOcrModel(e.target.value)} style={{ padding: "6px", fontSize: "13px", borderRadius: "4px", flex: 1, minWidth: "140px" }}>
+              {ocrModels.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name} ({Math.round(m.size_mb)} {L.ocrMb}) {!m.downloaded ? `[${L.ocrNotInstalled}]` : ""}
+                </option>
+              ))}
+            </select>
+            {ocrModels.find((m) => m.id === ocrModel)?.downloaded ? (
+              <>
+                <button disabled={ocrBusy} onClick={() => void recognizeImage(false)} style={{ background: "#7c3aed", color: "#fff", fontWeight: 600 }}>
+                  {ocrBusy ? L.ocrRecognizing : `📁 ${L.ocrFile}`}
+                </button>
+                {isAndroid && (
+                  <button disabled={ocrBusy} onClick={() => void recognizeImage(true)} style={{ background: "#2563eb", color: "#fff", fontWeight: 600 }}>
+                    {ocrBusy ? L.ocrRecognizing : `📷 ${L.ocrCamera}`}
+                  </button>
+                )}
+              </>
+            ) : (
+              <button disabled={ocrBusy} onClick={() => void downloadOcr(ocrModel)}>
+                {ocrBusy ? L.loading : L.ocrDownload}
+              </button>
+            )}
+            {ocrModels.find((m) => m.id === ocrModel)?.downloaded && (
+              <button disabled={ocrBusy} onClick={() => void invoke("ocr_delete", { id: ocrModel }).then(refreshOcrModels)} title={L.ocrDelete}>
+                🗑
+              </button>
+            )}
+          </div>
+          {ocrError && <div className="tr-error" style={{ fontSize: "12px" }}>{ocrError}</div>}
+        </div>
+      </div>
       <details className="tr-help-box">
         <summary>{L.helpTitle}</summary>
         <p>{L.helpIntro}</p>
@@ -524,6 +556,8 @@ export function TranslationPanel({ language }: { language: string }) {
             </div>
           )}
 
+
+
           <label className="tr-field">
             <span>{L.input}</span>
             <textarea
@@ -547,9 +581,31 @@ export function TranslationPanel({ language }: { language: string }) {
             {busy && <span className="tr-note">{L.working}</span>}
           </div>
 
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <button
+              type="button"
+              className="tr-swap"
+              title={L.swapText}
+              aria-label={L.swapText}
+              disabled={!input && !output}
+              onClick={() => {
+                const prevInput = input;
+                setInput(output);
+                setOutput(prevInput);
+              }}
+            >
+              ⇅
+            </button>
+          </div>
+
           <label className="tr-field">
             <span>{L.output}</span>
-            <textarea value={output} placeholder={L.outputPlaceholder} readOnly rows={4} />
+            <textarea
+              value={output}
+              placeholder={L.outputPlaceholder}
+              onChange={(e) => setOutput(e.target.value)}
+              rows={4}
+            />
           </label>
           <div className="tr-row">
             <button disabled={!output} onClick={() => void copy()}>
@@ -668,32 +724,7 @@ export function TranslationPanel({ language }: { language: string }) {
       </label>
       <p className="tr-help">{L.voiceShared}</p>
 
-      <h3>{L.ocrTitle}</h3>
-      <p className="tr-note">{L.ocrIntro}</p>
-      <div className="tr-field" style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-        <select value={ocrModel} onChange={(e) => setOcrModel(e.target.value)}>
-          {ocrModels.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name} ({Math.round(m.size_mb)} {L.ocrMb}) {!m.downloaded ? `[${L.ocrNotInstalled}]` : ""}
-            </option>
-          ))}
-        </select>
-        {ocrModels.find((m) => m.id === ocrModel)?.downloaded ? (
-          <>
-            <button disabled={ocrBusy} onClick={() => void recognizeImage()}>
-              {ocrBusy ? L.ocrRecognizing : L.ocrButton}
-            </button>
-            <button disabled={ocrBusy} onClick={() => void invoke("ocr_delete", { id: ocrModel }).then(refreshOcrModels)}>
-              {L.ocrDelete}
-            </button>
-          </>
-        ) : (
-          <button disabled={ocrBusy} onClick={() => void downloadOcr(ocrModel)}>
-            {ocrBusy ? L.loading : L.ocrDownload}
-          </button>
-        )}
-      </div>
-      {ocrError && <div className="tr-error">{ocrError}</div>}
+
 
       <h3>{L.textTranslators}</h3>
       <ul className="tr-models">
